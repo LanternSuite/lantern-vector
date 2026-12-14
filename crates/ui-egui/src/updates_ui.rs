@@ -157,7 +157,7 @@ pub(crate) fn check(app: &mut LanternVectorApp) -> Result<Value, String> {
 /// frame is noted for a [`tick`] in a later frame to count, and another frame is asked for.
 pub(crate) fn frame_drawn(app: &mut LanternVectorApp, ctx: &egui::Context) {
     #[cfg(not(target_arch = "wasm32"))]
-    if app.updates_rt.allowed && app.updates_rt.startup_wait.is_some() {
+    if app.updates_rt.allowed && app.updates_rt.startup_wait.is_some() && !app.viewport_hidden(ctx) {
         app.updates_rt.drawn_frame = Some(ctx.cumulative_frame_nr());
         ctx.request_repaint();
     }
@@ -175,7 +175,9 @@ pub(crate) fn tick(app: &mut LanternVectorApp, ctx: &egui::Context) {
             app.updates_rt.startup_wait = None;
             return;
         }
-        if let Some(left) = app.updates_rt.startup_wait {
+        if let Some(left) = app.updates_rt.startup_wait
+            && !app.viewport_hidden(ctx)
+        {
             // Only a frame the window laid out counts ([`frame_drawn`]), each one once and only
             // after it ended: a logic pass of a hidden window, a pass that follows a discarded one
             // in the same frame, and another call after a frame was counted leave the wait as it is.
@@ -517,6 +519,29 @@ mod tests {
         }
         assert_eq!(app.updates_rt.startup_wait, Some(STARTUP_CHECK_PASSES - 1), "hidden passes counted as drawn frames");
         assert!(app.updates_rt.updater.is_none(), "hidden passes started the check at start");
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn minimized_ui_does_not_rearm_the_startup_repaint() {
+        let mut app = LanternVectorApp::new(Session::new(), crate::Services::default());
+        app.updates_rt = Runtime::for_identity(crate::os_window::LaunchIdentity::Stable);
+        app.set_startup_update_check(true);
+        let ctx = crate::testing::ui_context();
+        let (tx, rx) = std::sync::mpsc::channel();
+        ctx.set_repaint_observer(move |_| {
+            let _ = tx.send(());
+        });
+        for minimized in [true, false] {
+            let mut input = egui::RawInput::default();
+            input.viewports.insert(egui::ViewportId::ROOT, egui::ViewportInfo { minimized: Some(minimized), ..Default::default() });
+            let mut out = ctx.run_ui(input, |ui| {
+                while rx.try_recv().is_ok() {}
+                frame_drawn(&mut app, ui.ctx());
+                assert_eq!(rx.try_recv().is_ok(), !minimized);
+            });
+            out.textures_delta.clear();
+        }
     }
 
     /// A pass that follows a discarded one in the same frame does not count that frame: only a

@@ -30,21 +30,26 @@ impl eframe::App for App {
     /// Restore the borderless caption, apply platform menu and pen input, and hand the frame to the
     /// app's raw-input hook while the keyboard user is unconfined.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        let viewport = raw.viewport();
+        let hidden = viewport.minimized == Some(true) || viewport.occluded == Some(true);
         // Without vsync, a main-window frame starts no sooner than the minimum interval after the
-        // last one. eframe runs this hook once per frame, shown or not, before egui reads the input.
-        // The frame's time moves on by the wait, and the hang report's frame time starts after it.
+        // last one. Logic-only passes have no presentation to pace.
         if raw.viewport_id == egui::ViewportId::ROOT {
-            if let Some(wait) = super::presentation::frame_wait(self.min_frame, self.last_frame_began.map(|t| t.elapsed())) {
-                std::thread::sleep(wait);
-                raw.time = raw.time.map(|time| time + wait.as_secs_f64());
+            if hidden {
+                self.last_frame_began = None;
+            } else {
+                if let Some(wait) = super::presentation::frame_wait(self.min_frame, self.last_frame_began.map(|t| t.elapsed())) {
+                    std::thread::sleep(wait);
+                    raw.time = raw.time.map(|time| time + wait.as_secs_f64());
+                }
+                self.last_frame_began = Some(std::time::Instant::now());
             }
-            self.last_frame_began = Some(std::time::Instant::now());
         }
         let _timed = BEACON.enter_timed(Stage::Input);
         self.frame_start = Some(std::time::Instant::now());
         // winit gives the window its caption back when it changes the window's flags (maximize,
         // restore, …): take it off again before the frame is laid out (#1758).
-        if let Some(window_frame) = self.window_frame.as_mut() {
+        if !hidden && let Some(window_frame) = self.window_frame.as_mut() {
             window_frame(super::window_frame::main_window_fullscreen(raw));
         }
         // The keypad digits of Alt + keypad codes leave the frame (#5108).
@@ -200,9 +205,13 @@ impl App {
             open_files(&mut self.app, files);
         }
         let now = ctx.input(|i| i.time);
-        if let Some(w) = &self.winit_window {
+        if let Some(w) = &self.winit_window
+            && w.is_minimized() != Some(true)
+            && ctx.input(|i| i.viewport().minimized != Some(true))
+        {
             self.display_profile.tick(w, now, self.app.session.prefs.monitor_profile_display, &self.app.display_profile, ctx);
-            if let Some(read) = self.screen_density.tick(w, self.app.session.prefs.display_print_size, ctx) {
+            let refresh_density = !self.app.session.documents().is_empty() && w.has_focus();
+            if let Some(read) = self.screen_density.tick(w, self.app.session.prefs.display_print_size, refresh_density, ctx) {
                 self.app.services.screens = read.screens;
                 self.app.set_screen_reading(read.main);
                 ctx.request_repaint();

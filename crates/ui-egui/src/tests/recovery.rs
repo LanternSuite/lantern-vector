@@ -382,6 +382,21 @@ fn the_timer_asks_for_frames_while_idle() {
     assert!(recovery::frame(&mut app, 1.0).is_none());
 }
 
+#[test]
+fn entering_and_leaving_home_only_schedules_recovery_when_there_is_a_document() {
+    let store = Arc::new(MemoryStore::without_locks());
+    let mut app = launch(&store);
+    assert!(app.session.prefs.autosave_recovery);
+    assert!(crate::menus::home_showing(&app));
+    assert_eq!(recovery::frame(&mut app, 0.0), None);
+
+    app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
+    assert!(recovery::frame(&mut app, 1.0).is_some());
+    app.run("file.close", json!({})).unwrap();
+    assert!(crate::menus::home_showing(&app));
+    assert_eq!(recovery::frame(&mut app, 2.0), None);
+}
+
 /// The end of a failed recovery round's status line: how to use another folder.
 const TO_DO: &str = "; to use another folder, set Preferences → File Handling → Data Recovery → Folder (recoveryFolder)";
 

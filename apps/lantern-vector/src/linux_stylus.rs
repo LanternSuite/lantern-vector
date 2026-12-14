@@ -22,7 +22,7 @@ pub fn run_native(app_name: &str, mut native_options: eframe::NativeOptions, app
         hook(&mut builder);
     }
     let event_loop = builder.build().map_err(eframe::Error::WinitEventLoop)?;
-    event_loop.set_control_flow(ControlFlow::Poll);
+    event_loop.set_control_flow(ControlFlow::Wait);
     let inner = eframe::create_native(app_name, native_options, app_creator, &event_loop);
     let mut app = Forwarder { inner };
     event_loop.run_app(&mut app).map_err(eframe::Error::WinitEventLoop)?;
@@ -56,6 +56,11 @@ impl ApplicationHandler<UserEvent> for Forwarder<'_> {
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         self.inner.about_to_wait(event_loop);
+        // Winit delivers queued redraws as events. An expired repaint can leave eframe in
+        // Poll with no work left. Preserve any deadline eframe actually set.
+        if event_loop.control_flow() == ControlFlow::Poll {
+            event_loop.set_control_flow(ControlFlow::Wait);
+        }
     }
 
     fn suspended(&mut self, event_loop: &ActiveEventLoop) {

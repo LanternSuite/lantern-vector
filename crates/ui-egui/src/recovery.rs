@@ -60,6 +60,10 @@ pub fn frame(app: &mut LanternVectorApp, now: f64) -> Option<f64> {
         app.recovery.checked = true;
         offer(app);
     }
+    if app.session.documents().is_empty() {
+        app.recovery.last = None;
+        return None;
+    }
     tick(app, now);
     if !(0.0..recovery::HEARTBEAT_EVERY).contains(&(now - app.recovery.beat)) {
         app.recovery.beat = now;

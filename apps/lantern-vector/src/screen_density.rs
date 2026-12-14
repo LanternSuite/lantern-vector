@@ -14,8 +14,8 @@
 //! 96 points. While the preference is on, the displays are listed once a second while the app
 //! draws. When the list changes, a background thread reads every display's size, and a later
 //! frame takes the result. A reading that fails is tried again after [`RETRY_AFTER`] seconds, and
-//! the displays are read again [`READ_AGAIN_AFTER`] seconds after the last reading; the app draws a
-//! frame for each of these when nothing else makes it draw.
+//! the displays are read again [`READ_AGAIN_AFTER`] seconds after the last reading. A focused
+//! window with a document schedules those refreshes even when nothing else makes it draw.
 
 use std::sync::mpsc::{Receiver, TryRecvError};
 
@@ -113,7 +113,7 @@ impl Tracker {
     /// reading on a background thread when they changed, and returns the densities when they
     /// differ from what it returned before. The thread asks `ctx` for a frame when its reading is
     /// ready.
-    pub(crate) fn tick(&mut self, window: &winit::window::Window, enabled: bool, ctx: &egui::Context) -> Option<Densities> {
+    pub(crate) fn tick(&mut self, window: &winit::window::Window, enabled: bool, refresh: bool, ctx: &egui::Context) -> Option<Densities> {
         let now = self.origin.get_or_insert_with(std::time::Instant::now).elapsed().as_secs_f64();
         let list = || {
             // winit stops on a display that went away while it is being asked about (Windows); that
@@ -136,19 +136,18 @@ impl Tracker {
             spawned.map(|_| rx).map_err(|e| format!("couldn't start reading the displays' sizes: {e}"))
         };
         let densities = self.update(now, enabled, list, start);
-        // A failed reading is tried again at a listing RETRY_AFTER seconds later, also in an app
-        // that is not drawing. A reading in progress asks for a frame when it ends.
-        if enabled
-            && self.running.is_none()
-            && let Some((_, at)) = &self.failed
-        {
-            let due = (at + RETRY_AFTER).max(self.looked.map_or(0.0, |l| l + LOOK_EVERY));
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64((due - now).clamp(0.0, RETRY_AFTER)));
-        } else if enabled && self.running.is_none() && self.read.is_some() {
-            // An app that is not drawing still lists and reads the displays READ_AGAIN_AFTER seconds
-            // after the last reading.
-            let due = (self.read_at + READ_AGAIN_AFTER).max(self.looked.map_or(0.0, |l| l + LOOK_EVERY));
-            ctx.request_repaint_after(std::time::Duration::from_secs_f64((due - now).clamp(0.0, READ_AGAIN_AFTER)));
+        // A reading in progress wakes the app when it ends. Only schedule a refresh when
+        // the window is using these densities and has focus.
+        if enabled && refresh && self.running.is_none() {
+            let next = self
+                .failed
+                .as_ref()
+                .map(|(_, at)| (at + RETRY_AFTER, RETRY_AFTER))
+                .or_else(|| self.read.as_ref().map(|_| (self.read_at + READ_AGAIN_AFTER, READ_AGAIN_AFTER)));
+            if let Some((due, interval)) = next {
+                let due = due.max(self.looked.map_or(0.0, |l| l + LOOK_EVERY));
+                ctx.request_repaint_after(std::time::Duration::from_secs_f64((due - now).clamp(0.0, interval)));
+            }
         }
         densities
     }
