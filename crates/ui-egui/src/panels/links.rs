@@ -20,10 +20,10 @@
 //! commands: they hand the file to the system) and the panel's own `ui.links.*` commands
 //! ([`run`]).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use lantern::behavior::{IconId, Selection, keyed};
+use lantern::behavior::{DisplayOrder, IconId, ItemSource, Selection};
 use lantern::host::{PickKind, PickRequest, Picked};
 use lantern::keymap::CommandRef;
 use lantern::ui::buttons::IconButton;
@@ -108,6 +108,7 @@ pub(super) struct Cache {
     key: Option<(u64, u64, &'static str, Option<&'static str>, bool)>,
     at: f64,
     list: Value,
+    rows: Arc<RowIndex>,
     info: Option<(u64, Value)>,
     /// The objects outside the layer tree, by id: those of the rows, for their thumbnails, and
     /// those whose opacity masks hold a row's image, for the tooltip.
@@ -115,6 +116,10 @@ pub(super) struct Cache {
 }
 
 impl Cache {
+    fn row(&self, id: u64) -> Option<&Value> {
+        self.rows.by_id.get(&id).and_then(|&i| rows_of(self).get(i))
+    }
+
     /// Object `id` outside the layer tree, as [`cached`] collected it.
     pub(super) fn nested_node(&self, id: u64) -> Option<&Arc<lantern_vector_doc::Node>> {
         self.nested.binary_search_by_key(&id, |(n, _)| *n).ok().and_then(|i| self.nested.get(i)).map(|(_, n)| n)
@@ -126,6 +131,46 @@ impl Cache {
         super::layers::node_arc(doc, id).or_else(|| self.nested_node(id.0).cloned())
     }
 }
+
+#[derive(Debug, Default)]
+struct RowIndex {
+    ids: Vec<u64>,
+    order: HashMap<u64, usize>,
+    by_id: HashMap<u64, usize>,
+}
+
+impl RowIndex {
+    fn for_list(previous: &Cache, list: &Value) -> Arc<Self> {
+        let ids = |r: &Value| r["id"].as_u64();
+        let rows = list["links"].as_array().map_or(&[][..], Vec::as_slice);
+        if rows.iter().map(ids).eq(rows_of(previous).iter().map(ids)) {
+            return previous.rows.clone();
+        }
+        let mut index = Self::default();
+        for (position, id) in rows.iter().map(ids).enumerate().filter_map(|(i, id)| Some((i, id?))) {
+            index.order.entry(id).or_insert(index.ids.len());
+            index.ids.push(id);
+            index.by_id.insert(id, position);
+        }
+        Arc::new(index)
+    }
+}
+
+impl DisplayOrder<u64> for RowIndex {
+    fn len(&self) -> usize {
+        self.ids.len()
+    }
+
+    fn key(&self, at: usize) -> u64 {
+        self.ids[at]
+    }
+
+    fn index_of(&self, key: &u64) -> Option<usize> {
+        self.order.get(key).copied()
+    }
+}
+
+impl ItemSource<u64> for RowIndex {}
 
 /// What a footer button, a row menu item or a panel menu row does to the selected rows.
 #[derive(Clone, Copy, PartialEq)]
@@ -200,7 +245,8 @@ fn cached(app: &mut LanternVectorApp, ctx: &egui::Context) -> Option<Arc<Cache>>
                 _ => vec![],
             }
         };
-        c = Arc::new(Cache { key, at: now, list, info: None, nested });
+        let rows = RowIndex::for_list(&c, &list);
+        c = Arc::new(Cache { key, at: now, list, rows, info: None, nested });
     }
     let want = first.filter(|_| o.info);
     if stale || c.info.as_ref().map(|(id, _)| *id) != want {
@@ -305,6 +351,7 @@ pub(crate) fn selected_rows_of_app(app: &LanternVectorApp) -> Vec<u64> {
 
 /// The rows of `list` whose image is selected.
 fn selected_rows<'a>(list: &'a Value, selected: &[u64]) -> Vec<&'a Value> {
+    let selected: HashSet<u64> = selected.iter().copied().collect();
     list["links"].as_array().into_iter().flatten().filter(|r| r["id"].as_u64().is_some_and(|id| selected.contains(&id))).collect()
 }
 
@@ -764,9 +811,8 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
         return;
     };
     let reveal = app.ui.links.show.take().filter(|(doc, _)| Some(*doc) == uid).map(|(_, id)| id);
-    let listed = |cache: &Cache, id: u64| cache.list["links"].as_array().is_some_and(|rows| rows.iter().any(|r| r["id"].as_u64() == Some(id)));
     // A Show filter that leaves the requested row out goes back to Show All.
-    if reveal.is_some_and(|id| app.ui.links.options.show != "all" && !listed(&cache, id)) {
+    if reveal.is_some_and(|id| app.ui.links.options.show != "all" && cache.row(id).is_none()) {
         app.ui.links.options.show = "all";
         let Some(all) = cached(app, ui.ctx()) else { return };
         cache = all;
@@ -781,9 +827,6 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
 
     let view: &LanternVectorApp = app;
     let facts = Facts::of(&cache.list, &selected);
-    let rows: &[Value] = cache.list["links"].as_array().map_or(&[], Vec::as_slice);
-    let by_id: HashMap<u64, &Value> = rows.iter().filter_map(|r| Some((r["id"].as_u64()?, r))).collect();
-    let row_ids: Vec<u64> = rows.iter().filter_map(|r| r["id"].as_u64()).collect();
     let thumbs = super::layers::link_thumbnails(ui.ctx());
     let nodes = super::layers::NodeThumbs::new(&doc, |id| cache.row_node(&doc, id));
     let (thumbs, nodes) = (&thumbs, &nodes);
@@ -809,7 +852,7 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
         .show(ui, |ui, _| {
             // With no rows the body says how to bring an image in, as the other panels' empty states do;
             // under a Show filter the document can still hold images that the filter hides.
-            if row_ids.is_empty() {
+            if cache.rows.ids.is_empty() {
                 let (title, detail) = if o.show == "all" {
                     (tl!("No images"), tl!("File › Place… brings in an image, linked or embedded."))
                 } else {
@@ -822,8 +865,8 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
             if let Some(id) = reveal {
                 list = list.reveal(id);
             }
-            let out = list.show_items(ui, &keyed(&row_ids, |id| *id), &mut |id, _| {
-                let Some(r) = by_id.get(id) else { return ListRow::spacer() };
+            let out = list.show_items(ui, &*cache.rows, &mut |id, _| {
+                let Some(r) = cache.row(*id) else { return ListRow::spacer() };
                 let name = r["name"].as_str().unwrap_or_default();
                 let tip = status_tip(r, mask_name(view, &doc, &cache, r));
                 let node = NodeId(*id);
@@ -857,7 +900,7 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
                     _ => {}
                 }
             }
-            if let Some(r) = menu_for.or(open_menu).and_then(|id| by_id.get(&id).copied()) {
+            if let Some(r) = menu_for.or(open_menu).and_then(|id| cache.row(id)) {
                 row_act = show_row_menu(ui, &out.response, view, &facts, r);
             }
         });
@@ -900,6 +943,32 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
 /// The rows of the cached list.
 fn rows_of(cache: &Cache) -> &[Value] {
     cache.list["links"].as_array().map_or(&[], Vec::as_slice)
+}
+
+#[cfg(test)]
+#[test]
+fn row_index_reuses_positions_on_status_changes_and_rebuilds_on_order_or_membership_changes() {
+    let mut cache = Cache::default();
+    let refresh = |cache: &mut Cache, list: Value| {
+        cache.rows = RowIndex::for_list(cache, &list);
+        cache.list = list;
+    };
+    refresh(&mut cache, json!({ "links": [{"id": 2, "status": "ok"}, {"id": 3}] }));
+    let original = cache.rows.clone();
+    refresh(&mut cache, json!({ "links": [{"id": 2, "status": "missing"}, {"id": 3}] }));
+    assert!(Arc::ptr_eq(&cache.rows, &original));
+    assert_eq!(cache.row(2).unwrap()["status"], "missing");
+
+    refresh(&mut cache, json!({ "links": [{"id": 3}, {"id": 2}] }));
+    assert!(!Arc::ptr_eq(&cache.rows, &original));
+    assert_eq!(cache.rows.index_of(&2), Some(1));
+    assert_eq!(cache.rows.key(0), 3);
+
+    refresh(&mut cache, json!({ "links": [{"id": 2}, {"id": 4}] }));
+    assert!(cache.row(3).is_none());
+    assert_eq!(cache.rows.index_of(&4), Some(1));
+    let selected = selected_rows(&cache.list, &[4, 2, 2]);
+    assert_eq!(ids(&selected, |_| true), vec![2, 4]);
 }
 
 /// The context menu of row `r`, hanging from `opener`: the link actions for the selected rows,

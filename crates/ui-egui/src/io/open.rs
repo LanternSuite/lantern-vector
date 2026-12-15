@@ -487,8 +487,9 @@ fn import_from(app: &mut LanternVectorApp, p: &Value, path: &str, background: bo
     let plugin = lantern_vector_plugins::import::named(importer).map_err(|e| e.to_string())?;
     let importer = lantern_vector_plugins::export::format_id(plugin.id());
     let given = p.get("params").filter(|v| !v.is_null());
-    let opened = lantern_vector_engine::file_access::check_read(path).and_then(|()| check_import_size(path, true)).and_then(|()| {
+    let opened = lantern_vector_engine::file_access::check_read(path).and_then(|()| {
         if given.is_none() && !plugin.manifest().params.is_empty() {
+            check_import_size(path, true)?;
             dialogs::plugin::open_import(app, &plugin, json!({ "path": path, "importer": importer, "picked": picks_a_file(p) }));
             return Ok(Value::Null);
         }
@@ -496,6 +497,10 @@ fn import_from(app: &mut LanternVectorApp, p: &Value, path: &str, background: bo
         if let Some(params) = given {
             o["params"] = params.clone();
         }
+        if background && let Some(read) = app.services.read_shared.clone() {
+            return Ok(crate::opening::start_path(app, path, read, o, true));
+        }
+        check_import_size(path, true)?;
         let bytes = read(app, path)?;
         if background {
             return Ok(crate::opening::start_with(app, path, bytes, o));
@@ -513,7 +518,7 @@ fn import_from(app: &mut LanternVectorApp, p: &Value, path: &str, background: bo
 /// larger than the importer's input limit: an error before the file is read. A file whose start
 /// shows a built-in format passes when no importer was named, since a built-in reader opens it.
 #[cfg(not(target_arch = "wasm32"))]
-fn check_import_size(path: &str, explicit: bool) -> Result<(), String> {
+pub(crate) fn check_import_size(path: &str, explicit: bool) -> Result<(), String> {
     use lantern_vector_plugins::import;
     use std::io::Read as _;
     let ext = fileio::extension(path);
@@ -538,7 +543,7 @@ fn check_import_size(path: &str, explicit: bool) -> Result<(), String> {
 }
 
 #[cfg(target_arch = "wasm32")]
-fn check_import_size(_: &str, _: bool) -> Result<(), String> {
+pub(crate) fn check_import_size(_: &str, _: bool) -> Result<(), String> {
     Ok(())
 }
 
@@ -674,9 +679,25 @@ fn open_file_with(app: &mut LanternVectorApp, path: &str, background: bool, p: &
         note_recent(app, path);
         return Ok(Value::Null);
     }
+    if background && let Some(read) = app.services.read_shared.clone() {
+        return Ok(crate::opening::start_path(app, path, read, p.clone(), false));
+    }
     // A file only an importer plug-in reads is not read past the importer's input limit.
     check_import_size(path, false)?;
     let bytes = read(app, path)?;
+    open_read_file(app, path, background, p, bytes)
+}
+
+/// Keep UI-specific file handling on the UI thread. Most documents go straight to the decoder
+/// on the worker. Text is identified by name, and PSD options inspect the file signature.
+pub(crate) fn needs_open_ui(path: &str, bytes: &[u8]) -> bool {
+    opens_as(path).is_some()
+        || fileio::TEXT_EXTS.contains(&fileio::extension(path).as_str())
+        || bytes.starts_with(b"8BPS")
+        || fileio::detect(path, bytes).is_some_and(|f| matches!(f.id, "pdf" | "ai" | "ait") || crate::dialogs::dxf_import::is_drawing_ext(f.id))
+}
+
+pub(crate) fn open_read_file(app: &mut LanternVectorApp, path: &str, background: bool, p: &Value, bytes: Vec<u8>) -> Result<Value, String> {
     if background && opens_as(path).is_none() {
         // A DWG drawing is converted off the UI thread too, before its import options open.
         if crate::dialogs::dxf_import::convert_in_background(app, path, &bytes, Some(path.to_string()), None) {

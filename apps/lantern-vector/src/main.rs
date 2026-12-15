@@ -1011,10 +1011,10 @@ fn main() -> std::process::ExitCode {
                 app.session.brush_libraries.set_user_dir(folder("Brushes"));
                 // With the User Defined libraries listed, the persistent library panels reopen.
                 lantern_vector_ui_egui::panels::library_panel::restore(&mut app);
-                // So do the Libraries panel's libraries; runs without preferences (agents' test
-                // runs) keep theirs for the session only, never touching the user's.
+                // The Libraries panel reads its files on first use. Runs without preferences
+                // keep their libraries for the session only.
                 if prefs_enabled() {
-                    app.session.libraries.set_dir(folder("Libraries"));
+                    app.session.libraries.set_dir_lazy(folder("Libraries"));
                 }
                 // Data Recovery copies live next to the preferences too (none for runs without
                 // preferences, such as agents' test runs, unless the recoveryFolder preference is set).

@@ -18,13 +18,27 @@ use lantern_vector_engine::file_access::ScopeHandle;
 use crate::LanternVectorApp;
 use crate::export_progress::Shown;
 
+enum Opened {
+    Document(ReadFile),
+    /// A file with UI-specific handling, such as an import options dialog or a preset.
+    NeedsUi {
+        bytes: Vec<u8>,
+        params: Value,
+    },
+}
+
+enum Source {
+    Bytes(Vec<u8>),
+    Path { read: crate::services::SharedReadFn, explicit_importer: bool },
+}
+
 /// A file being read.
 pub struct Pending {
     /// Where it is.
     pub path: String,
     /// What the status bar shows ("Opening Poster.vectorcraft").
     pub label: String,
-    done: Receiver<Result<ReadFile, String>>,
+    done: Receiver<Result<Opened, String>>,
     /// The automation roots in force where the open started: the document is installed under
     /// them too (its links are read as it opens).
     scope: ScopeHandle,
@@ -142,6 +156,20 @@ pub fn start(app: &mut LanternVectorApp, path: &str, bytes: Vec<u8>) -> Value {
 
 /// [`start`] with the `document.open` options in `params` (`importer` and its `params`).
 pub fn start_with(app: &mut LanternVectorApp, path: &str, bytes: Vec<u8>, params: Value) -> Value {
+    start_job(app, path, Source::Bytes(bytes), params)
+}
+
+pub(crate) fn start_path(
+    app: &mut LanternVectorApp,
+    path: &str,
+    read: crate::services::SharedReadFn,
+    params: Value,
+    explicit_importer: bool,
+) -> Value {
+    start_job(app, path, Source::Path { read, explicit_importer }, params)
+}
+
+fn start_job(app: &mut LanternVectorApp, path: &str, source: Source, params: Value) -> Value {
     // A plug-in still loading may be the importer that reads the file.
     app.session.finish_plugin_loads();
     let (tx, done) = channel();
@@ -150,6 +178,7 @@ pub fn start_with(app: &mut LanternVectorApp, path: &str, bytes: Vec<u8>, params
     let update_links = app.session.prefs.update_links == "automatically";
     let low_res_proxy_eps = app.session.prefs.low_res_proxy_eps;
     let open_params = app.session.prefs.with_pdf_font_choice(&params);
+    let file_params = app.session.prefs.with_pdf_font_choice(&Value::Null);
     // The automation roots in force here are in force there.
     let scope = ScopeHandle::capture();
     let opener = scope.clone();
@@ -162,15 +191,29 @@ pub fn start_with(app: &mut LanternVectorApp, path: &str, bytes: Vec<u8>, params
                 .run(|| {
                     lantern_vector_engine::guard::catch_panic(|| {
                         cancel::scope(&raised, None, || {
+                            let (bytes, open_params) = match source {
+                                Source::Bytes(bytes) => (bytes, open_params),
+                                Source::Path { read, explicit_importer } => {
+                                    lantern_vector_engine::file_access::check_read(&name)?;
+                                    crate::io::check_import_size(&name, explicit_importer)?;
+                                    let bytes = read(&name)?;
+                                    if explicit_importer {
+                                        (bytes, open_params)
+                                    } else if crate::io::needs_open_ui(&name, &bytes) {
+                                        return Ok(Opened::NeedsUi { bytes, params });
+                                    } else {
+                                        (bytes, file_params)
+                                    }
+                                }
+                            };
                             // A profile question Edit › Color Settings asks waits for the UI thread.
                             fileio::read_for_open_asking(&name, &bytes, Some(name.clone()), &open_params, update_links, low_res_proxy_eps, true)
+                                .map(Opened::Document)
                                 .map_err(|e| e.to_string())
                         })
                     })
                 })
                 .unwrap_or_else(|msg| Err(format!("internal error: {msg} (please report this bug)")));
-            // The file's bytes go before the document is handed over.
-            drop(bytes);
             // The app may have quit meanwhile: nothing to hand it to.
             let _ = tx.send(r);
         }),
@@ -192,7 +235,7 @@ pub(crate) fn finish_answered(app: &mut LanternVectorApp, path: &str, file: Read
             let r = run
                 .run(|| lantern_vector_engine::guard::catch_panic(|| file.finish_read().map_err(|e| e.to_string())))
                 .unwrap_or_else(|msg| Err(format!("internal error: {msg} (please report this bug)")));
-            let r = r.map(|()| file);
+            let r = r.map(|()| Opened::Document(file));
             // The app may have quit meanwhile: nothing to hand it to.
             let _ = tx.send(r);
         }),
@@ -246,7 +289,7 @@ pub(crate) fn convert_drawing(app: &mut LanternVectorApp, name: &str, bytes: Vec
 }
 
 /// Lists the file being read for `path` and tells the status bar → `{background: true, status}`.
-fn track(app: &mut LanternVectorApp, path: &str, done: Receiver<Result<ReadFile, String>>, scope: ScopeHandle, token: CancelToken) -> Value {
+fn track(app: &mut LanternVectorApp, path: &str, done: Receiver<Result<Opened, String>>, scope: ScopeHandle, token: CancelToken) -> Value {
     let label = format!("Opening {}", fileio::file_name(path));
     let started = crate::export_progress::now(app);
     app.opening.pending.push(Pending { path: path.to_string(), label: label.clone(), done, scope, token, hidden: false, started });
@@ -336,7 +379,7 @@ pub fn poll(app: &mut LanternVectorApp) {
         if app.ui.status == format!("{}…", p.label) {
             app.ui.status.clear();
         }
-        p.scope.run(|| finish(app, &p.path, r));
+        finish(app, p, r);
         // A file that opened and asks about its links or fonts holds back the others too.
         if !may_switch(app) {
             return;
@@ -408,10 +451,27 @@ pub(crate) fn shown(app: &LanternVectorApp) -> Option<Shown> {
 /// Open a file read off the UI thread, as [`crate::io::open_reporting`] opens one read at once,
 /// after the profile question Edit › Color Settings asks about it, if any
 /// ([`crate::dialogs::profile_mismatch::open_or_ask`]).
-fn finish(app: &mut LanternVectorApp, path: &str, r: Result<ReadFile, String>) {
-    let opened = r.and_then(|file| crate::dialogs::profile_mismatch::open_or_ask(app, file, Some(path.to_string()), true));
+fn finish(app: &mut LanternVectorApp, pending: Pending, r: Result<Opened, String>) {
+    let Pending { path, scope, hidden, started, .. } = pending;
+    let opened = scope.run(|| {
+        r.and_then(|opened| match opened {
+            Opened::Document(file) => crate::dialogs::profile_mismatch::open_or_ask(app, file, Some(path.clone()), true),
+            Opened::NeedsUi { bytes, params } => {
+                let reads = app.opening.pending.len();
+                let conversions = app.opening.converting.len();
+                let result = crate::io::open_read_file(app, &path, true, &params, bytes);
+                if let Some(next) = app.opening.pending.get_mut(reads) {
+                    (next.hidden, next.started) = (hidden, started);
+                }
+                if let Some(next) = app.opening.converting.get_mut(conversions) {
+                    (next.hidden, next.started) = (hidden, started);
+                }
+                result
+            }
+        })
+    });
     if let Err(e) = opened {
-        crate::io::report_open_error(app, &fileio::file_name(path), &e);
+        crate::io::report_open_error(app, &fileio::file_name(&path), &e);
     }
 }
 

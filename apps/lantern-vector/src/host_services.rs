@@ -260,6 +260,7 @@ pub(crate) fn services(window: Parent) -> Services {
         clipboard_probe: cfg!(target_os = "linux")
             .then(|| Box::new(move || clipboard::system_clipboard(probe_window)) as Box<dyn FnOnce() -> Box<dyn ClipboardBackend> + Send>),
         read: Some(Box::new(read_file)),
+        read_shared: Some(std::sync::Arc::new(read_file)),
         // Load Actions… refuses a file over its size limit without reading all of it.
         read_head: Some(Box::new(read_file_head)),
         write: Some(Box::new(write_file)),

@@ -84,6 +84,7 @@ pub mod plugin;
 pub(crate) mod plugin_call;
 pub mod plugin_generated;
 mod preflight;
+pub use preflight::PreflightSnapshot;
 pub mod prefscmds;
 pub mod print;
 pub(crate) mod printadvanced;

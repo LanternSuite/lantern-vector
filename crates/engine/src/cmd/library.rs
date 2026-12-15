@@ -15,6 +15,7 @@
 //! document, as its swatch, and paints the selection with it.
 
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
@@ -170,7 +171,7 @@ pub struct Libraries {
     /// The library folder: none in the web app and headless sessions.
     dir: Option<String>,
     /// (id: the file's stem, library), in name order.
-    libs: Vec<(String, Library)>,
+    libs: OnceLock<Vec<(String, Library)>>,
     /// The library the panel shows, which commands without a `library` act on.
     current: Option<String>,
 }
@@ -183,10 +184,25 @@ impl Libraries {
     /// Set the library folder and read its libraries (unreadable files are skipped). The folder
     /// is the app's own: automation roots don't apply to it ([`crate::file_access`]).
     pub fn set_dir(&mut self, dir: Option<String>) {
+        self.set_dir_lazy(dir);
+        self.all();
+    }
+
+    /// Set the library folder without reading it until a library is needed.
+    pub fn set_dir_lazy(&mut self, dir: Option<String>) {
         self.dir = dir;
-        self.libs.clear();
-        if let Some(dir) = self.dir.clone() {
-            for path in library_paths(&dir) {
+        self.libs = OnceLock::new();
+    }
+
+    /// Whether a library lookup can use the cached list without reading the folder.
+    pub fn is_loaded(&self) -> bool {
+        self.dir.is_none() || self.libs.get().is_some()
+    }
+
+    fn read_dir(dir: Option<&str>) -> Vec<(String, Library)> {
+        let mut libs = Vec::new();
+        if let Some(dir) = dir {
+            for path in library_paths(dir) {
                 let id = stem_of(&path);
                 let lib = crate::file_access::unconfined(|| {
                     super::fileio::file_stamp(&path).filter(|(len, _)| *len <= MAX_FILE).and_then(|_| super::fileio::read_file(&path).ok())
@@ -194,34 +210,41 @@ impl Libraries {
                 .and_then(|b| serde_json::from_slice::<Library>(&b).ok());
                 if let Some(mut lib) = lib {
                     lib.sanitize();
-                    self.libs.push((id, lib));
+                    libs.push((id, lib));
                 }
             }
         }
-        self.sort();
+        Self::sort(&mut libs);
+        libs
     }
 
-    fn sort(&mut self) {
-        self.libs.sort_by(|a, b| a.1.name.to_lowercase().cmp(&b.1.name.to_lowercase()).then(a.0.cmp(&b.0)));
+    fn sort(libs: &mut [(String, Library)]) {
+        libs.sort_by(|a, b| a.1.name.to_lowercase().cmp(&b.1.name.to_lowercase()).then(a.0.cmp(&b.0)));
+    }
+
+    fn all_mut(&mut self) -> &mut Vec<(String, Library)> {
+        self.all();
+        self.libs.get_mut().expect("library list was initialized")
     }
 
     /// The libraries, as (id, library), in name order.
     pub fn all(&self) -> &[(String, Library)] {
-        &self.libs
+        self.libs.get_or_init(|| Self::read_dir(self.dir())).as_slice()
     }
 
     /// The library the panel shows: the one chosen last, else the first.
     pub fn current(&self) -> Option<&str> {
-        self.current.as_deref().filter(|c| self.get(c).is_some()).or_else(|| self.libs.first().map(|(i, _)| i.as_str()))
+        self.current.as_deref().filter(|c| self.get(c).is_some()).or_else(|| self.all().first().map(|(i, _)| i.as_str()))
     }
 
     pub fn get(&self, id: &str) -> Option<&Library> {
-        self.libs.iter().find(|(i, _)| i == id).map(|(_, l)| l)
+        self.all().iter().find(|(i, _)| i == id).map(|(_, l)| l)
     }
 
     /// Library `key` by id, else by name (ignoring case).
     fn find(&self, key: &str) -> Option<String> {
-        self.libs.iter().find(|(i, _)| i == key).or_else(|| self.libs.iter().find(|(_, l)| l.name.eq_ignore_ascii_case(key))).map(|(i, _)| i.clone())
+        let libs = self.all();
+        libs.iter().find(|(i, _)| i == key).or_else(|| libs.iter().find(|(_, l)| l.name.eq_ignore_ascii_case(key))).map(|(i, _)| i.clone())
     }
 
     /// A new empty library called `name` → its id.
@@ -232,14 +255,14 @@ impl Libraries {
     /// `lib` as a new library, its file named after it, made the current one → its id.
     fn insert(&mut self, lib: Library) -> Result<String> {
         let base = file_stem_for(&lib.name);
-        let taken = |id: &str| self.libs.iter().any(|(i, _)| i.eq_ignore_ascii_case(id)) || self.file_exists(id);
+        let taken = |id: &str| self.all().iter().any(|(i, _)| i.eq_ignore_ascii_case(id)) || self.file_exists(id);
         let id = std::iter::once(base.clone()).chain((2..).map(|n| format!("{base} {n}"))).find(|id| !taken(id)).unwrap_or_default();
-        self.libs.push((id.clone(), lib));
+        self.all_mut().push((id.clone(), lib));
         if let Err(e) = self.save(&id) {
-            self.libs.retain(|(i, _)| i != &id);
+            self.all_mut().retain(|(i, _)| i != &id);
             return Err(e);
         }
-        self.sort();
+        Self::sort(self.all_mut());
         self.current = Some(id.clone());
         Ok(id)
     }
@@ -275,20 +298,20 @@ impl Libraries {
     /// Change library `id` with `f` and save it; when `f` fails, or the save does, the change is
     /// undone.
     fn change<T>(&mut self, id: &str, f: impl FnOnce(&mut Library) -> Result<T>) -> Result<T> {
-        let i = self.libs.iter().position(|(i, _)| i == id).ok_or_else(|| EngineError::Other(format!("no library `{id}`")))?;
-        let before = self.libs.get(i).map(|(_, l)| l.clone()).unwrap_or_default();
-        let r = match self.libs.get_mut(i) {
+        let i = self.all().iter().position(|(i, _)| i == id).ok_or_else(|| EngineError::Other(format!("no library `{id}`")))?;
+        let before = self.all()[i].1.clone();
+        let r = match self.all_mut().get_mut(i) {
             Some((_, lib)) => f(lib),
             None => return Err(EngineError::Other(format!("no library `{id}`"))),
         };
         let r = r.and_then(|r| self.save(id).map(|()| r));
         if let Err(e) = r {
-            if let Some((_, lib)) = self.libs.get_mut(i) {
+            if let Some((_, lib)) = self.all_mut().get_mut(i) {
                 *lib = before;
             }
             return Err(e);
         }
-        self.sort();
+        Self::sort(self.all_mut());
         r
     }
 
@@ -296,12 +319,34 @@ impl Libraries {
         if let Some(path) = self.path(id) {
             remove_file(&path)?;
         }
-        self.libs.retain(|(i, _)| i != id);
+        self.all_mut().retain(|(i, _)| i != id);
         if self.current.as_deref() == Some(id) {
             self.current = None;
         }
         Ok(())
     }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+#[test]
+fn lazy_library_directory_loads_on_access_and_invalidates_on_directory_change() {
+    let first = lantern_vector_testkit::temp_dir("lazy-library-first");
+    let second = lantern_vector_testkit::temp_dir("lazy-library-second");
+    let mut writer = Libraries::default();
+    writer.set_dir(Some(first.to_string_lossy().into_owned()));
+    let id = writer.create("Brand").unwrap();
+
+    let mut libraries = Libraries::default();
+    libraries.set_dir_lazy(Some(first.to_string_lossy().into_owned()));
+    assert!(libraries.libs.get().is_none());
+    assert_eq!(libraries.current(), Some(id.as_str()));
+    assert_eq!(libraries.get(&id).unwrap().name, "Brand");
+
+    libraries.set_dir_lazy(Some(second.to_string_lossy().into_owned()));
+    assert!(libraries.libs.get().is_none());
+    assert!(libraries.all().is_empty());
+    assert!(libraries.libs.get().is_some());
+    assert!(libraries.get(&id).is_none());
 }
 
 impl Library {

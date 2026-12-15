@@ -125,6 +125,19 @@ impl Session {
     /// Start stamping the active document's linked files on a worker thread, unless a look is
     /// still running, a script is running (or the build has no files to look at: the web app).
     pub fn start_link_scan(&mut self) {
+        self.start_link_scan_with_wake(|| {});
+    }
+
+    /// Like [`Self::start_link_scan`], with a callback after the worker releases its result slot.
+    pub fn start_link_scan_with_wake(&mut self, wake: impl Fn() + Send + 'static) {
+        struct WakeOnEnd<F: Fn()>(F);
+
+        impl<F: Fn()> Drop for WakeOnEnd<F> {
+            fn drop(&mut self) {
+                (self.0)();
+            }
+        }
+
         if self.link_scan.is_some() || self.script_key.is_some() || cfg!(target_arch = "wasm32") {
             return;
         }
@@ -147,6 +160,7 @@ impl Session {
         let out = slot.clone();
         let scope = crate::file_access::ScopeHandle::capture();
         let spawned = std::thread::Builder::new().name("link-watch".into()).spawn(move || {
+            let _wake = WakeOnEnd(wake);
             // Marks the look as ended when the worker returns or unwinds.
             let _ended = Ended(out.clone());
             let (stamps, markers) = scope.run(|| {

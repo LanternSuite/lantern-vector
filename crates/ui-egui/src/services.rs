@@ -8,6 +8,7 @@ pub type CheckApplicationFn = Box<dyn Fn(&str) -> Result<(), String>>;
 pub type OpenApplicationFn = Box<dyn FnMut(&str, &str) -> Result<bool, String>>;
 
 pub type ReadFn = Box<dyn Fn(&str) -> Result<Vec<u8>, String>>;
+pub type SharedReadFn = Arc<dyn Fn(&str) -> Result<Vec<u8>, String> + Send + Sync>;
 
 /// The first `max` bytes of the file at a path (all of it when it is shorter); the rest of the file
 /// is not read.
@@ -67,6 +68,9 @@ pub struct Services {
     /// the tablet driver's Wintab context only while it does). Without it nothing is told.
     pub stylus_wheel: Option<Box<dyn FnMut(bool)>>,
     pub read: Option<ReadFn>,
+    /// The desktop file reader, also callable by Open's worker. Hosts with only `read` keep
+    /// their existing UI-thread read callback.
+    pub read_shared: Option<SharedReadFn>,
     /// Read at most a number of bytes from a file (desktop). A file with a size limit is read one
     /// byte past the limit, so a larger file is refused without reading all of it. Without it, the
     /// whole file is read with `read`.

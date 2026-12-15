@@ -4,6 +4,47 @@ use super::*;
 use crate::tests::panel_harness::Panel;
 use lantern_vector_engine::Session;
 
+#[test]
+fn preflight_report_cache_reuses_row_index_and_rejects_stale_keys() {
+    let key = ReportKey { uid: 1, revision: 2, output: 0, board: None, ppi: 300.0_f64.to_bits(), fonts: 3 };
+    let report = json!({ "checks": [{"kind": "fonts"}, {"kind": "links"}], "findings": [{"kind": "links"}, {"kind": "fonts"}] });
+    let cache = Cache::from_result(key, 0.0, Ok(report));
+    let current = cache.for_key(key).unwrap();
+    assert!(Arc::ptr_eq(&cache.entries, &current.entries));
+    assert_eq!(*current.entries, [Entry_::Heading(0), Entry_::Finding(1), Entry_::Heading(1), Entry_::Finding(0)]);
+    assert!(cache.for_key(ReportKey { revision: 3, ..key }).is_none());
+    assert!(cache.for_key(ReportKey { uid: 9, ..key }).is_none());
+    assert!(cache.for_key(ReportKey { board: Some(0), ..key }).is_none());
+    assert!(cache.for_key(ReportKey { fonts: 4, ..key }).is_none());
+}
+
+#[test]
+fn preflight_jobs_debounce_edits_and_discard_completed_work_from_an_old_revision() {
+    let mut app = LanternVectorApp::new(Session::new(), Default::default());
+    app.run("file.new", json!({ "width": 500, "height": 400 })).unwrap();
+    let jobs = Arc::new(lantern::host::ManualJobs::new());
+    crate::tests_background::with_jobs(&mut app, jobs.clone());
+    let ctx = app.ui_ctx.clone().unwrap();
+    let st = app.session.active().unwrap();
+    let key = ReportKey { uid: st.uid, revision: st.revision, output: 0, board: None, ppi: 300.0_f64.to_bits(), fonts: 0 };
+
+    assert!(cached_background(&mut app, &ctx, key, 0.0, false, || json!({})).key.is_none());
+    assert!(!jobs.run_next(), "an edit starts the debounce window");
+    assert!(cached_background(&mut app, &ctx, key, 0.25, false, || json!({})).key.is_none());
+    assert!(jobs.run_next(), "the first report finished on the job service");
+
+    app.session.doc_mut().unwrap().revision += 1;
+    let edited = ReportKey { revision: key.revision + 1, ..key };
+    assert!(cached_background(&mut app, &ctx, edited, 0.30, false, || json!({})).key.is_none());
+    assert!(app.ui.preflight_panel.cache.key.is_none(), "the stale report was discarded");
+    assert!(!jobs.run_next(), "the later revision has its own debounce window");
+    assert!(cached_background(&mut app, &ctx, edited, 0.50, false, || json!({})).key.is_none());
+    assert!(jobs.run_next());
+    let fresh = cached_background(&mut app, &ctx, edited, 0.50, false, || json!({}));
+    assert_eq!(fresh.key, Some(edited));
+    assert_eq!(fresh.report["output"], "pdf");
+}
+
 fn app() -> (LanternVectorApp, Value) {
     let mut app = LanternVectorApp::new(Session::new(), Default::default());
     app.run("file.new", json!({ "width": 500, "height": 400 })).unwrap();

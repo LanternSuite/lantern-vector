@@ -162,12 +162,11 @@ pub(super) struct PreflightContext {
     pub warnings: Vec<String>,
 }
 
-pub(super) fn preflight_context(s: &Session, indices: &[usize]) -> Result<PreflightContext> {
-    let settings =
-        json!({ "settings": { "artboards": "range", "range": indices.iter().map(|i| (i + 1).to_string()).collect::<Vec<_>>().join(",") } });
-    let set = preset_or_saved("document.preflight", s, &s.doc()?.doc, &settings)?;
-    super::printadvanced::flattener("document.preflight", &set, &s.prefs.flattener_presets)?;
-    let mut pv = lantern_vector_pdf::preview(&s.doc()?.doc, &set).map_err(|e| pdf_error("document.preflight", e))?;
+pub(super) fn preflight_context(doc: &Document, flatteners: &[super::FlattenerPreset], indices: &[usize]) -> Result<PreflightContext> {
+    let params = json!({ "settings": { "artboards": "range", "range": indices.iter().map(|i| (i + 1).to_string()).collect::<Vec<_>>().join(",") } });
+    let set = settings("document.preflight", doc, &params)?;
+    super::printadvanced::flattener("document.preflight", &set, flatteners)?;
+    let mut pv = lantern_vector_pdf::preview(doc, &set).map_err(|e| pdf_error("document.preflight", e))?;
     let pages = pv
         .sheets
         .iter()

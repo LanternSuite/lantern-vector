@@ -5,6 +5,36 @@ use super::*;
 use crate::Services;
 use crate::tests::picks::{cancel_dialog, close_shown, draw_dialogs, open_dialogs, show_question};
 
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn background_path_open_reads_off_thread_and_installs_on_poll() {
+    let dir = crate::tests_folder::Folder::new("ui-opening-shared-reader");
+    let bytes = lantern_vector_format::save(&lantern_vector_doc::Document::new(120.0, 80.0), false);
+    let path = dir.file("drawing.vectorcraft", &bytes);
+    let ui_thread = std::thread::current().id();
+    let services = Services {
+        read: Some(Box::new(|_| panic!("the UI reader should not handle a background open"))),
+        read_shared: Some(std::sync::Arc::new(move |path| {
+            assert_ne!(std::thread::current().id(), ui_thread);
+            std::fs::read(path).map_err(|e| e.to_string())
+        })),
+        ..Default::default()
+    };
+    let mut app = LanternVectorApp::new(Session::new(), services);
+    crate::tests_background::threaded(&mut app);
+    let result = with_threads(|| crate::io::open_reporting(&mut app, &path)).unwrap();
+    assert_eq!(result["background"], true);
+    assert!(app.session.documents().is_empty());
+    let result = app.opening.pending[0].done.recv_timeout(std::time::Duration::from_secs(30)).unwrap();
+    assert!(matches!(&result, Ok(Opened::Document(_))));
+    let (tx, done) = channel();
+    assert!(tx.send(result).is_ok(), "keep the result for poll");
+    app.opening.pending[0].done = done;
+    poll(&mut app);
+    assert_eq!(app.session.doc().unwrap().path.as_deref(), Some(path.as_str()));
+    assert_eq!(app.ui.recent_files, [path]);
+}
+
 /// #9286: both real open consumers apply the same preference/explicit-option precedence and bind
 /// the carried program to rendered text, rather than merely storing the requested option.
 #[test]

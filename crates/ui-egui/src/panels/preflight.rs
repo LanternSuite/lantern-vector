@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 use std::cell::RefCell;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, mpsc};
 
 use lantern::behavior::{DisplayOrder, ItemSource};
 use lantern::theme::variant::Tone;
@@ -26,14 +26,34 @@ use crate::LanternVectorApp;
 
 pub const ID: &str = "preflight";
 const RECHECK: f64 = 2.0;
+const DEBOUNCE: f64 = 0.15;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ReportKey {
+    uid: u64,
+    revision: u64,
+    output: usize,
+    board: Option<usize>,
+    ppi: u64,
+    fonts: u64,
+}
 
 /// The Preflight panel's run-only state: the chosen checks and the last report.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct PreflightPanel {
     pub(crate) options: Options,
     pub(crate) cache: Cache,
+    pending: Option<PendingReport>,
+    requested: Option<(ReportKey, f64)>,
+    recheck: bool,
     /// The document and finding for the open row menu. Report positions can change on recheck.
     menu: Option<(u64, Value)>,
+}
+
+#[derive(Clone, Debug)]
+struct PendingReport {
+    key: ReportKey,
+    done: Arc<Mutex<mpsc::Receiver<Cache>>>,
 }
 
 /// What the user chose to check.
@@ -53,36 +73,129 @@ impl Default for Options {
 /// The last report and what it was made for.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Cache {
-    /// Document identity, revision, output, artboard scope and resolution threshold.
-    key: Option<(u64, u64, usize, Option<usize>, u64)>,
+    key: Option<ReportKey>,
     at: f64,
     /// Shared so a frame clones a pointer, not the report.
     report: Arc<Value>,
+    entries: Arc<Vec<Entry_>>,
     error: Option<String>,
+}
+
+impl Cache {
+    fn from_result(key: ReportKey, at: f64, result: Result<Value, String>) -> Self {
+        let (report, error) = match result {
+            Ok(report) => (report, None),
+            Err(error) => (Value::Null, Some(error)),
+        };
+        let entries = PreflightRows::index(&report);
+        Self { key: Some(key), at, report: Arc::new(report), entries: Arc::new(entries), error }
+    }
+
+    fn for_key(&self, key: ReportKey) -> Option<Self> {
+        (self.key == Some(key)).then(|| self.clone())
+    }
 }
 
 fn cached(app: &mut LanternVectorApp, ui: &Ui, force: bool) -> Cache {
     let o = app.ui.preflight_panel.options.clone();
     let Some(st) = app.session.active() else { return Cache::default() };
-    let (uid, revision) = (st.uid, st.revision);
     let board = o.active_only.then(|| app.view().map_or(0, |v| v.artboard));
-    let key = Some((uid, revision, o.output, board, o.min_ppi.to_bits()));
+    let key = ReportKey {
+        uid: st.uid,
+        revision: st.revision,
+        output: o.output,
+        board,
+        ppi: o.min_ppi.to_bits(),
+        fonts: lantern_vector_text::FontDb::global().generation(),
+    };
     let now = clock(ui.ctx());
-    let c = &app.ui.preflight_panel.cache;
-    if force || c.key != key || now - c.at >= RECHECK {
+    let params = || {
         let output = ["pdf", "print", "screen"].get(o.output).copied().unwrap_or("pdf");
         let mut params = json!({ "output": output, "minPpi": o.min_ppi });
         if let Some(i) = board {
             params["artboards"] = json!([i]);
         }
-        let (report, error) = match app.session.execute("document.preflight", &params) {
-            Ok(v) => (v, None),
-            Err(e) => (Value::Null, Some(e.to_string())),
-        };
-        app.ui.preflight_panel.cache = Cache { key, at: now, report: Arc::new(report), error };
+        params
+    };
+    // The browser job service runs in line. Keep its immediate feedback, and the synchronous
+    // panel harness used by the existing UI tests.
+    if cfg!(any(test, target_arch = "wasm32")) {
+        let c = &app.ui.preflight_panel.cache;
+        if force || c.key != Some(key) || now - c.at >= RECHECK {
+            let result = app.session.execute("document.preflight", &params()).map_err(|e| e.to_string());
+            app.ui.preflight_panel.cache = Cache::from_result(key, now, result);
+        }
+        ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(RECHECK));
+        return app.ui.preflight_panel.cache.clone();
     }
-    ui.ctx().request_repaint_after(std::time::Duration::from_secs_f64(RECHECK));
-    app.ui.preflight_panel.cache.clone()
+    cached_background(app, ui.ctx(), key, now, force, params)
+}
+
+fn cached_background(
+    app: &mut LanternVectorApp,
+    ctx: &egui::Context,
+    key: ReportKey,
+    now: f64,
+    force: bool,
+    params: impl FnOnce() -> Value,
+) -> Cache {
+    let panel = &mut app.ui.preflight_panel;
+    panel.recheck |= force;
+    if let Some(pending) = panel.pending.take() {
+        let received = pending.done.lock().unwrap_or_else(std::sync::PoisonError::into_inner).try_recv();
+        match received {
+            Ok(mut cache) if cache.key == Some(key) => {
+                cache.at = now;
+                panel.cache = cache;
+            }
+            Ok(_) => {}
+            Err(mpsc::TryRecvError::Empty) => panel.pending = Some(pending),
+            Err(mpsc::TryRecvError::Disconnected) if pending.key == key => {
+                panel.cache = Cache::from_result(key, now, Err("The preflight job stopped before returning a report.".into()));
+            }
+            Err(mpsc::TryRecvError::Disconnected) => {}
+        }
+    }
+    if panel.requested.is_none_or(|(requested, _)| requested != key) {
+        panel.requested = Some((key, now + DEBOUNCE));
+    }
+    let c = &panel.cache;
+    let due = panel.recheck || c.key != Some(key) || now - c.at >= RECHECK;
+    let ready_at = panel.requested.map_or(now, |(_, at)| at);
+    let start = due && panel.pending.is_none() && (now >= ready_at || panel.recheck);
+    if start {
+        panel.recheck = false;
+        match lantern_vector_engine::cmd::PreflightSnapshot::capture(&app.session) {
+            Ok(snapshot) => {
+                let (tx, done) = mpsc::channel();
+                panel.pending = Some(PendingReport { key, done: Arc::new(Mutex::new(done)) });
+                let params = params();
+                let scope = lantern_vector_engine::file_access::ScopeHandle::capture();
+                let repaint = ctx.clone();
+                app.jobs().spawn(
+                    "lantern-vector-preflight",
+                    Box::new(move || {
+                        let result = scope
+                            .run(|| lantern_vector_engine::guard::catch_panic(|| snapshot.check(&params).map_err(|e| e.to_string())))
+                            .unwrap_or_else(|message| Err(format!("internal error: {message} (please report this bug)")));
+                        let _ = tx.send(Cache::from_result(key, 0.0, result));
+                        repaint.request_repaint();
+                    }),
+                );
+            }
+            Err(error) => panel.cache = Cache::from_result(key, now, Err(error.to_string())),
+        }
+    }
+    let c = &app.ui.preflight_panel.cache;
+    let delay = if app.ui.preflight_panel.pending.is_some() {
+        RECHECK
+    } else if !start && due {
+        ready_at - now
+    } else {
+        c.at + RECHECK - now
+    };
+    ctx.request_repaint_after(std::time::Duration::from_secs_f64(delay.clamp(0.0, RECHECK)));
+    c.for_key(key).unwrap_or_default()
 }
 
 fn kind_label(kind: &str) -> &str {
@@ -139,6 +252,7 @@ fn locate(app: &mut LanternVectorApp, finding: &Value) {
 type Pending = RefCell<Vec<(&'static str, Value)>>;
 
 /// A line of the findings list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Entry_ {
     /// The check at this index of the report.
     Heading(usize),
@@ -151,19 +265,24 @@ enum Entry_ {
 struct PreflightRows<'a> {
     checks: &'a [Value],
     findings: &'a [Value],
-    entries: Vec<Entry_>,
+    entries: &'a [Entry_],
 }
 
 impl<'a> PreflightRows<'a> {
-    fn new(report: &'a Value) -> Self {
+    fn new(report: &'a Value, entries: &'a [Entry_]) -> Self {
         let checks = report["checks"].as_array().map_or(&[][..], Vec::as_slice);
         let findings = report["findings"].as_array().map_or(&[][..], Vec::as_slice);
-        let mut entries = Vec::new();
-        for (c, check) in checks.iter().enumerate() {
-            entries.push(Entry_::Heading(c));
-            entries.extend(findings.iter().enumerate().filter(|(_, f)| f["kind"] == check["kind"]).map(|(f, _)| Entry_::Finding(f)));
-        }
         Self { checks, findings, entries }
+    }
+
+    fn index(report: &'a Value) -> Vec<Entry_> {
+        let rows = Self::new(report, &[]);
+        let mut entries = Vec::new();
+        for (c, check) in rows.checks.iter().enumerate() {
+            entries.push(Entry_::Heading(c));
+            entries.extend(rows.findings.iter().enumerate().filter(|(_, f)| f["kind"] == check["kind"]).map(|(f, _)| Entry_::Finding(f)));
+        }
+        entries
     }
 }
 
@@ -311,16 +430,25 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
         return;
     }
     let cache = cached(app, ui, force);
-    if let Some(error) = cache.error {
+    if cache.key.is_none() {
         app.ui.preflight_panel.menu = None;
-        Notice::new(Tone::Bad, crate::i18n::msg(&error)).title(tl!("Preflight could not complete").to_owned()).layout(NoticeLayout::Centred).show(ui);
+        Notice::new(Tone::Neutral, tl!("Checking document…").to_owned()).layout(NoticeLayout::Centred).show(ui);
         return;
     }
-    results(app, ui, document, &cache.report);
+    if app.ui.preflight_panel.pending.is_some() {
+        Text::new(tl!("Checking document…")).shade(Shade::Muted).show(ui);
+    }
+    if let Some(error) = &cache.error {
+        app.ui.preflight_panel.menu = None;
+        Notice::new(Tone::Bad, crate::i18n::msg(error)).title(tl!("Preflight could not complete").to_owned()).layout(NoticeLayout::Centred).show(ui);
+        return;
+    }
+    results(app, ui, document, &cache);
 }
 
-fn results(app: &mut LanternVectorApp, ui: &mut Ui, document: u64, report: &Value) {
-    let rows = PreflightRows::new(report);
+fn results(app: &mut LanternVectorApp, ui: &mut Ui, document: u64, cache: &Cache) {
+    let report = &*cache.report;
+    let rows = PreflightRows::new(report, &cache.entries);
     let pending = Pending::default();
     let list = FindingsList::new(tl!("Findings")).id(ui.scope_id().with(("preflight-findings", document)));
     let out = list.show_items(ui, &rows, &mut |key, icx| match rows.entries.get(*key as usize) {

@@ -2,6 +2,8 @@
 //! Production preflight: the existing output-aware type walk, linked-file probes and image
 //! resolution calculation, returned as findings that the interface can locate and recheck.
 
+use std::sync::Arc;
+
 use serde_json::{Value, json};
 use lantern_vector_doc::NodeId;
 use lantern_vector_text::{FontDb, FontMatch};
@@ -24,6 +26,42 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 fn check(s: &mut Session, p: &Value) -> Result<Value> {
+    let st = s.doc()?;
+    let base = super::links::LinkBase::of(st);
+    check_document(&st.doc, base, &s.prefs.flattener_presets, p)
+}
+
+/// The immutable document and settings used by a preflight job.
+pub struct PreflightSnapshot {
+    doc: Arc<lantern_vector_doc::Document>,
+    path: Option<String>,
+    links_from: Option<String>,
+    flatteners: Vec<super::FlattenerPreset>,
+}
+
+impl PreflightSnapshot {
+    pub fn capture(session: &Session) -> Result<Self> {
+        let st = session.doc()?;
+        Ok(Self {
+            doc: st.doc.clone(),
+            path: st.path.clone(),
+            links_from: st.links_from.clone(),
+            flatteners: session.prefs.flattener_presets.clone(),
+        })
+    }
+
+    pub fn check(&self, p: &Value) -> Result<Value> {
+        let base = super::links::LinkBase::of_files(self.path.as_deref(), self.links_from.as_deref());
+        check_document(&self.doc, base, &self.flatteners, p)
+    }
+}
+
+fn check_document(
+    source: &lantern_vector_doc::Document,
+    base: super::links::LinkBase<'_>,
+    flatteners: &[super::FlattenerPreset],
+    p: &Value,
+) -> Result<Value> {
     let output = text_param(p, "output", COMMAND)?.unwrap_or("pdf");
     if !matches!(output, "pdf" | "print" | "screen") {
         return Err(bad(COMMAND, "output must be pdf, print or screen"));
@@ -33,23 +71,21 @@ fn check(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(COMMAND, "minPpi must be from 1 to 9600"));
     }
     let indices = match p.get("artboards").filter(|v| !v.is_null()) {
-        Some(v) => super::panelcmds::listed_artboards(&s.doc()?.doc, v, "artboards", COMMAND)?,
-        None => (0..s.doc()?.doc.artboards.len()).collect(),
+        Some(v) => super::panelcmds::listed_artboards(source, v, "artboards", COMMAND)?,
+        None => (0..source.artboards.len()).collect(),
     };
     let context = if output == "print" {
-        super::print::preflight_context(s, &indices)?
+        super::print::preflight_context(source, flatteners, &indices)?
     } else {
-        let doc = &s.doc()?.doc;
-        let pages = indices.iter().filter_map(|i| doc.artboards.get(*i).map(|a| (a.rect, lantern_vector_geom::Affine::IDENTITY))).collect();
+        let pages = indices.iter().filter_map(|i| source.artboards.get(*i).map(|a| (a.rect, lantern_vector_geom::Affine::IDENTITY))).collect();
         super::print::PreflightContext { layers: lantern_vector_pdf::PrintLayers::Visible, pages, warnings: vec![] }
     };
     let areas = context.pages.iter().map(|(r, _)| *r).collect::<Vec<_>>();
-    let st = s.doc()?;
-    let doc = st.doc.with_placed_art();
+    let doc = source.with_placed_art();
     let mut layers = doc.layers.clone();
     lantern_vector_pdf::keep_layers(&mut layers, context.layers);
     let typed = super::fonts::preflight_type(&doc, &layers, &areas);
-    let statuses = super::links::statuses(st);
+    let statuses = super::links::statuses_of(source, base);
     let mut findings = vec![];
     let db = FontDb::global();
     for (font, ids) in typed.fonts {

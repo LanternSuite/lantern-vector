@@ -27,6 +27,7 @@ pub(crate) use export::{
     selection_path, take_selection,
 };
 pub(crate) use open::asks_first;
+pub(crate) use open::{check_import_size, needs_open_ui, open_read_file};
 pub(crate) use open::{EXPORT_PRESETS, import_presets, open_notes, open_with_on, opened, opened_after_notice, show_opened};
 pub use open::{
     MAX_RECENT_FILES, OpensAs, ask_revert, install_module, install_plugin, new_from_template, note_recent, open_bytes, open_dialog, open_document,

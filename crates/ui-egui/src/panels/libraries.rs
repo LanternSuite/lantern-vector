@@ -788,6 +788,10 @@ fn heading(kind: ItemKind) -> &'static str {
 /// What the parts report comes from the input of the pass they show in, so a second pass in one
 /// frame runs nothing again.
 pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
+    if !app.session.libraries.is_loaded() {
+        // The command states for this pass were collected before the first library lookup.
+        ui.ctx().request_repaint();
+    }
     let Some(lib_id) = app.session.libraries.current().map(str::to_string) else {
         if no_library(ui) {
             ask_name(app, None);
@@ -1037,7 +1041,8 @@ pub(crate) fn menu_rows(_app: &LanternVectorApp) -> Vec<PanelRow> {
 /// The panel menu's rows' titles, and which are enabled: all but Create New Library… and Import
 /// Library… act on the current library.
 pub(crate) fn menu_states(app: &LanternVectorApp, states: &mut CommandStates) {
-    let open = app.session.libraries.current().is_some();
+    let libs = &app.session.libraries;
+    let open = libs.is_loaded() && libs.current().is_some();
     for (id, title, on) in [
         (CREATE, "Create New Library…", true),
         (RENAME, "Rename Library…", open),

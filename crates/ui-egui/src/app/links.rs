@@ -117,7 +117,8 @@ impl LanternVectorApp {
             // `start_link_scan` starts none for a document without links, which then doesn't
             // wake the app for looks of its own (any frame still looks once one is due).
             ctx.data_mut(|d| d.insert_temp(last_key, now));
-            self.session.start_link_scan();
+            let repaint = ctx.clone();
+            self.session.start_link_scan_with_wake(move || repaint.request_repaint());
             let links = self.session.link_scan.is_some();
             ctx.data_mut(|d| {
                 d.insert_temp(egui::Id::unique("linkWatch.links"), links);
@@ -125,8 +126,10 @@ impl LanternVectorApp {
             });
         }
         if self.session.link_scan.is_some() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(100));
-        } else if ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("linkWatch.links"))).unwrap_or(false) {
+            // The worker requests a repaint after publishing its stamps.
+            return;
+        }
+        if ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("linkWatch.links"))).unwrap_or(false) {
             ctx.request_repaint_after(std::time::Duration::from_millis(2000));
         } else if ctx.data(|d| d.get_temp::<Option<(u64, u64)>>(seen_key)).is_some_and(|seen| seen != doc) {
             // The document changed (a file placed into one without links) or another came to the
