@@ -54,10 +54,35 @@ jobs:
           $names = @($listed | Where-Object { $_ -match ': test$' } | ForEach-Object { $_ -replace ': test$', '' })
           if ($names.Count -eq 0) { Write-Error 'no interface tests listed'; exit 1 }
           "interface tests: $($names.Count)"
+          $cargoPath = (Get-Command cargo -CommandType Application).Source
+          function Invoke-InterfaceBatch([string[]]$testArgs) {
+            $start = [Diagnostics.ProcessStartInfo]::new($cargoPath)
+            $start.UseShellExecute = $false
+            $start.WorkingDirectory = $PWD.ProviderPath
+            foreach ($arg in ('test', '-p', 'lantern-vector-ui-egui', '--lib', '--', '--exact') + $testArgs) {
+              $start.ArgumentList.Add($arg)
+            }
+            $process = [Diagnostics.Process]::Start($start)
+            try {
+              if ($process.WaitForExit(1200000)) { return $process.ExitCode }
+              # Cargo can leave the libtest process running if only Cargo is killed.
+              $process.Kill($true)
+              if (-not $process.WaitForExit(10000)) { throw 'Timed-out interface batch did not terminate' }
+              return
+            } finally {
+              $process.Dispose()
+            }
+          }
           for ($k = 0; $k -lt $names.Count; $k += 200) {
             $batch = $names[$k..([Math]::Min($k + 199, $names.Count - 1))]
-            cargo test -p lantern-vector-ui-egui --lib -- --exact @batch
-            if ($LASTEXITCODE) { $failed = $true }
+            $result = Invoke-InterfaceBatch $batch
+            if ($null -eq $result) {
+              Write-Warning 'Interface batch timed out after 20 minutes. Retrying these tests with one thread:'
+              $batch | ForEach-Object { Write-Host $_ }
+              $result = Invoke-InterfaceBatch (@('--test-threads=1') + $batch)
+              if ($null -eq $result) { Write-Warning 'Interface batch retry timed out after 20 minutes.' }
+            }
+            if ($null -eq $result -or $result -ne 0) { $failed = $true }
           }
           cargo test -p lantern-vector-ui-egui --test '*'
           if ($LASTEXITCODE) { $failed = $true }

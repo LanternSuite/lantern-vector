@@ -595,12 +595,23 @@ fn acknowledging_import_loss_does_not_overwrite_the_source_with_another_drawing(
     assert!(after_original != saved, "approval in drawing A must still save A");
 }
 
-/// Puts `bytes` at `path` as a new file, as a cloud-sync folder puts a file back after uploading
-/// it: the file gets a new inode and new change and modification times.
+/// Puts `bytes` at `path` as a new file with a different stamp, as a cloud-sync folder might.
 fn put_back(path: &str, bytes: &[u8]) {
+    use lantern::platform::watch::FileStamp;
+    use std::path::Path;
+    use std::time::Duration;
+
+    let before = FileStamp::at(Path::new(path)).unwrap();
     let next = format!("{path}.sync");
-    std::fs::write(&next, bytes).unwrap();
+    {
+        use std::io::Write as _;
+        let mut file = std::fs::File::create(&next).unwrap();
+        file.write_all(bytes).unwrap();
+        // Same-length replacements in quick succession can otherwise have equal timestamps.
+        file.set_modified(before.modified().unwrap() - Duration::from_secs(60)).unwrap();
+    }
     std::fs::rename(&next, path).unwrap();
+    assert_ne!(FileStamp::at(Path::new(path)).unwrap(), before, "the replacement must trigger a file comparison");
 }
 
 /// Once its baseline digest is recorded, Save writes without asking while the file holds the
@@ -616,7 +627,7 @@ fn save_asks_about_a_changed_file_only_when_its_bytes_changed() {
     crate::background::wait_all(&mut writer);
     let mut app = app();
     io::open_path(&mut app, &path).unwrap();
-    assert!(io::save::wait_for_contents(&app).is_some(), "the opened file's baseline is recorded before sync");
+    assert!(io::save::wait_for_contents(&mut app).is_some(), "the opened file's baseline is recorded before sync");
 
     let saved = |app: &LanternVectorApp| lantern_vector_format::load(&std::fs::read(&path).unwrap()).unwrap().node_count() == objects(app);
     // File › Save, once the file has been compared: did it ask?
@@ -643,6 +654,10 @@ fn save_asks_about_a_changed_file_only_when_its_bytes_changed() {
     assert!(!save(&mut app));
     assert!(saved(&app));
 
+    // An untouched file can answer the save inline, without any worker wake.
+    assert!(!save(&mut app));
+    assert!(saved(&app));
+
     // Other bytes of the same length.
     let mut other = std::fs::read(&path).unwrap();
     let last = other.last_mut().unwrap();
@@ -666,7 +681,7 @@ fn opened_then_put_back(tag: &str, same: bool) -> (std::path::PathBuf, String, L
     crate::background::wait_all(&mut writer);
     let mut app = app();
     io::open_path(&mut app, &path).unwrap();
-    assert!(io::save::wait_for_contents(&app).is_some(), "the opened file's baseline is recorded");
+    assert!(io::save::wait_for_contents(&mut app).is_some(), "the opened file's baseline is recorded");
     let mut other = std::fs::read(&path).unwrap();
     if !same {
         let last = other.last_mut().unwrap();
@@ -711,7 +726,7 @@ fn a_save_whose_scope_may_not_read_the_file_takes_no_digest_of_it() {
     let out = lantern_vector_engine::file_access::confine(roots.as_ref(), || app.run("file.saveAs", json!({"path": path})));
     crate::background::wait_all(&mut app);
     let written = std::path::Path::new(&path).exists();
-    let digest = io::save::wait_for_contents(&app);
+    let digest = io::save::wait_for_contents(&mut app);
     let _ = std::fs::remove_dir_all(d);
     assert!(out.is_ok(), "the save starts: {out:?}");
     assert!(written, "the file is written");
@@ -846,16 +861,22 @@ fn a_comparison_waits_while_a_drag_goes_on_in_another_document() {
 /// that frame's repaint decision, and an idle app draws no other frame.
 #[test]
 fn a_comparison_asks_for_a_frame_once_it_answers() {
+    use std::time::{Duration, Instant};
+
     let (d, _path, mut app) = opened_then_put_back("compare-answer-wake", true);
     let ctx = settled();
     app.ui_ctx = Some(ctx.clone());
     assert_eq!(app.run("file.save", json!({})).unwrap()["pending"], "checkingFile");
     io::save::wait_for_answers(&mut app);
-    let woke = ctx.has_requested_repaint();
+    // The worker can publish the comparison result before it requests the frame.
+    let deadline = Instant::now() + crate::testing::WAIT_TIMEOUT;
+    while !ctx.has_requested_repaint() {
+        assert!(Instant::now() < deadline, "the file comparison did not request a frame");
+        std::thread::sleep(Duration::from_millis(1));
+    }
     io::save::wait_for_checks(&mut app);
     crate::background::wait_all(&mut app);
     let _ = std::fs::remove_dir_all(d);
-    assert!(woke, "the answer asks for a frame");
 }
 
 /// A comparison that answers while a dialog previews a change in the save's own document waits for

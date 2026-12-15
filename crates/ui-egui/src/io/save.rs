@@ -1,7 +1,7 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Condvar, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 
 // The save panel's flow is the desktop's (lantern-dialogs is native only); the web downloads.
 #[cfg(not(target_arch = "wasm32"))]
@@ -48,23 +48,10 @@ struct SaveDone {
     then: Option<Done>,
 }
 
-/// A save whose flow compares its document's file with the version the document came from
-/// (the watcher's digest of the bytes the app last read or wrote) before it writes or asks.
-#[cfg(not(target_arch = "wasm32"))]
-struct Checking {
-    path: PathBuf,
-    /// How many wakes the watcher had given when the comparison started.
-    #[cfg_attr(not(test), allow(dead_code))]
-    wakes: u64,
-}
-
-/// What the watcher wakes when a comparison answers: the window, and the app's own wake. Each
-/// wake is counted, so a test can wait for the comparison's thread to have woken the window.
+/// What the watcher wakes when a comparison answers: the window and the app's own wake.
 struct Waker {
     ui: Mutex<Option<egui::Context>>,
     then: Wake,
-    wakes: Mutex<u64>,
-    woke: Condvar,
 }
 
 impl Waker {
@@ -73,22 +60,6 @@ impl Waker {
             ctx.request_repaint();
         }
         self.then.wake();
-        *self.wakes.lock().unwrap_or_else(PoisonError::into_inner) += 1;
-        self.woke.notify_all();
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    fn count(&self) -> u64 {
-        *self.wakes.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    /// Waits until more than `count` wakes have been given.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
-    fn wait_past(&self, count: u64) {
-        let mut wakes = self.wakes.lock().unwrap_or_else(PoisonError::into_inner);
-        while *wakes <= count {
-            wakes = self.woke.wait(wakes).unwrap_or_else(PoisonError::into_inner);
-        }
     }
 }
 
@@ -100,9 +71,9 @@ pub(crate) struct Saves {
     pub(crate) watch: FileWatch<u64>,
     /// What the watcher wakes when a save's comparison answers.
     waker: Arc<Waker>,
-    /// The saves whose flow compares their document's file before it writes or asks.
+    /// The file each save is comparing before it writes or asks, keyed by document.
     #[cfg(not(target_arch = "wasm32"))]
-    checks: HashMap<u64, Checking>,
+    checks: HashMap<u64, PathBuf>,
     /// The steps the flows gave once a test waited for their comparisons, for the next [`pump`].
     #[cfg(not(target_arch = "wasm32"))]
     ready: HashMap<u64, SaveStep<u64>>,
@@ -110,15 +81,10 @@ pub(crate) struct Saves {
     /// another document: [`after_ui`] asks for a frame once it no longer has to.
     #[cfg(not(target_arch = "wasm32"))]
     held: bool,
-    /// Tests: when set, the next save in place whose comparison's thread answered before the flow's
-    /// start returned waits in `ready` for the next pass, as one whose thread answers after the
-    /// start returned, so the test sees the save pending whichever comes first. Each save in place
-    /// clears it.
+    /// Tests: when set, an answer returned by the next save in place stays in `ready` for the
+    /// next pass, so the test sees the save pending even when it already has an answer.
     #[cfg(all(test, not(target_arch = "wasm32")))]
     pub(crate) hold_answers: bool,
-    /// Tests: the saves whose comparison [`hold_answers`](Self::hold_answers) kept.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
-    answered_at_start: std::collections::HashSet<u64>,
     /// The files written beside each document's file, which its next save replaces.
     pub(crate) written_beside: HashMap<u64, Vec<String>>,
     /// The files the OK of the replace question allows the save it runs again to replace.
@@ -130,7 +96,7 @@ pub(crate) struct Saves {
 impl Saves {
     /// No save in progress; `wake` runs a frame when the watcher has news.
     pub(crate) fn new(wake: Wake) -> Self {
-        let waker = Arc::new(Waker { ui: Mutex::new(None), then: wake, wakes: Mutex::new(0), woke: Condvar::new() });
+        let waker = Arc::new(Waker { ui: Mutex::new(None), then: wake });
         let watched = Arc::clone(&waker);
         Self {
             #[cfg(not(target_arch = "wasm32"))]
@@ -143,8 +109,6 @@ impl Saves {
             held: false,
             #[cfg(all(test, not(target_arch = "wasm32")))]
             hold_answers: false,
-            #[cfg(all(test, not(target_arch = "wasm32")))]
-            answered_at_start: std::collections::HashSet::new(),
             watch: FileWatch::new(Wake::new(move || watched.wake())),
             waker,
             written_beside: HashMap::new(),
@@ -168,20 +132,12 @@ impl Saves {
     }
 
     /// Starts document `uid`'s save on its flow; the watcher's comparison wakes `ui` when it
-    /// answers. Also the wakes given before the flow started, for [`checking`](Self::checking).
+    /// answers on a worker.
     #[cfg(not(target_arch = "wasm32"))]
-    fn start(&mut self, files: &dyn Files, document: SaveDocument<u64>, target: SaveTarget, ui: Option<egui::Context>) -> (SaveStep<u64>, u64) {
+    fn start(&mut self, files: &dyn Files, document: SaveDocument<u64>, target: SaveTarget, ui: Option<egui::Context>) -> SaveStep<u64> {
         *self.waker.ui.lock().unwrap_or_else(PoisonError::into_inner) = ui;
-        let wakes = self.waker.count();
         let Self { flows, watch, .. } = self;
-        (flows.entry(document.key).or_default().start(files, watch, document, target), wakes)
-    }
-
-    /// Document `uid`'s flow compares its file at `path` before it writes or asks; `wakes` were
-    /// given before the comparison started.
-    #[cfg(not(target_arch = "wasm32"))]
-    fn checking(&mut self, uid: u64, path: PathBuf, wakes: u64) {
-        self.checks.insert(uid, Checking { path, wakes });
+        flows.entry(document.key).or_default().start(files, watch, document, target)
     }
 
     /// Frees the document's flow after a write that wrote nothing.
@@ -278,8 +234,6 @@ fn finish(app: &mut LanternVectorApp, uid: u64, retargets: bool, scope: ScopeHan
         // ran meanwhile): it is dropped and its flow freed, since its answer would ask about the file
         // with no save left to apply the answer.
         app.saves.ready.remove(&uid);
-        #[cfg(test)]
-        app.saves.answered_at_start.remove(&uid);
         if app.saves.checks.remove(&uid).is_some()
             && let Some(flow) = app.saves.flows.get_mut(&uid)
         {
@@ -335,7 +289,7 @@ fn advance(app: &mut LanternVectorApp, uid: u64, hold: bool) {
             // The document now uses another file (a Save As finished meanwhile): the comparison is
             // dropped and its save cancelled, without asking about the old file.
             let file = app.session.documents().iter().find(|d| d.uid == uid).and_then(|d| d.path.clone());
-            if app.saves.checks.get(&uid).is_some_and(|c| file.as_deref().map(Path::new) != Some(c.path.as_path())) {
+            if app.saves.checks.get(&uid).is_some_and(|path| file.as_deref().map(Path::new) != Some(path.as_path())) {
                 app.saves.checks.remove(&uid);
                 app.saves.ready.remove(&uid);
                 let step = app.saves.flows.get_mut(&uid).and_then(|f| f.cancel(app.host.files()));
@@ -364,24 +318,24 @@ pub(crate) fn wait_for_checks(app: &mut LanternVectorApp) {
     }
 }
 
-/// Waits for every save's file comparison to answer and its thread to wake the window, leaving
-/// each answer for the next [`pump`].
+/// Waits for each pending comparison result, leaving it for the next [`pump`].
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(crate) fn wait_for_answers(app: &mut LanternVectorApp) {
-    let checking: Vec<(u64, u64)> = app.saves.checks.iter().map(|(uid, c)| (*uid, c.wakes)).collect();
-    for (uid, wakes) in checking {
-        if app.saves.ready.contains_key(&uid) {
-            // A comparison kept by `hold_answers` answered on its thread, which wakes the window
-            // after it sends its answer.
-            if app.saves.answered_at_start.remove(&uid) {
-                app.saves.waker.wait_past(wakes);
+    use std::time::{Duration, Instant};
+
+    let deadline = Instant::now() + crate::testing::WAIT_TIMEOUT;
+    let files = app.host.files();
+    let Saves { checks, ready, flows, watch, .. } = &mut app.saves;
+    for &uid in checks.keys() {
+        // A result staged by hold_answers may have been computed inline without a worker wake.
+        let std::collections::hash_map::Entry::Vacant(answer) = ready.entry(uid) else { continue };
+        loop {
+            if let Some(step) = flows.get_mut(&uid).and_then(|flow| flow.take_pick(files, watch)) {
+                answer.insert(step);
+                break;
             }
-            continue;
-        }
-        if let Some(step) = app.saves.flows.get_mut(&uid).and_then(SaveFlow::wait_check) {
-            app.saves.ready.insert(uid, step);
-            // The comparison's thread wakes the window after it sends its answer.
-            app.saves.waker.wait_past(wakes);
+            assert!(Instant::now() < deadline, "timed out waiting for the file comparison of document {uid}");
+            std::thread::sleep(Duration::from_millis(1));
         }
     }
 }
@@ -389,9 +343,19 @@ pub(crate) fn wait_for_answers(app: &mut LanternVectorApp) {
 /// Waits for the digest of the active document's file, the version it was opened or last saved
 /// as: `Some` when one was taken.
 #[cfg(all(test, not(target_arch = "wasm32")))]
-pub(crate) fn wait_for_contents(app: &LanternVectorApp) -> Option<()> {
-    let document = app.session.active()?;
-    app.saves.watch.wait_for_digest(&document.uid).then_some(())
+pub(crate) fn wait_for_contents(app: &mut LanternVectorApp) -> Option<()> {
+    let uid = app.session.active()?.uid;
+    // The watcher's blocking API has no deadline. Give the worker ownership so a stalled
+    // digest can time out without joining the worker or moving the app off the test thread.
+    let watch = std::mem::replace(&mut app.saves.watch, FileWatch::new(Wake::none()));
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let recorded = watch.wait_for_digest(&uid);
+        let _ = send.send((watch, recorded));
+    });
+    let (watch, recorded) = receive.recv_timeout(crate::testing::WAIT_TIMEOUT).expect("waiting for the saved file's baseline digest");
+    app.saves.watch = watch;
+    recorded.then_some(())
 }
 
 /// The web has no save flows: nothing answers between passes.
@@ -418,13 +382,12 @@ fn next_step(app: &mut LanternVectorApp, uid: u64) -> Option<SaveStep<u64>> {
             _ => flow.cancel(app.host.files()),
         };
     }
-    let wakes = app.saves.waker.count();
     let Saves { flows, watch, .. } = &mut app.saves;
     let step = flows.get_mut(&uid)?.take_pick(app.host.files(), watch)?;
     if matches!(step, SaveStep::Picking) {
         // The pick named the document's own file: the flow compares it before it writes or asks.
         if let Some(path) = app.session.documents().iter().find(|d| d.uid == uid).and_then(|d| d.path.clone()) {
-            app.saves.checking(uid, PathBuf::from(path), wakes);
+            app.saves.checks.insert(uid, PathBuf::from(path));
         }
     } else {
         app.saves.checks.remove(&uid);
@@ -594,10 +557,10 @@ fn start_flow(app: &mut LanternVectorApp, first: &SavePlan, s: Start<'_>) -> Res
     let compares = s.target == SaveTarget::InPlace && document.path.as_deref().is_some_and(|p| !is_mail_temp_copy(p));
     let own = document.path.clone();
     let ui = app.ui_ctx.clone();
-    let (mut step, mut wakes) = app.saves.start(app.host.files(), document.clone(), s.target, ui.clone());
+    let mut step = app.saves.start(app.host.files(), document.clone(), s.target, ui.clone());
     if matches!(step, SaveStep::Busy) && app.background.busy_with(uid) {
         background::wait_all(app);
-        (step, wakes) = app.saves.start(app.host.files(), document, s.target, ui);
+        step = app.saves.start(app.host.files(), document, s.target, ui);
     }
     if matches!(step, SaveStep::Busy) {
         return Err(SAVE_IN_PROGRESS.english.into());
@@ -605,7 +568,6 @@ fn start_flow(app: &mut LanternVectorApp, first: &SavePlan, s: Start<'_>) -> Res
     #[cfg(test)]
     if compares && std::mem::take(&mut app.saves.hold_answers) && !matches!(step, SaveStep::Picking) {
         app.saves.ready.insert(uid, std::mem::replace(&mut step, SaveStep::Picking));
-        app.saves.answered_at_start.insert(uid);
     }
     let then = app.saves.done.remove(&uid).and_then(|d| d.then);
     let done = SaveDone {
@@ -626,7 +588,7 @@ fn start_flow(app: &mut LanternVectorApp, first: &SavePlan, s: Start<'_>) -> Res
         && let Some(path) = own
     {
         // [`pump`] goes on once the comparison's thread answers and asks for a frame.
-        app.saves.checking(uid, path, wakes);
+        app.saves.checks.insert(uid, path);
         return Ok(json!({ "pending": "checkingFile" }));
     }
     run_step(app, uid, step)

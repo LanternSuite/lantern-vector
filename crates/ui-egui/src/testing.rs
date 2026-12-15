@@ -6,6 +6,8 @@
 use lantern::ui::runtime::frame::{FrameInput, set_input, take_output};
 use lantern::ui::shell::embed;
 
+pub(crate) const WAIT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
 /// Installs the runtime with a window system that has no OS services, the app's interface fonts
 /// ([`crate::ui_fonts`]) and its root values from the default preferences on `ctx`, as the hosts
 /// and [`crate::LanternVectorApp::frame_input`] do. A fixture's context has the runtime already and

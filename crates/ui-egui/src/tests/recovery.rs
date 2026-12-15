@@ -69,11 +69,13 @@ fn dismiss<D: StackDialog>(app: &mut LanternVectorApp) {
 
 /// Answers every copy the Recover Documents dialog asks about with `choice` (`None` is Recover).
 fn answer_each(app: &mut LanternVectorApp, choice: Option<&str>) {
+    let deadline = std::time::Instant::now() + crate::testing::WAIT_TIMEOUT;
     loop {
         frame(app);
         if !is_open::<RecoveryDialog>(app) {
             break;
         }
+        assert!(std::time::Instant::now() < deadline, "timed out answering the Recover Documents dialog");
         answer::<RecoveryDialog>(app, choice);
     }
 }

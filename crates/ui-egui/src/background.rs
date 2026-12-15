@@ -347,7 +347,16 @@ pub fn wait_until(app: &mut LanternVectorApp, ready: impl Fn(&LanternVectorApp) 
         if let Some(waiting) = ON_WAIT.with_borrow_mut(Option::take) {
             waiting();
         }
-        let Some(done) = app.background.results.as_ref().and_then(|(_, rx)| rx.recv().ok()) else {
+        let Some(done) = app.background.results.as_ref().and_then(|(_, rx)| {
+            #[cfg(not(test))]
+            return rx.recv().ok();
+            #[cfg(test)]
+            match rx.recv_timeout(crate::testing::WAIT_TIMEOUT) {
+                Ok(done) => Some(done),
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => None,
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => panic!("timed out waiting for a background save or export"),
+            }
+        }) else {
             // No result can arrive: the jobs can't finish.
             for job in std::mem::take(&mut app.background.jobs) {
                 apply(app, job, Err("the background worker stopped".into()));
