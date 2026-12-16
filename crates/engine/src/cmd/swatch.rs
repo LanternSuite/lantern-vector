@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use serde_json::{Value, json};
-use lantern_vector_color::{Color, Gradient, GradientKind, GradientMethod, GradientStop, Paint, Swatch, SwatchGroup, tint_percent};
+use lantern_vector_color::{Color, Gradient, GradientKind, GradientMethod, GradientStop, Paint, Swatch, SwatchGroup, cms, tint_percent};
 use lantern_vector_doc::pattern::pattern_paint;
 use lantern_vector_doc::swatches::{LinkFn, PaintFn, color_name, map_node_paints, map_node_solid_paints, node_colors};
 use lantern_vector_doc::{Document, NodeId, Selection};
@@ -899,6 +899,13 @@ fn art_paint_colors(nodes: Vec<&lantern_vector_doc::Node>) -> Vec<Color> {
 }
 
 fn swatch_edit(s: &mut Session, p: &Value) -> Result<Value> {
+    // A script can activate this document just for the edit. Another session can change the
+    // process-wide active profile even while this document is active in this session.
+    let cms = super::colormgmt::doc_cms(&s.doc()?.doc);
+    cms::with_active(cms, || swatch_edit_in_document(s, p))
+}
+
+fn swatch_edit_in_document(s: &mut Session, p: &Value) -> Result<Value> {
     const C: &str = "swatch.edit";
     let name = str_param(p, "name").ok_or_else(|| bad(C, "missing `name`"))?.to_string();
     let d = &s.doc()?.doc;

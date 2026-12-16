@@ -815,7 +815,9 @@ fn editing_swatch_colors_is_charged_for_the_swatches_each_change_compares() {
 #[test]
 fn a_swatch_color_converts_through_the_profiles_of_its_own_document() {
     use lantern_vector_color::{Color, cms};
-    let _g = crate::tests_colormgmt::GLOBAL.lock().unwrap_or_else(|e| e.into_inner());
+    if !super::in_own_process("tests::script_dom_resources::a_swatch_color_converts_through_the_profiles_of_its_own_document") {
+        return;
+    }
     let mut s = Session::new();
     s.execute("file.new", &json!({"width": 400, "height": 300, "colorMode": "cmyk"})).unwrap();
     s.execute("edit.assignProfile", &json!({"cmyk": cms::FOGRA51_CMYK})).unwrap();
@@ -824,18 +826,20 @@ fn a_swatch_color_converts_through_the_profiles_of_its_own_document() {
         let c = crate::cmd::colormgmt::doc_cms(&s.active().unwrap().doc);
         c.convert(&rgb, cms::Model::Cmyk, c.settings().intent)
     };
-    let working = {
-        let c = cms::working();
-        c.convert(&rgb, cms::Model::Cmyk, c.settings().intent)
-    };
+    let working_cms = cms::working();
+    let working = working_cms.convert(&rgb, cms::Model::Cmyk, working_cms.settings().intent);
     assert_ne!(own, working, "the assigned profile converts the color differently");
     s.execute("swatch.new", &json!({"name": "Sky", "color": serde_json::to_value(working).unwrap()})).unwrap();
     s.execute("file.new", &json!({"width": 400, "height": 300, "colorMode": "cmyk"})).unwrap();
-    log(
-        &mut s,
-        "var w = null; for (var i = 0; i < app.documents.length; i++) { try { w = app.documents[i].swatches.getByName('Sky'); } catch (e) {} }\
-         var c = new RGBColor(); c.red = 51; c.green = 128; c.blue = 204; w.color = c;",
-    );
+    // Keep ambient conversions on the working profile even while the script briefly activates
+    // the swatch's document. This reproduces the profile mismatch without a racing thread.
+    cms::with_active(working_cms, || {
+        log(
+            &mut s,
+            "var w = null; for (var i = 0; i < app.documents.length; i++) { try { w = app.documents[i].swatches.getByName('Sky'); } catch (e) {} }\
+             var c = new RGBColor(); c.red = 51; c.green = 128; c.blue = 204; w.color = c;",
+        );
+    });
     let sky = s.documents().iter().find_map(|st| st.doc.swatch("Sky").map(|w| w.paint.clone()));
     let Some(lantern_vector_color::Paint::Solid { color, .. }) = sky else { panic!("Sky is a solid color: {sky:?}") };
     assert_ne!(color, working, "the swatch takes the color its own document's profile gives");
