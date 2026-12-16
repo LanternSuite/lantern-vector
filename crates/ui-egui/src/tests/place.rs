@@ -1376,10 +1376,14 @@ fn idle(app: &mut LanternVectorApp, ctx: &egui::Context, time: &mut f64, secs: f
         // The look runs on a worker thread, in real time, and wakes the UI via `request_repaint`
         // rather than a 100 ms poll (so `wait` is `Duration::MAX` while it runs): wait for it
         // before checking `wait`, else headless tests exit before the worker's wake would run.
-        if app.session.link_scan.is_some() {
+        // The clock still moves on one frame, so a finished look that the app applies on a later
+        // frame can't keep this loop spinning at the same time.
+        let wait = if app.session.link_scan.is_some() {
             app.session.wait_link_scan();
-            continue;
-        }
+            std::time::Duration::ZERO
+        } else {
+            wait
+        };
         let next = *time + wait.as_secs_f64().max(1.0 / 60.0);
         if next > end {
             *time = end;
