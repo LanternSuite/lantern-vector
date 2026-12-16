@@ -9,6 +9,7 @@ use lantern::ui::runtime::env::Env;
 use lantern::ui::runtime::frame;
 use egui::{Color32, Ui, pos2, vec2};
 use lantern_vector_geom::{Affine, Point, Rect};
+use lantern_vector_render::CanvasFrame;
 
 use super::artboards::{artboard_paper, paper_color, shows_artboards, shows_transparency_grid};
 use super::cursor::{STILL_SECS, still_wait};
@@ -268,7 +269,8 @@ pub(crate) fn render_job(r: &mut lantern_vector_render::Renderer, kept: &mut Opt
     });
     let reused = copied.is_some();
     let (mut img, moved) = copied.unwrap_or_else(|| {
-        let img = r.render_words(&job.doc, job.w, job.h, job.view, &job.opts);
+        let frame = CanvasFrame { doc: &job.doc, width: job.w, height: job.h, view: job.view, opts: &job.opts };
+        let img = r.render_canvas_words(frame, None);
         let moved = r.stats.moved;
         (img, moved)
     });
@@ -965,7 +967,8 @@ fn draw_frame(app: &mut LanternVectorApp, ui: &Ui, frame: Frame) {
         _ => {
             let t0 = monotonic_ms();
             let renderer = &mut app.canvas.renderer;
-            let mut img = effects.view(|| renderer.render_words(doc, w, h, view, &opts));
+            let frame = CanvasFrame { doc, width: w, height: h, view, opts: &opts };
+            let mut img = effects.view(|| renderer.render_canvas_words(frame, None));
             effects.first_view_done();
             let width = img.width;
             crate::display_profile::convert_over(display.as_deref(), bytemuck::cast_slice_mut(&mut img.pixels), width, view, key.over());

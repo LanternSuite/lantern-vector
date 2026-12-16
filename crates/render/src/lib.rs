@@ -10,6 +10,7 @@
 
 pub mod addons;
 mod brush_fx;
+mod canvas_backend;
 mod changed;
 mod dither;
 pub mod encode;
@@ -43,6 +44,7 @@ use ink::Ink;
 use lru::FrameCache;
 
 pub use brush_fx::instance_art;
+pub use canvas_backend::{CanvasBackend, CanvasFrame};
 pub use changed::{Changed, changed, placed_area, view_pixels};
 pub use effects::stroke::width_outline;
 pub use fx::pinned_appearance_for_geometry_edit;
