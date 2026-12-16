@@ -99,7 +99,7 @@ pub(crate) fn hold_on_path(path: &lantern_vector_geom::PathData, p: Point, reach
 
 /// Snap `p` for a drawing tool when smart guides (or grid snapping) are on.
 pub fn snap_draw(cx: &ToolContext, p: Point, exclude: &[NodeId]) -> (Point, Vec<Overlay>) {
-    snap_with(cx, p, || Targets::collect(cx.doc, exclude, None))
+    snap_with(cx, p, || Targets::in_view(cx, exclude))
 }
 
 /// Snap `p` to pixels or the grid when they are on, else to the smart guide `targets`, else (Snap
@@ -170,7 +170,7 @@ impl PointSnap {
     /// window as targets ([`Targets::for_drawing`]), live text as Snap to Glyph asks.
     pub fn drawn(cx: &ToolContext) -> Self {
         let glyphs = (cx.snap_to_glyph && cx.smart_guides && cx.alignment_guides).then_some(cx.glyph_snap);
-        Self::new(cx, || Targets::for_drawing(cx.doc, &[], visible(cx), glyphs))
+        Self::new(cx, || Targets::for_drawing(cx, &[], visible(cx), glyphs))
     }
 
     /// Where `p` goes, and the guides showing why.
@@ -369,7 +369,8 @@ struct SnapKey {
     revision: (u64, u64),
     exclude: Vec<NodeId>,
     screen: Option<ScreenFrame>,
-    view: [bool; 7],
+    view: [bool; 8],
+    scope: (Option<usize>, Option<NodeId>),
     /// The Snap to Glyph options while it gives guides.
     snap_to_glyph: Option<GlyphSnap>,
     style: GuideStyle,
@@ -382,6 +383,7 @@ impl SnapKey {
             revision: cx.revision,
             exclude: exclude.to_vec(),
             screen: cx.screen,
+            scope: (cx.snap_artboard, cx.snap_isolation),
             view: [
                 cx.smart_guides,
                 cx.snap_to_point,
@@ -390,6 +392,7 @@ impl SnapKey {
                 cx.guides,
                 cx.snap_tangent,
                 cx.snap_perpendicular,
+                cx.show_guides_while_snapping,
             ],
             snap_to_glyph: (cx.snap_to_glyph && cx.smart_guides && cx.alignment_guides).then_some(cx.glyph_snap),
             style: GuideStyle::of(cx),
@@ -406,7 +409,8 @@ impl SnapKey {
 pub(crate) struct SnapSettings {
     screen: Option<ScreenFrame>,
     zoom: f64,
-    view: [bool; 7],
+    view: [bool; 8],
+    scope: (Option<usize>, Option<NodeId>),
     snap_to_glyph: Option<GlyphSnap>,
     alignment_lines: bool,
     tolerances: [f64; 2],
@@ -415,8 +419,8 @@ pub(crate) struct SnapSettings {
 
 impl SnapSettings {
     pub(crate) fn of(cx: &ToolContext) -> Self {
-        let SnapKey { screen, view, snap_to_glyph, style, tolerances, .. } = SnapKey::of(cx, &[]);
-        Self { screen, zoom: cx.zoom, view, snap_to_glyph, alignment_lines: style.lines, tolerances, angles: cx.construction_angles }
+        let SnapKey { screen, view, scope, snap_to_glyph, style, tolerances, .. } = SnapKey::of(cx, &[]);
+        Self { screen, zoom: cx.zoom, view, scope, snap_to_glyph, alignment_lines: style.lines, tolerances, angles: cx.construction_angles }
     }
 }
 
@@ -455,7 +459,7 @@ impl DrawSnap {
         let key = SnapKey::of(cx, &[]);
         let glyphs = key.snap_to_glyph.is_some();
         if self.targets.as_ref().is_none_or(|(k, _)| k.as_ref() != Some(&key)) {
-            let snap = PointSnap::new(cx, || Targets::for_measure(cx.doc, visible(cx), key.snap_to_glyph));
+            let snap = PointSnap::new(cx, || Targets::for_measure(cx, visible(cx), key.snap_to_glyph));
             self.targets = Some((Some(key), snap));
         }
         let q = self.snap(cx, p, from);
@@ -468,7 +472,7 @@ impl DrawSnap {
     /// Snap the point pressed at `p` onto the art's anchors and paths alone, within the Smart
     /// Guides snapping tolerance (the Knife's straight cut). The targets serve this press only.
     pub fn press_on_paths(&mut self, cx: &ToolContext, p: Point) -> Point {
-        let targets = Targets::for_drawing(cx.doc, &[], visible(cx), None).styled(cx).anchors_and_paths();
+        let targets = Targets::for_drawing(cx, &[], visible(cx), None).styled(cx).anchors_and_paths();
         self.targets = Some((None, PointSnap { targets: Some((targets, cx.snapping_tolerance)), op: PixelOp::Drawing, edges: None }));
         self.snap(cx, p, None)
     }
@@ -573,7 +577,7 @@ impl DrawSnap {
     }
 
     fn gather(&mut self, cx: &ToolContext, key: SnapKey) {
-        let snap = PointSnap::new(cx, || Targets::for_drawing(cx.doc, &key.exclude, visible(cx), key.snap_to_glyph));
+        let snap = PointSnap::new(cx, || Targets::for_drawing(cx, &key.exclude, visible(cx), key.snap_to_glyph));
         self.targets = Some((Some(key), snap));
     }
 
@@ -606,7 +610,7 @@ impl HandleSnap {
             return (a.p + constrain_angle_from(p - a.p, 45.0, cx.constrain_angle), vec![]);
         }
         if self.0.targets.is_none() {
-            self.0.hold(cx, || Targets::for_handle(cx.doc, id));
+            self.0.hold(cx, || Targets::for_handle(cx, id));
         }
         let q = self.0.drag(cx, p, None);
         (q, self.0.guides().to_vec())
@@ -623,7 +627,7 @@ pub fn snap_pick(cx: &ToolContext, p: Point) -> (Point, Vec<Overlay>) {
     let mut roots = cx.selection.objects.clone();
     roots.extend(hit_test(cx.doc, p, HitOptions { tol, skip_guides: false, ..cx.hit_options() }).map(|h| h.leaf));
     let near = Rect::new(p.x - tol, p.y - tol, p.x + tol, p.y + tol);
-    Targets::points_near(cx.doc, &roots, near).styled(cx).snap_point(p, tol)
+    Targets::points_near(cx, &roots, near).styled(cx).snap_point(p, tol)
 }
 
 /// Distance Guides (Smart Guides → Invoke Distance Guides): how far the selection's bounds `from`

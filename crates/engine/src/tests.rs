@@ -2487,6 +2487,22 @@ fn direct_selection_snaps_anchors_to_the_grid() {
 /// Transform tool lands the corner it moves on the grid, even with Snap to Pixel left on too; the
 /// opposite corner stays put.
 #[test]
+fn force_snap_to_grid_overrides_pixel_snapping_without_changing_the_view_flags() {
+    let mut session = Session::new();
+    session.execute("file.new", &json!({"width": 100, "height": 100})).unwrap();
+    let view = ViewInfo { force_snap_to_grid: true, snap_to_pixel: true, ..ViewInfo::default() };
+    let point = lantern_vector_geom::Point::new(11.2, 13.7);
+    let (actual, expected) = session.with_tool_context(view, |cx| {
+        let expected = lantern_vector_geom::snap::snap_point_to_grid(point, cx.grid_step());
+        (lantern_vector_tools::guides::snap_draw(cx, point, &[]).0, expected)
+    });
+    assert_eq!(actual, expected);
+    assert_ne!(expected, lantern_vector_geom::Point::new(11.0, 14.0));
+    assert!(!view.snap_to_grid);
+    assert!(view.snap_to_pixel);
+}
+
+#[test]
 fn bounding_box_handles_snap_to_the_grid() {
     for tool in ["selection", "freeTransform"] {
         let mut s = session();

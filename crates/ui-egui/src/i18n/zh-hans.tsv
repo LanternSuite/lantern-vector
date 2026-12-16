@@ -10926,3 +10926,10 @@ breakText	Glyphs	字形
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	编辑原稿所用应用：
 file-filter	Applications	应用程序
+	Snap to Active Artboard	吸附到当前画板
+	Snap to Isolated Objects Only	仅吸附到隔离对象
+	Force Snap to Grid	强制吸附到网格
+	Show Guides While Snapping	吸附时显示参考线
+	Stabilizer	笔划稳定器
+	Stabilizer Length	稳定器长度
+	Rope	拉绳

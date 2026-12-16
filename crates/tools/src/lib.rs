@@ -44,6 +44,7 @@ pub mod repeat_radial;
 pub mod rulerguide;
 pub mod select;
 pub mod settings;
+pub mod stabilizer;
 pub mod shape;
 pub mod shaperwidget;
 pub mod sidewidget;
@@ -661,6 +662,9 @@ pub(crate) mod testutil {
             smart_guides: true,
             guides: true,
             snap_to_grid: false,
+            snap_artboard: None,
+            snap_isolation: None,
+            show_guides_while_snapping: true,
             show_bbox: true,
             snap_to_pixel: false,
             pixel_snap: crate::PixelSnap::default(),

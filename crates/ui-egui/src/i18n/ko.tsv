@@ -10686,3 +10686,10 @@ breakText	Glyphs	글리프
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	원본 편집 앱:
 file-filter	Applications	응용 프로그램
+	Snap to Active Artboard	활성 아트보드에 스냅
+	Snap to Isolated Objects Only	격리된 개체에만 스냅
+	Force Snap to Grid	격자에 강제로 스냅
+	Show Guides While Snapping	스냅 중 안내선 표시
+	Stabilizer	안정화
+	Stabilizer Length	안정화 길이
+	Rope	로프

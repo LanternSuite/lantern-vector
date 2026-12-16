@@ -461,6 +461,10 @@ fn run_ui_part4(app: &mut LanternVectorApp, id: &str, p: &Value) -> Option<Resul
         "view.smartGuides" => flag(&mut app.ui.view.smart_guides),
         "view.grid" => flag(&mut app.ui.view.grid),
         "view.snapToGrid" => flag(&mut app.ui.view.snap_to_grid),
+        "view.snapToActiveArtboard" => flag(&mut app.ui.view.snap_to_active_artboard),
+        "view.snapToIsolatedOnly" => flag(&mut app.ui.view.snap_to_isolated_only),
+        "view.forceSnapToGrid" => flag(&mut app.ui.view.force_snap_to_grid),
+        "view.showGuidesWhileSnapping" => flag(&mut app.ui.view.show_guides_while_snapping),
         _ => return None,
     };
     Some(r)

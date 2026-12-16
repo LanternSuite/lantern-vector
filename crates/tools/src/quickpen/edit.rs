@@ -190,7 +190,7 @@ impl Edit {
             out.push(Action::Begin("Move".into()));
             // A held anchor snaps; the anchors and segments that stay put are targets too.
             if matches!(self.grab, Grab::Anchor { .. }) {
-                self.snap = Some(PointSnap::moving(cx, || Targets::for_anchor_drag(cx.doc, &moving)));
+                self.snap = Some(PointSnap::moving(cx, || Targets::for_anchor_drag(cx, &moving)));
             }
             self.began = true;
         }

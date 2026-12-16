@@ -57,7 +57,11 @@ impl Default for GuideStyle {
 impl GuideStyle {
     /// The style the preferences in `cx` ask for.
     pub fn of(cx: &ToolContext) -> Self {
-        Self { color: cx.smart_guide_color, lines: cx.alignment_guides, labels: cx.anchor_path_labels }
+        Self {
+            color: cx.smart_guide_color,
+            lines: cx.show_guides_while_snapping && cx.alignment_guides,
+            labels: cx.show_guides_while_snapping && cx.anchor_path_labels,
+        }
     }
 }
 

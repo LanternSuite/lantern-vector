@@ -11045,3 +11045,10 @@ breakText	Glyphs	Glyphes
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Modifier l’original avec :
 file-filter	Applications	Applications
+	Snap to Active Artboard	Magnétisme du plan de travail actif
+	Snap to Isolated Objects Only	Magnétisme des objets isolés uniquement
+	Force Snap to Grid	Forcer le magnétisme de la grille
+	Show Guides While Snapping	Afficher les repères lors du magnétisme
+	Stabilizer	Stabilisateur
+	Stabilizer Length	Longueur du stabilisateur
+	Rope	Corde

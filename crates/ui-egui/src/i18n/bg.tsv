@@ -9122,3 +9122,10 @@ file-filter	Applications	Приложения
 @msg	turn on at least one side	включете поне една страна
 @msg	with no hem and no grommets there is nothing to mark	без подгъв и без капси няма нищо за маркиране
 @msg	{saving} failed: {e}	{saving} неуспешно: {e}
+	Snap to Active Artboard	Прилепване към активното монтажно поле
+	Snap to Isolated Objects Only	Прилепване само към изолираните обекти
+	Force Snap to Grid	Принудително прилепване към мрежата
+	Show Guides While Snapping	Показване на водачите при прилепване
+	Stabilizer	Стабилизатор
+	Stabilizer Length	Дължина на стабилизатора
+	Rope	Въже

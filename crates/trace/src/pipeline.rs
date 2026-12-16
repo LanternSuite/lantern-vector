@@ -20,7 +20,7 @@ pub struct TracedPath {
     pub stroke: Option<f64>,
     /// Shapes: the shape the path is, exactly (`path` is that shape's outline).
     pub shape: Option<TracedShape>,
-    /// Gradients: the linear gradient the path is filled with (`color` is its middle colour).
+    /// The path's gradient fill, when detected (`color` is the ramp's middle colour).
     pub gradient: Option<TracedGradient>,
     /// Create Strokes: the stroke's ends are square (a cap that goes half the width past the
     /// path's end, cut straight), as the line's ink is; otherwise round.

@@ -50,6 +50,10 @@ pub struct ViewInfo {
     /// View → Show Guides: the ruler guides show (and, unlocked, can be picked).
     pub guides: bool,
     pub snap_to_grid: bool,
+    pub snap_to_active_artboard: bool,
+    pub snap_to_isolated_only: bool,
+    pub force_snap_to_grid: bool,
+    pub show_guides_while_snapping: bool,
     /// View → Pixel Preview: while it is on, the tools use no Smart Guides.
     pub pixel_preview: bool,
     pub show_bbox: bool,
@@ -83,6 +87,10 @@ impl Default for ViewInfo {
             smart_guides: true,
             guides: true,
             snap_to_grid: false,
+            snap_to_active_artboard: false,
+            snap_to_isolated_only: false,
+            force_snap_to_grid: false,
+            show_guides_while_snapping: true,
             pixel_preview: false,
             show_bbox: true,
             snap_to_pixel: false,
@@ -609,6 +617,7 @@ impl Session {
         let Some(st) = self.active.and_then(|i| self.docs.get(i)) else { return R::default() };
         let (unit, stroke_unit) = (self.general_unit(), self.stroke_unit());
         let smart_guides = view.smart_guides && !view.pixel_preview;
+        let snap_to_grid = view.snap_to_grid || view.force_snap_to_grid;
         let (pick_stop, armed_for_tool) = self.pick_stop();
         let cx = ToolContext {
             doc: &st.doc,
@@ -621,16 +630,19 @@ impl Session {
             outline: view.outline,
             smart_guides,
             guides: view.guides && !self.menu.guides_locked,
-            snap_to_grid: view.snap_to_grid,
+            snap_to_grid,
+            snap_artboard: view.snap_to_active_artboard.then_some(view.artboard),
+            snap_isolation: st.isolation.filter(|_| view.snap_to_isolated_only),
+            show_guides_while_snapping: view.show_guides_while_snapping,
             show_bbox: view.show_bbox,
             // Snap to Grid and Snap to Pixel are exclusive, as in Illustrator; left both on, the grid
             // wins instead of pixels quietly rounding every drag to whole points (#1816).
-            snap_to_pixel: view.snap_to_pixel && !view.snap_to_grid,
+            snap_to_pixel: view.snap_to_pixel && !snap_to_grid,
             pixel_snap: self.prefs.pixel_snap,
             snap_to_point: view.snap_to_point,
             snap_tangent: self.prefs.snap_tangent,
             snap_perpendicular: self.prefs.snap_perpendicular,
-            snap_to_glyph: view.snap_to_glyph && smart_guides && !view.snap_to_grid,
+            snap_to_glyph: view.snap_to_glyph && smart_guides && !snap_to_grid,
             glyph_snap: self.prefs.glyph_snap,
             corner_widgets: view.corner_widgets,
             shape_widgets: view.shape_widgets,

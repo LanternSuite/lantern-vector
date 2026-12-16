@@ -12360,3 +12360,10 @@ variable-list-two	{0}, {1}	{0}، {1}
 @msg	“{shown}” opens files but doesn't place them: its manifest doesn't set `place`	«{shown}» فایل‌ها را باز می‌کند اما قرار نمی‌دهد: مانیفست آن `place` را تنظیم نمی‌کند
 @msg	“{shown}” opens {_1} files, not `{_2}`	«{shown}» فایل‌های {_1} را باز می‌کند، نه `{_2}`
 	● Recording	● در حال ضبط
+	Snap to Active Artboard	چسبیدن به تختهٔ طراحی فعال
+	Snap to Isolated Objects Only	چسبیدن فقط به اشیای ایزوله
+	Force Snap to Grid	اجبار به چسبیدن به شبکه
+	Show Guides While Snapping	نمایش خطوط راهنما هنگام چسبیدن
+	Stabilizer	پایدارساز
+	Stabilizer Length	طول پایدارساز
+	Rope	طناب

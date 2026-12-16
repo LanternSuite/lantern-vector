@@ -523,13 +523,25 @@ fn traced_shape(shape: tr::TracedShape, xf: lantern_vector_geom::Affine) -> Live
     live
 }
 
-/// The gradient fill for a linear gradient the tracer found (in the image's pixels), placed in the
+/// The fill for a gradient the tracer found (in the image's pixels), placed in the
 /// document by `xf`.
 fn traced_gradient(g: &tr::TracedGradient, xf: lantern_vector_geom::Affine) -> Paint {
     use lantern_vector_color::{Gradient, GradientGeom, GradientKind, GradientPaint, GradientStop};
     let stops = g.stops.iter().map(|&(at, c)| GradientStop::new(at as f32, Color::rgb8(c[0], c[1], c[2]))).collect();
-    let mut paint = GradientPaint::new(Gradient::new(GradientKind::Linear, stops));
-    paint.geom = Some(GradientGeom { start: xf * g.start, end: xf * g.end, aspect: 1.0, focal: None });
+    let (kind, aspect) = match g.kind {
+        tr::TracedGradientKind::Linear => (GradientKind::Linear, 1.0),
+        tr::TracedGradientKind::Radial { aspect } => (GradientKind::Radial, aspect),
+    };
+    let mut paint = GradientPaint::new(Gradient::new(kind, stops));
+    let geom = match kind {
+        GradientKind::Radial => {
+            let mut geom = GradientGeom { start: g.start, end: g.end, aspect, focal: None };
+            geom.transform(xf, kind);
+            geom
+        }
+        _ => GradientGeom { start: xf * g.start, end: xf * g.end, aspect, focal: None },
+    };
+    paint.geom = Some(geom);
     Paint::Gradient(Box::new(paint))
 }
 
@@ -1138,7 +1150,7 @@ pub(super) fn trace_make(s: &mut Session, p: &Value, expand: bool) -> Result<Val
         let paint_of = |tp: &tr::TracedPath| {
             let solid =
                 by_color.get(&tp.color).map_or_else(|| Paint::solid(Color::rgb8(tp.color[0], tp.color[1], tp.color[2])), |paint| (*paint).clone());
-            // Gradients: a path the tracer found to be a linear gradient is filled with it.
+            // Gradients: fill the path with the color ramp that the tracer found.
             tp.gradient.as_ref().map_or(solid, |g| traced_gradient(g, xf))
         };
         // Abutting: the seam fills, in a clip group of their own under every path, clipped to the

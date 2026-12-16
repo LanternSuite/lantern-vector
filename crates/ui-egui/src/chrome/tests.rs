@@ -2580,6 +2580,24 @@ fn the_shape_tools_control_bar_hides_and_shows_the_shape_widgets() {
     }
 }
 
+#[test]
+fn control_bar_sets_the_active_tools_stabilizer() {
+    let mut app = crate::LanternVectorApp::new(Session::new(), Default::default());
+    app.run("file.new", json!({"width": 400, "height": 300})).unwrap();
+    app.select_tool("pencil");
+    let mut bar = control_shown(app);
+    bar.room(egui::vec2(1400.0, 600.0)).settle();
+    bar.click("Stabilizer").settle();
+    let rope = bar.find("Rope").expect("Rope mode");
+    assert!(!bar.checked(&rope));
+    bar.click_on(&rope).settle();
+    assert_eq!(bar.app().session.tool_options()["stabilizerMode"], json!("rope"));
+    assert!(bar.find("Stabilizer Length").is_some());
+    bar.click("Stabilizer").settle();
+    assert!(bar.checked(&bar.find("Rope").unwrap()));
+    assert_eq!(bar.app().session.tool_options_of("paintbrush")["stabilizerMode"], json!("off"));
+}
+
 /// Snapping quick access includes the existing glyph and alignment settings. Pointer clicks use
 /// their commands, and reopening reads the same state as View and Preferences (#6164).
 #[test]
@@ -2597,8 +2615,8 @@ fn the_control_bar_snapping_menu_shares_glyph_and_alignment_settings() {
     app.ui.view.snap_to_glyph = false;
     app.run("prefs.set", json!({"key": "alignmentGuides", "value": true})).unwrap();
     let mut bar = control_shown(app);
-    bar.room(egui::vec2(1200.0, 400.0));
-    let room = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 400.0));
+    bar.room(egui::vec2(1200.0, 560.0));
+    let room = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200.0, 560.0));
     // The menu row `name`, which shows inside the window and is checked while `on`.
     let check = |bar: &Shown, name: &str, on: bool| {
         let row = bar.find(name).unwrap_or_else(|| panic!("missing {name}: {:?}", bar.names()));
@@ -2618,6 +2636,20 @@ fn the_control_bar_snapping_menu_shares_glyph_and_alignment_settings() {
         assert_eq!(state(&bar.app()), before, "dismissal changes no settings and runs no command");
     };
     open(&mut bar);
+    check(&bar, "Snap to Active Artboard", false);
+    check(&bar, "Snap to Isolated Objects Only", false);
+    check(&bar, "Show Guides While Snapping", true);
+    let force_grid = check(&bar, "Force Snap to Grid", false);
+    bar.click_on(&force_grid).settle();
+    {
+        let app = bar.app();
+        assert!(app.ui.view.force_snap_to_grid);
+        assert!(!app.ui.view.snap_to_grid);
+        assert_eq!(crate::menus::checked(&app, "view.forceSnapToGrid", &json!({})), Some(true));
+    }
+    dismiss(&mut bar);
+    open(&mut bar);
+    check(&bar, "Force Snap to Grid", true);
     let glyph = check(&bar, "Snap to Glyph", false);
     check(&bar, "Alignment Guides", true);
     // The two extra rows still leave the original menu entries visible.

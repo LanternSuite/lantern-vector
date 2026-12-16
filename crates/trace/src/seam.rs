@@ -258,7 +258,12 @@ mod tests {
         assert_eq!(fills.len(), 1, "{fills:?}");
         assert_eq!(fills[0].path.subpaths.iter().map(points).collect::<Vec<_>>(), [vec![(2.0, 0.0), (2.0, 2.0)], vec![(2.0, 4.0), (2.0, 6.0)]]);
         // With a gradient each, the two paths of one color get a stroke each, with their gradient.
-        let ramp = |to: u8| TracedGradient { start: Point::new(0.0, 0.0), end: Point::new(2.0, 0.0), stops: vec![(0.0, [10; 3]), (1.0, [to; 3])] };
+        let ramp = |to: u8| TracedGradient {
+            kind: crate::TracedGradientKind::Linear,
+            start: Point::new(0.0, 0.0),
+            end: Point::new(2.0, 0.0),
+            stops: vec![(0.0, [10; 3]), (1.0, [to; 3])],
+        };
         let (mut a, mut b) = (a, b);
         (a.gradient, b.gradient) = (Some(ramp(30)), Some(ramp(40)));
         let fills = strokes(&[a.clone(), b.clone(), c]);

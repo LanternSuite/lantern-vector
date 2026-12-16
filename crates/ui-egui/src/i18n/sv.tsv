@@ -11175,3 +11175,10 @@ digits	Hindi	Hindi
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Redigera original med:
 file-filter	Applications	Program
+	Snap to Active Artboard	Fäst mot aktiv rityta
+	Snap to Isolated Objects Only	Fäst endast mot isolerade objekt
+	Force Snap to Grid	Tvinga fästning mot stödraster
+	Show Guides While Snapping	Visa stödlinjer vid fästning
+	Stabilizer	Stabilisator
+	Stabilizer Length	Stabilisatorlängd
+	Rope	Rep

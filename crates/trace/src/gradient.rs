@@ -1,16 +1,20 @@
-//! Gradients: areas whose colour changes evenly along one direction are found before the image is
-//! reduced to its palette, and each is traced as one path filled with a linear gradient instead of
-//! as bands of flat colour.
-//!
-//! An area is a connected run of pixels that each differ little from their neighbours. It is a
-//! gradient when a plane fits each of its colour channels with all three sloping the same way, the
-//! colours along that way are a few stops with even ramps between them, and painting those stops
-//! back gives the area's own pixels. Anything else (a flat area, a photo's sky lit two ways, two
-//! flats with a soft edge between them) is left to be traced as before.
+//! Find smooth color ramps before the image is reduced to its palette, so each ramp traces as
+//! a gradient-filled path. Try the linear model first, then a radial or elliptical model, and
+//! compare each fitted ramp to the source pixels before accepting it.
 
 use crate::Raster;
 use crate::quantize::TRANSPARENT;
 use kurbo::{Point, Vec2};
+
+mod radial;
+
+/// The shape of a traced gradient's color ramp.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum TracedGradientKind {
+    Linear,
+    /// Ratio of the radius perpendicular to the gradient vector to the radius along it.
+    Radial { aspect: f64 },
+}
 
 /// The largest step (levels of a channel) between neighbouring pixels of one smooth area.
 const STEP: i32 = 8;
@@ -28,14 +32,15 @@ const STOP_TOLERANCE: f64 = 2.0;
 /// How far (levels) a pixel beside a gradient may be from the gradient's colour there and join it.
 const GROW: f64 = 10.0;
 
-/// A linear gradient a traced path is filled with.
+/// A gradient a traced path is filled with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TracedGradient {
-    /// The gradient's line, in pixel coordinates: the first stop's colour is at `start` and before
-    /// it, the last one's at `end` and beyond.
+    pub kind: TracedGradientKind,
+    /// The gradient vector in pixel coordinates. For radial fills it runs from the center to
+    /// one end of the ellipse's major axis.
     pub start: Point,
     pub end: Point,
-    /// The stops: how far along the line (0 to 1, ascending, the first 0 and the last 1) and the colour.
+    /// The stops in ramp coordinates, sorted from 0 at the start to 1 at the end.
     pub stops: Vec<(f64, [u8; 3])>,
 }
 
@@ -43,7 +48,20 @@ impl TracedGradient {
     /// The gradient's colour at `p`.
     pub fn color_at(&self, p: Point) -> [f64; 3] {
         let d = self.end - self.start;
-        let t = if d.hypot2() > 0.0 { ((p - self.start).dot(d) / d.hypot2()).clamp(0.0, 1.0) } else { 0.0 };
+        let t = if d.hypot2() > 0.0 {
+            let delta = p - self.start;
+            let along = delta.dot(d) / d.hypot2();
+            match self.kind {
+                TracedGradientKind::Linear => along,
+                TracedGradientKind::Radial { aspect } => {
+                    let across = delta.dot(Vec2::new(-d.y, d.x)) / d.hypot2();
+                    along.hypot(across / aspect)
+                }
+            }
+        } else {
+            0.0
+        }
+        .clamp(0.0, 1.0);
         let color = |i: usize| self.stops.get(i).map_or([0.0; 3], |s| s.1.map(f64::from));
         let after = self.stops.iter().position(|s| s.0 >= t).unwrap_or(self.stops.len().saturating_sub(1));
         let Some(before) = after.checked_sub(1) else { return color(after) };
@@ -173,7 +191,8 @@ pub(crate) fn detect(img: &Raster) -> (Vec<u32>, Vec<TracedGradient>) {
             front = next;
         }
         let inside: Vec<usize> = members.iter().copied().filter(|&i| depth.get(i).copied() == Some(unknown)).collect();
-        let fitted = fit(img, w, if inside.len() >= MIN_PIXELS { &inside } else { &members }, &members, rim);
+        let core = if inside.len() >= MIN_PIXELS { &inside } else { &members };
+        let fitted = fit_linear(img, w, core, &members, rim).or_else(|| radial::fit(img, core, &members, &depth, rim));
         members.iter().for_each(|&i| depth[i] = 0);
         if let Some((g, mut part)) = fitted {
             for &i in &part {
@@ -204,7 +223,7 @@ pub(crate) fn detect(img: &Raster) -> (Vec<u32>, Vec<TracedGradient>) {
 
 /// The linear gradient the pixels `members` of `img` (`w` wide) are, if they are one, and those of
 /// `all` (the whole area `members` are the inside of, `rim` pixels in) that have its colours.
-fn fit(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> Option<(TracedGradient, Vec<usize>)> {
+fn fit_linear(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> Option<(TracedGradient, Vec<usize>)> {
     let n = members.len() as f64;
     let at = |i: usize| Point::new((i % w) as f64 + 0.5, (i / w) as f64 + 0.5);
     let rgb = |i: usize| img.rgba.get(i * 4..i * 4 + 3).map_or([0.0; 3], |p| [f64::from(p[0]), f64::from(p[1]), f64::from(p[2])]);
@@ -252,12 +271,57 @@ fn fit(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> 
     if !(MIN_LENGTH..1e6).contains(&length) {
         return None;
     }
+    let curve = sample_curve(members, length, |i| along(i) - t0, rgb);
+    let stops = fit_stops(&curve)?;
+    let (first, last) = (stops.first()?.0, stops.last()?.0);
+    let gradient = TracedGradient {
+        kind: TracedGradientKind::Linear,
+        start: middle + dir * (t0 + first * length),
+        end: middle + dir * (t0 + last * length),
+        stops: stops.iter().map(|&(t, c)| ((t - first) / (last - first), c.map(|v| v.round().clamp(0.0, 255.0) as u8))).collect(),
+    };
+    // Carried on to the ends of the whole area, each end ramp going on as it goes.
+    let d = gradient.end - gradient.start;
+    let place = |i: usize| (at(i) - gradient.start).dot(d) / d.hypot2();
+    let reach = rim as f64 * 1.5 / d.hypot();
+    let (u0, u1) = all.iter().fold((0.0f64, 1.0f64), |m, &i| (m.0.min(place(i)), m.1.max(place(i))));
+    let (u0, u1) = (u0.max(-reach), u1.min(1.0 + reach));
+    let ramp = |a: (f64, [u8; 3]), b: (f64, [u8; 3]), u: f64| {
+        [0, 1, 2].map(|k| (f64::from(a.1[k]) + (f64::from(b.1[k]) - f64::from(a.1[k])) * (u - a.0) / (b.0 - a.0)).round().clamp(0.0, 255.0) as u8)
+    };
+    let mut stops = gradient.stops.clone();
+    if let (&[a, b, ..], &[.., y, z]) = (stops.as_slice(), stops.as_slice()) {
+        if let Some(first) = stops.first_mut() {
+            *first = (u0, ramp(a, b, u0));
+        }
+        if let Some(last) = stops.last_mut() {
+            *last = (u1, ramp(y, z, u1));
+        }
+    }
+    let gradient = TracedGradient {
+        kind: TracedGradientKind::Linear,
+        start: gradient.start + d * u0,
+        end: gradient.start + d * u1,
+        stops: stops.into_iter().map(|(u, c)| ((u - u0) / (u1 - u0), c)).collect(),
+    };
+    validate(gradient, members, all, at, rgb, 15)
+}
+
+type Samples = Vec<(f64, [f64; 3])>;
+
+/// Average the input colors in bins a pixel wide, keeping the mean position of the samples.
+fn sample_curve(
+    members: &[usize],
+    length: f64,
+    distance: impl Fn(usize) -> f64,
+    rgb: impl Fn(usize) -> [f64; 3],
+) -> Samples {
     let bins = length.ceil() as usize;
     // (Each step's mean colour, at the mean place of its pixels: the few pixels at the tip of a
     // round area are not at the middle of their step.)
     let mut sums = vec![([0.0; 3], 0.0f64, 0.0f64); bins];
     for &i in members {
-        let t = along(i) - t0;
+        let t = distance(i);
         if let Some(b) = sums.get_mut((t as usize).min(bins - 1)) {
             let c = rgb(i);
             (0..3).for_each(|k| b.0[k] += c[k]);
@@ -265,7 +329,10 @@ fn fit(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> 
             b.2 += t;
         }
     }
-    let curve: Vec<(f64, [f64; 3])> = sums.iter().filter(|b| b.1 > 0.0).map(|b| (b.2 / b.1 / length, b.0.map(|v| v / b.1))).collect();
+    sums.iter().filter(|b| b.1 > 0.0).map(|b| (b.2 / b.1 / length, b.0.map(|v| v / b.1))).collect()
+}
+
+fn fit_stops(curve: &[(f64, [f64; 3])]) -> Option<Samples> {
     // The fewest stops whose ramps pass within tolerance of every colour along the way: the two
     // ends, then again and again the colour farthest from the ramp it lies on.
     let mut keep = vec![0, curve.len().checked_sub(1)?];
@@ -315,34 +382,17 @@ fn fit(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> 
     if !(2..=MAX_STOPS).contains(&stops.len()) || last - first < MIN_SPACING || change < MIN_CHANGE || level > 0.3 * (last - first) {
         return None;
     }
-    let gradient = TracedGradient {
-        start: middle + dir * (t0 + first * length),
-        end: middle + dir * (t0 + last * length),
-        stops: stops.iter().map(|&(t, c)| ((t - first) / (last - first), c.map(|v| v.round().clamp(0.0, 255.0) as u8))).collect(),
-    };
-    // Carried on to the ends of the whole area, each end ramp going on as it goes.
-    let d = gradient.end - gradient.start;
-    let place = |i: usize| (at(i) - gradient.start).dot(d) / d.hypot2();
-    let reach = rim as f64 * 1.5 / d.hypot();
-    let (u0, u1) = all.iter().fold((0.0f64, 1.0f64), |m, &i| (m.0.min(place(i)), m.1.max(place(i))));
-    let (u0, u1) = (u0.max(-reach), u1.min(1.0 + reach));
-    let ramp = |a: (f64, [u8; 3]), b: (f64, [u8; 3]), u: f64| {
-        [0, 1, 2].map(|k| (f64::from(a.1[k]) + (f64::from(b.1[k]) - f64::from(a.1[k])) * (u - a.0) / (b.0 - a.0)).round().clamp(0.0, 255.0) as u8)
-    };
-    let mut stops = gradient.stops.clone();
-    if let (&[a, b, ..], &[.., y, z]) = (stops.as_slice(), stops.as_slice()) {
-        if let Some(first) = stops.first_mut() {
-            *first = (u0, ramp(a, b, u0));
-        }
-        if let Some(last) = stops.last_mut() {
-            *last = (u1, ramp(y, z, u1));
-        }
-    }
-    let gradient = TracedGradient {
-        start: gradient.start + d * u0,
-        end: gradient.start + d * u1,
-        stops: stops.into_iter().map(|(u, c)| ((u - u0) / (u1 - u0), c)).collect(),
-    };
+    Some(stops)
+}
+
+fn validate(
+    gradient: TracedGradient,
+    members: &[usize],
+    all: &[usize],
+    at: impl Fn(usize) -> Point,
+    rgb: impl Fn(usize) -> [f64; 3],
+    required_twentieths: usize,
+) -> Option<(TracedGradient, Vec<usize>)> {
     // Painted back, it is the area: most pixels of its inside within a few levels, and all that
     // are (the rest: noise, a soft rim, the flat colour just beyond it) on average nearer still.
     let off = |i: usize| {
@@ -352,7 +402,8 @@ fn fit(img: &Raster, w: usize, members: &[usize], all: &[usize], rim: usize) -> 
     let part: Vec<usize> = all.iter().copied().filter(|&i| off(i) <= 6.0).collect();
     let mean = part.iter().map(|&i| off(i)).sum::<f64>() / part.len().max(1) as f64;
     let inside = members.iter().filter(|&&i| off(i) <= 6.0).count();
-    (part.len() >= MIN_PIXELS && inside * 4 >= members.len() * 3 && mean <= 3.5).then_some((gradient, part))
+    (part.len() >= MIN_PIXELS && inside as f64 * 20.0 >= members.len() as f64 * required_twentieths as f64 && mean <= 3.5)
+        .then_some((gradient, part))
 }
 
 /// Settles the pixels along the edge of each gradient (they are part gradient and part what lies
@@ -438,6 +489,7 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert!(of.iter().all(|&g| g == 0));
         let g = &found[0];
+        assert_eq!(g.kind, TracedGradientKind::Linear);
         let d = g.end - g.start;
         assert!((d.atan2().to_degrees() - 30.0).abs() < 1.0, "{d:?}");
         assert_eq!(g.stops.len(), 2);

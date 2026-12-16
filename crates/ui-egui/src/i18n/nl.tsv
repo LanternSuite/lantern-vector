@@ -11087,3 +11087,10 @@ breakText	Glyphs	Glyphs
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Origineel bewerken met:
 file-filter	Applications	Programma’s
+	Snap to Active Artboard	Uitlijnen op actief tekengebied
+	Snap to Isolated Objects Only	Alleen uitlijnen op geïsoleerde objecten
+	Force Snap to Grid	Uitlijnen op raster afdwingen
+	Show Guides While Snapping	Hulplijnen tonen tijdens uitlijnen
+	Stabilizer	Stabilisator
+	Stabilizer Length	Lengte van stabilisator
+	Rope	Touw

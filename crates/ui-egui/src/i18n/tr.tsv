@@ -11006,3 +11006,10 @@ breakText	Glyphs	Glifler
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Orijinali şununla düzenle:
 file-filter	Applications	Uygulamalar
+	Snap to Active Artboard	Etkin çizim alanına yapış
+	Snap to Isolated Objects Only	Yalnızca yalıtılmış nesnelere yapış
+	Force Snap to Grid	Izgaraya yapışmayı zorla
+	Show Guides While Snapping	Yapışırken kılavuzları göster
+	Stabilizer	Sabitleyici
+	Stabilizer Length	Sabitleyici uzunluğu
+	Rope	İp

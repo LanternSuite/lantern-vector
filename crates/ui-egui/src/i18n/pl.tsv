@@ -10912,3 +10912,10 @@ breakText	Glyphs	Glify
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Edytuj oryginał w:
 file-filter	Applications	Aplikacje
+	Snap to Active Artboard	Przyciągaj do aktywnego obszaru kompozycji
+	Snap to Isolated Objects Only	Przyciągaj tylko do izolowanych obiektów
+	Force Snap to Grid	Wymuś przyciąganie do siatki
+	Show Guides While Snapping	Pokazuj linie pomocnicze podczas przyciągania
+	Stabilizer	Stabilizator
+	Stabilizer Length	Długość stabilizatora
+	Rope	Lina

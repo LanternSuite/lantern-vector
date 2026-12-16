@@ -11139,3 +11139,10 @@ breakText	Glyphs	Glyffer
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Redigér original med:
 file-filter	Applications	Programmer
+	Snap to Active Artboard	Fastgør til aktivt tegnebræt
+	Snap to Isolated Objects Only	Fastgør kun til isolerede objekter
+	Force Snap to Grid	Gennemtving fastgørelse til gitter
+	Show Guides While Snapping	Vis hjælpelinjer ved fastgørelse
+	Stabilizer	Stabilisator
+	Stabilizer Length	Stabilisatorens længde
+	Rope	Snor

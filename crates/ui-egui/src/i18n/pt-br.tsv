@@ -11121,3 +11121,10 @@ swatch	Yellow Green	Verde-amarelado
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Editar original com:
 file-filter	Applications	Aplicativos
+	Snap to Active Artboard	Ajustar à prancheta ativa
+	Snap to Isolated Objects Only	Ajustar somente a objetos isolados
+	Force Snap to Grid	Forçar ajuste à grade
+	Show Guides While Snapping	Mostrar guias durante o ajuste
+	Stabilizer	Estabilizador
+	Stabilizer Length	Comprimento do estabilizador
+	Rope	Corda

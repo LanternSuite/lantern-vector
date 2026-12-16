@@ -46,6 +46,7 @@ use lantern_vector_pathops as po;
 
 use super::{FEEDBACK, blob_area, blob_tip, eraser_tip, points_json, polyline};
 use crate::guides::DrawSnap;
+use crate::stabilizer::{DEFAULT_LENGTH, MAX_LENGTH, Mode as StabilizerMode, Stabilizer};
 use crate::{Action, Cursor, Mods, Overlay, PenPose, PointerEvent, PointerKind, Tool, ToolContext, ToolKey};
 use area::{AreaKey, AreaPreview};
 use line::LinePreview;
@@ -115,6 +116,10 @@ fn reach(cx: &ToolContext, px: f64) -> f64 {
 }
 
 pub struct GestureTool {
+    stabilizer_mode: StabilizerMode,
+    stabilizer_length: u32,
+    stabilizer: Stabilizer,
+    tether_pointer: Option<Point>,
     /// How many points the last preview of the stroke had ([`crate::previews_at`]); 0 when it was
     /// fitted coarser than the stroke kept ([`PREVIEW_FIDELITY_PX`]).
     previewed: usize,
@@ -888,6 +893,10 @@ impl GestureTool {
         let fidelity = if id == "smooth" { SMOOTH_FIDELITY } else { 1.5 };
         Self {
             id,
+            stabilizer_mode: StabilizerMode::Off,
+            stabilizer_length: DEFAULT_LENGTH,
+            stabilizer: Stabilizer::Off,
+            tether_pointer: None,
             previewed: 0,
             points: vec![],
             pressures: vec![],
@@ -1220,6 +1229,8 @@ impl GestureTool {
 
     /// Forget the stroke.
     fn clear(&mut self) {
+        self.stabilizer = Stabilizer::Off;
+        self.tether_pointer = None;
         self.moved = false;
         self.points.clear();
         self.pressures.clear();
@@ -1743,6 +1754,9 @@ impl Tool for GestureTool {
                 self.clear();
                 self.pressed = p;
                 self.push(start, ev);
+                if !self.smoothing && !self.straight {
+                    self.stabilizer = Stabilizer::start(self.stabilizer_mode, start, self.stabilizer_length, cx.zoom);
+                }
                 vec![]
             }
             PointerKind::Drag => {
@@ -1751,14 +1765,27 @@ impl Tool for GestureTool {
                 }
                 if (!self.began && !self.straight && self.id == "pencil" && self.alt_smooth && ev.mods.alt) || self.blob_alt_smooths(ev.mods) {
                     self.smoothing = true;
+                    self.stabilizer = Stabilizer::Off;
+                    self.tether_pointer = None;
                 }
                 self.knife_shift(ev.mods);
                 self.moved |= self.points.first().is_some_and(|start| p.distance(*start) > lantern_vector_geom::EPS);
-                let p = self.constrained_drag(cx, p, ev.mods);
-                let mut end = p;
+                let raw_end = self.constrained_drag(cx, p, ev.mods);
+                let mut end = raw_end;
+                let p = if self.stabilizer.is_on() {
+                    let sample = self.stabilizer.sample(raw_end);
+                    let sample = self.constrained(cx, sample, ev.mods);
+                    self.tether_pointer = Some(ev.pos);
+                    if self.tip_at.is_some() {
+                        self.tip_at = Some(sample);
+                    }
+                    sample
+                } else {
+                    raw_end
+                };
                 if self.grid_snaps(cx) && !self.smoothing && !self.straight {
                     // Where the stroke would end on the grid or a pixel: taken on release.
-                    end = self.snap.drag(cx, p, None);
+                    end = self.snap.drag(cx, raw_end, None);
                 }
                 let p = if self.line_end_snaps(cx) {
                     // Alt's line ends on the grid or a pixel when they snap, and a Knife cut on the
@@ -1784,7 +1811,11 @@ impl Tool for GestureTool {
                 } else if self.points.last().is_some_and(|l| l.distance(p) < cx.tol(1.0)) || self.points.len() >= crate::MAX_STROKE_SAMPLES {
                     // A release here keeps the last point unless it snaps (`Up`), so the ring
                     // follows the point `finish` will test.
-                    let kept = self.points.last().copied().filter(|l| l.distance(p) < cx.tol(1.0) && !self.grid_snaps(cx));
+                    let kept = self
+                        .points
+                        .last()
+                        .copied()
+                        .filter(|l| l.distance(p) < cx.tol(1.0) && !self.grid_snaps(cx) && !self.stabilizer.is_on());
                     let release_end = kept.unwrap_or(end);
                     self.near_start = self.release_closes_near_start(cx, release_end);
                     self.connects = self.connects_at(cx, release_end).is_some();
@@ -1842,6 +1873,14 @@ impl Tool for GestureTool {
                     } else {
                         cancel = self.began;
                     }
+                } else if self.stabilizer.is_on() && !self.smoothing {
+                    if self.points.last().is_some_and(|l| l.distance(end) > lantern_vector_geom::EPS)
+                        && (self.points.len() > 1 || self.points[0].distance(end) >= cx.tol(1.0))
+                    {
+                        self.push(end, ev);
+                    } else {
+                        self.refresh_last_pose(ev);
+                    }
                 } else if self.points.last().is_some_and(|l| l.distance(p) >= cx.tol(1.0)) {
                     self.push(end, ev);
                 } else {
@@ -1856,7 +1895,12 @@ impl Tool for GestureTool {
                         *last = end;
                     }
                 }
-                let out = if cancel { vec![Action::Cancel] } else { self.finish(cx, ev.mods) };
+                let mut out = Vec::new();
+                if self.stabilizer.is_on() && !self.smoothing && self.draws_path() && !self.began && self.points.len() > 1 {
+                    self.began = true;
+                    out.push(Action::Begin(self.label().into()));
+                }
+                out.extend(if cancel { vec![Action::Cancel] } else { self.finish(cx, ev.mods) });
                 self.active = false;
                 self.began = false;
                 self.near_start = false;
@@ -1951,6 +1995,12 @@ impl Tool for GestureTool {
         self.area_pending.set(false);
         self.band_pending.set(false);
         let mut o = self.snap.guides().to_vec();
+        if matches!(self.stabilizer, Stabilizer::Rope { .. })
+            && let (Some(&a), Some(b)) = (self.points.last(), self.tether_pointer)
+            && a.distance(b) >= cx.tol(1.0)
+        {
+            o.push(Overlay::Line { a, b, color: [0x80; 3], dashed: false });
+        }
         // The Eraser's marquee shows without the tip outline.
         if self.active
             && self.points.len() >= 2
@@ -2097,6 +2147,8 @@ impl Tool for GestureTool {
         match self.id {
             "pencil" => {
                 json!({
+                    "stabilizerMode": self.stabilizer_mode.id(),
+                    "stabilizerLength": self.stabilizer_length,
                     "fidelity": self.fidelity,
                     "fill": self.fill,
                     "altSmooth": self.alt_smooth,
@@ -2109,6 +2161,8 @@ impl Tool for GestureTool {
             }
             "paintbrush" => {
                 json!({
+                    "stabilizerMode": self.stabilizer_mode.id(),
+                    "stabilizerLength": self.stabilizer_length,
                     "fidelity": self.fidelity,
                     "fill": self.fill,
                     "keepSelected": self.keep_selected,
@@ -2119,6 +2173,8 @@ impl Tool for GestureTool {
             "smooth" => json!({"fidelity": self.fidelity, "smoothness": self.smoothness}),
             "blobBrush" => {
                 json!({
+                    "stabilizerMode": self.stabilizer_mode.id(),
+                    "stabilizerLength": self.stabilizer_length,
                     "fidelity": self.fidelity,
                     "size": self.size,
                     "sizeMode": self.size_mode.id(),
@@ -2145,6 +2201,14 @@ impl Tool for GestureTool {
     }
     fn set_option(&mut self, key: &str, v: &Value) {
         match key {
+            "stabilizerMode" if self.draws_path() || self.id == "blobBrush" => {
+                self.stabilizer_mode = v.as_str().and_then(StabilizerMode::parse).unwrap_or(self.stabilizer_mode);
+            }
+            "stabilizerLength" if self.draws_path() || self.id == "blobBrush" => {
+                if let Some(length) = v.as_u64().filter(|n| (1..=u64::from(MAX_LENGTH)).contains(n)) {
+                    self.stabilizer_length = length as u32;
+                }
+            }
             "fidelity" => self.fidelity = v.as_f64().unwrap_or(self.fidelity).clamp(super::min_fidelity(self.id), 100.0),
             "size" => self.size = v.as_f64().unwrap_or(self.size).clamp(0.1, 1000.0),
             // The Blob Brush's Size is Fixed, Pressure or Stylus Wheel; the Eraser's Angle,
@@ -2191,6 +2255,8 @@ impl Tool for GestureTool {
             return Err(c::unknown(key));
         }
         match key {
+            "stabilizerMode" => c::one_of(key, v, &StabilizerMode::ALL.map(StabilizerMode::id)),
+            "stabilizerLength" => c::whole(key, v, 1, u64::from(MAX_LENGTH)),
             "fidelity" => c::number(key, v, super::min_fidelity(self.id), 100.0),
             "smoothFidelity" => c::number(key, v, super::min_fidelity("smooth"), 100.0),
             "smoothness" | "smoothSmoothness" => c::number(key, v, 0.0, 100.0),

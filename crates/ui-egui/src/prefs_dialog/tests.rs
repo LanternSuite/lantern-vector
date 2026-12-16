@@ -349,6 +349,21 @@ fn reset_preferences_then_ok_leaves_the_documents_units() {
 /// included once another unit was chosen in between. With no document open, Reset Preferences
 /// resets General to its default.
 #[test]
+fn general_units_survive_restarting_with_saved_preferences() {
+    use lantern_vector_doc::Unit;
+
+    let mut original = crate::LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default());
+    original.run("prefs.set", json!({"key": "unitsGeneral", "value": "millimeters"})).unwrap();
+    let saved = serde_json::to_vec(&crate::settings::from_app(&original)).unwrap();
+    let settings: crate::settings::AppSettings = serde_json::from_slice(&saved).unwrap();
+    let mut restored = crate::LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default());
+    restored.ui = settings.ui.sanitized();
+    crate::prefs_dialog::restore(&mut restored);
+    restored.run("file.new", json!({"width": 100, "height": 100})).unwrap();
+    assert_eq!(restored.session.general_unit(), Unit::Millimeters);
+}
+
+#[test]
 fn reset_preferences_keeps_an_edit_of_general_units() {
     let mut a = app();
     a.run("file.new", json!({"width": 400, "height": 400})).unwrap();

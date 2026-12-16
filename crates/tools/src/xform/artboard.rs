@@ -202,10 +202,10 @@ impl ArtboardTool {
         self.guides.clear();
         self.targets = cx.smart_guides.then(|| {
             let art = if art_moves { cx.doc.art_moving_with(index, cx.move_locked_with_artboard) } else { vec![] };
-            Targets::for_artboard(cx.doc, index, &art).styled(cx)
+            Targets::for_artboard(cx, index, &art).styled(cx)
         });
         // Nothing to skip: no artboard has this index.
-        self.copy_targets = cx.smart_guides.then(|| Targets::for_artboard(cx.doc, usize::MAX, &[]).styled(cx));
+        self.copy_targets = cx.smart_guides.then(|| Targets::for_artboard(cx, usize::MAX, &[]).styled(cx));
     }
 
     /// Snap a dragged handle: to whole pixels (Snap to Pixel's While Scaling option), the grid, or

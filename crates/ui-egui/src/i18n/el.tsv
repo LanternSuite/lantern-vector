@@ -9242,3 +9242,10 @@ breakText	Glyphs	Γλύφοι
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Επεξεργασία πρωτοτύπου με:
 file-filter	Applications	Εφαρμογές
+	Snap to Active Artboard	Προσκόλληση στον ενεργό πίνακα γραφικών
+	Snap to Isolated Objects Only	Προσκόλληση μόνο σε απομονωμένα αντικείμενα
+	Force Snap to Grid	Υποχρεωτική προσκόλληση στο πλέγμα
+	Show Guides While Snapping	Εμφάνιση οδηγών κατά την προσκόλληση
+	Stabilizer	Σταθεροποιητής
+	Stabilizer Length	Μήκος σταθεροποιητή
+	Rope	Σχοινί

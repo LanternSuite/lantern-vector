@@ -10986,3 +10986,10 @@ breakText	Glyphs	Glifos
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Editar original con:
 file-filter	Applications	Aplicaciones
+	Snap to Active Artboard	Ajustar a la mesa de trabajo activa
+	Snap to Isolated Objects Only	Ajustar solo a objetos aislados
+	Force Snap to Grid	Forzar el ajuste a la cuadrícula
+	Show Guides While Snapping	Mostrar guías durante el ajuste
+	Stabilizer	Estabilizador
+	Stabilizer Length	Longitud del estabilizador
+	Rope	Cuerda

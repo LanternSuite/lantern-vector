@@ -401,6 +401,10 @@ impl LanternVectorApp {
             smart_guides: self.ui.view.smart_guides,
             guides: self.ui.view.guides_shown(),
             snap_to_grid: self.ui.view.snap_to_grid,
+            snap_to_active_artboard: self.ui.view.snap_to_active_artboard,
+            snap_to_isolated_only: self.ui.view.snap_to_isolated_only,
+            force_snap_to_grid: self.ui.view.force_snap_to_grid,
+            show_guides_while_snapping: self.ui.view.show_guides_while_snapping,
             pixel_preview: self.ui.view.pixel_preview,
             snap_to_pixel: self.ui.view.snap_to_pixel,
             // View › Hide Edges: the canvas draws neither the bounding box (with the type widget)

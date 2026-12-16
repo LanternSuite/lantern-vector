@@ -2,6 +2,14 @@
 use super::*;
 use crate::testutil::*;
 
+fn drawing_targets(doc: &Document, exclude: &[NodeId], visible: Option<Rect>, glyphs: Option<GlyphSnap>) -> Targets {
+    Targets::for_drawing(&cx(doc, &Selection::default(), &paint()), exclude, visible, glyphs)
+}
+
+fn anchor_drag_targets(doc: &Document, sel: &Selection) -> Targets {
+    Targets::for_anchor_drag(&cx(doc, sel, &paint()), sel)
+}
+
 #[test]
 fn artboard_bleed_is_a_target() {
     let (mut d, _) = doc_with_rect();
@@ -42,7 +50,7 @@ fn the_topmost_object_keeps_its_targets_past_the_anchor_budget() {
     let moving = Targets::for_move(&cx(&d, &s, &pt), &[]);
     assert_eq!(moving.snap_rect(Rect::new(420.0, 102.0, 450.0, 130.0), 4.0).0.y, -2.0);
     assert_eq!(other.snap_rect(Rect::new(420.0, 102.0, 450.0, 130.0), 4.0).0.y, 0.0, "without the rectangle, nothing near");
-    let drawn = Targets::for_drawing(&d, &[], None, None);
+    let drawn = drawing_targets(&d, &[], None, None);
     assert_eq!(drawn.snap_point(Point::new(450.0, 298.0), 4.0).0.y, 300.0);
 }
 
@@ -281,7 +289,7 @@ fn anchor_drag_targets_leave_out_what_moves() {
     let mut s = Selection::default();
     s.set([id]);
     s.anchors.insert(id, [(0, 0)].into_iter().collect());
-    let t = Targets::for_anchor_drag(&d, &s);
+    let t = anchor_drag_targets(&d, &s);
     let anchors: Vec<Point> = t.points.iter().filter(|(_, k)| *k == Kind::Anchor).map(|(p, _)| *p).collect();
     assert_eq!(anchors, [Point::new(100.0, 200.0), Point::new(200.0, 100.0), Point::new(200.0, 200.0)], "by x");
     assert_eq!(t.segments.len(), 2);
@@ -305,13 +313,13 @@ fn shaper_sources_are_no_targets() {
             || t.segments.iter().any(|(_, s)| s.start() == corner || s.end() == corner)
     };
     assert!(!gives_corner(&Targets::collect(&d, &[], None)));
-    assert!(!gives_corner(&Targets::for_drawing(&d, &[], None, None)));
-    assert!(!gives_corner(&Targets::for_anchor_drag(&d, &Selection::default())));
-    assert!(!gives_corner(&Targets::for_handle(&d, face)));
-    assert!(!object_boxes(&d, &[face]).contains(&Rect::new(0.0, 300.0, 150.0, 400.0)), "the source shapes' bounds");
+    assert!(!gives_corner(&drawing_targets(&d, &[], None, None)));
+    assert!(!gives_corner(&anchor_drag_targets(&d, &Selection::default())));
+    assert!(!gives_corner(&Targets::for_handle(&cx(&d, &Selection::default(), &paint()), face)));
+    assert!(!object_boxes(&cx(&d, &Selection::default(), &paint()), &[face]).contains(&Rect::new(0.0, 300.0, 150.0, 400.0)), "the source shapes' bounds");
     let near = Rect::new(146.0, 296.0, 154.0, 304.0);
-    assert!(!gives_corner(&Targets::points_near(&d, &[g], near)));
-    assert!(gives_corner(&Targets::points_near(&d, &[b], near)));
+    assert!(!gives_corner(&Targets::points_near(&cx(&d, &Selection::default(), &paint()), &[g], near)));
+    assert!(gives_corner(&Targets::points_near(&cx(&d, &Selection::default(), &paint()), &[b], near)));
 }
 
 /// Art inside a hidden group or layer is no target, even while its own visibility is on: not
@@ -336,15 +344,15 @@ fn art_in_hidden_groups_and_layers_is_no_target() {
             || t.segments.iter().any(|(_, s)| s.start() == at || s.end() == at)
     };
     assert!(!gives(&Targets::collect(&d, &[], None), corner));
-    assert!(!gives(&Targets::for_drawing(&d, &[], None, None), corner));
-    assert!(!gives(&Targets::for_drawing(&d, &[], None, None).anchors_and_paths(), corner));
-    assert!(!gives(&Targets::points_near(&d, &[g], Rect::new(296.0, 296.0, 304.0, 304.0)), corner));
+    assert!(!gives(&drawing_targets(&d, &[], None, None), corner));
+    assert!(!gives(&drawing_targets(&d, &[], None, None).anchors_and_paths(), corner));
+    assert!(!gives(&Targets::points_near(&cx(&d, &Selection::default(), &paint()), &[g], Rect::new(296.0, 296.0, 304.0, 304.0)), corner));
     // The shown rectangle on the same layer still is one, until the layer is hidden.
     let shown = Point::new(100.0, 100.0);
-    assert!(gives(&Targets::for_drawing(&d, &[], None, None).anchors_and_paths(), shown));
+    assert!(gives(&drawing_targets(&d, &[], None, None).anchors_and_paths(), shown));
     d.node_mut(l).unwrap().visible = false;
     assert!(!gives(&Targets::collect(&d, &[], None), shown));
-    assert!(!gives(&Targets::for_drawing(&d, &[], None, None).anchors_and_paths(), shown));
+    assert!(!gives(&drawing_targets(&d, &[], None, None).anchors_and_paths(), shown));
 }
 
 /// #2120: the dragged end of a straight segment at any angle lands on the segment's own
@@ -366,7 +374,7 @@ fn dragged_end_of_a_slanted_line_keeps_to_its_extension() {
     let (mut s, p) = (Selection::default(), paint());
     s.set([id]);
     s.anchors.insert(id, [(0, 1)].into_iter().collect());
-    let t = Targets::for_anchor_drag(&d, &s).styled(&cx(&d, &s, &p));
+    let t = anchor_drag_targets(&d, &s).styled(&cx(&d, &s, &p));
     // 150 along it (2.5 off), and 50 along it (shorter).
     for (pointer, on) in [(Point::new(421.5, 312.0), Point::new(420.0, 310.0)), (Point::new(341.5, 372.0), Point::new(340.0, 370.0))] {
         let (q, ov) = t.snap_point(pointer, 4.0);
@@ -382,7 +390,7 @@ fn dragged_end_of_a_slanted_line_keeps_to_its_extension() {
     let mut s = Selection::default();
     s.set([id]);
     s.anchors.insert(id, [(0, 0), (0, 2)].into_iter().collect());
-    let t = Targets::for_anchor_drag(&d, &s);
+    let t = anchor_drag_targets(&d, &s);
     assert_eq!(t.snap_point(Point::new(421.5, 312.0), 4.0), (Point::new(421.5, 312.0), vec![]));
 }
 
@@ -403,7 +411,7 @@ fn a_nearly_level_segment_still_lines_up_with_its_other_end() {
     let (mut s, p) = (Selection::default(), paint());
     s.set([id]);
     s.anchors.insert(id, [(0, 1)].into_iter().collect());
-    let t = Targets::for_anchor_drag(&d, &s).styled(&cx(&d, &s, &p));
+    let t = anchor_drag_targets(&d, &s).styled(&cx(&d, &s, &p));
     let (q, ov) = t.snap_point(Point::new(300.0, 300.0), 4.0);
     assert_eq!((q, labels(&ov)), (Point::new(300.0, 300.0), vec!["align"]));
     let (q, ov) = t.snap_point(Point::new(400.0, 301.5), 4.0);
@@ -428,7 +436,7 @@ fn drawn_points_land_on_anchors_paths_alignments_and_construction_guides() {
     let (d, _) = doc_with_rect();
     let (s, p) = (Selection::default(), paint());
     let c = cx(&d, &s, &p);
-    let t = Targets::for_drawing(&d, &[], None, None).styled(&c);
+    let t = drawing_targets(&d, &[], None, None).styled(&c);
     // The rect is 100..200: its corner, a point on its side, and in line with an anchor.
     let (q, ov) = t.snap_from(Point::new(202.0, 198.0), None, 4.0);
     assert_eq!((q, labels(&ov)), (Point::new(200.0, 200.0), vec!["anchor"]));
@@ -482,7 +490,7 @@ fn drawn_points_land_on_intersections() {
     d.add_ruler_guide(&lantern_vector_doc::Guide::new(false, 150.0));
     let (s, p) = (Selection::default(), paint());
     let c = ToolContext { guides: true, ..cx(&d, &s, &p) };
-    let t = Targets::for_drawing(&d, &[], None, None).styled(&c).with_rulers(&c);
+    let t = drawing_targets(&d, &[], None, None).styled(&c).with_rulers(&c);
     let (q, ov) = t.snap_from(Point::new(152.0, 101.5), None, 4.0);
     assert!((q - Point::new(150.0, 100.0)).hypot() < 1e-9, "{q:?}");
     assert_eq!(labels(&ov), ["intersect"]);
@@ -515,7 +523,7 @@ fn perpendicular_snapping_rejects_a_curved_target() {
         ),
     )
     .unwrap();
-    let targets = Targets { tangent: false, perpendicular: true, ..Targets::for_drawing(&d, &[], None, None) };
+    let targets = Targets { tangent: false, perpendicular: true, ..drawing_targets(&d, &[], None, None) };
     assert!(targets.touching(Point::new(400.0, 500.0), Point::new(450.0, 500.0), 4.0).is_none());
     assert!(targets.touching(Point::new(300.0, 160.0), Point::new(200.0, 160.0), 4.0).is_some());
 }
@@ -535,7 +543,7 @@ fn drawn_lines_land_perpendicular_to_segments_and_tangent_to_curves() {
     let c = cx(&d, &s, &p);
     let snap = |c: &ToolContext, from: Point, to: Point| {
         let leave = Leave::segment(c, from, false);
-        PointSnap::new(c, || Targets::for_drawing(&d, &[], None, None)).snap_from(c, to, Some(&leave))
+        PointSnap::new(c, || drawing_targets(&d, &[], None, None)).snap_from(c, to, Some(&leave))
     };
     // From (300, 160) the rect's right side (x = 200) is square at (200, 160).
     let (q, ov) = snap(&c, Point::new(300.0, 160.0), Point::new(202.0, 163.0));
@@ -546,7 +554,7 @@ fn drawn_lines_land_perpendicular_to_segments_and_tangent_to_curves() {
     assert_eq!(snap(&c, Point::new(300.0, 160.0), Point::new(202.0, 163.0)).0, q, "deterministic");
     // Off, the point only lands on the path, where the pointer is.
     let curved = Leave::segment(&c, Point::new(300.0, 160.0), false).without_contact();
-    let (_, ov) = PointSnap::new(&c, || Targets::for_drawing(&d, &[], None, None)).snap_from(&c, Point::new(202.0, 163.0), Some(&curved));
+    let (_, ov) = PointSnap::new(&c, || drawing_targets(&d, &[], None, None)).snap_from(&c, Point::new(202.0, 163.0), Some(&curved));
     assert!(!labels(&ov).contains(&"perpendicular"));
     let off = ToolContext { snap_perpendicular: false, ..cx(&d, &s, &p) };
     let (q, ov) = snap(&off, Point::new(300.0, 160.0), Point::new(202.0, 163.0));
@@ -561,7 +569,7 @@ fn drawn_lines_land_perpendicular_to_segments_and_tangent_to_curves() {
     assert!(!labels(&snap(&none, Point::new(400.0, 500.0), Point::new(477.0, 459.0)).1).contains(&"tangent"));
     // Out of reach, or with nothing finite to go on: left alone, no panic.
     assert_eq!(snap(&c, Point::new(300.0, 160.0), Point::new(250.0, 175.0)).0, Point::new(250.0, 175.0));
-    let t = Targets::for_drawing(&d, &[], None, None);
+    let t = drawing_targets(&d, &[], None, None);
     let t = Targets { tangent: true, perpendicular: true, ..t };
     for bad in [f64::NAN, f64::INFINITY] {
         assert!(t.touching(Point::new(bad, 1.0), Point::new(200.0, 160.0), 4.0).is_none());
@@ -613,13 +621,13 @@ fn touch_points_exactly_on_a_sample_are_found() {
     let (s, p) = (Selection::default(), paint());
     let c = cx(&d, &s, &p);
     let leave = Leave::segment(&c, from, false);
-    let (q, ov) = PointSnap::new(&c, || Targets::for_drawing(&d, &[], None, None)).snap_from(&c, mid + Vec2::new(1.5, 1.0), Some(&leave));
+    let (q, ov) = PointSnap::new(&c, || drawing_targets(&d, &[], None, None)).snap_from(&c, mid + Vec2::new(1.5, 1.0), Some(&leave));
     assert_eq!(labels(&ov), ["tangent"]);
     assert!((q - mid).hypot() < 1e-9, "{q:?} {mid:?}");
     assert_eq!(lines(&ov), vec![(from, q)]);
     let start = Point::new(300.0, 300.0);
     let leave = Leave::segment(&c, start, false);
-    let (q, ov) = PointSnap::new(&c, || Targets::for_drawing(&d, &[], None, None)).snap_from(&c, Point::new(452.0, 259.0), Some(&leave));
+    let (q, ov) = PointSnap::new(&c, || drawing_targets(&d, &[], None, None)).snap_from(&c, Point::new(452.0, 259.0), Some(&leave));
     assert_eq!(labels(&ov), ["tangent"]);
     assert!((q - Point::new(450.0, 300.0 - 25.0 * 3f64.sqrt())).hypot() < 0.2, "{q:?}");
 }
@@ -633,7 +641,7 @@ fn contact_snaps_only_for_segments_and_in_busy_spots() {
     let (s, p) = (Selection::default(), paint());
     let c = cx(&d, &s, &p);
     let snap = |t: &Targets, leave: &Leave| t.snap_from(Point::new(202.0, 163.0), Some(leave), 4.0);
-    let t = Targets { tangent: true, perpendicular: true, ..Targets::for_drawing(&d, &[], None, None) };
+    let t = Targets { tangent: true, perpendicular: true, ..drawing_targets(&d, &[], None, None) };
     let (_, ov) = snap(&t, &Leave::segment(&c, Point::new(300.0, 160.0), false));
     assert_eq!(labels(&ov), ["perpendicular"]);
     let (_, ov) = snap(&t, &Leave::diagonal(Point::new(300.0, 160.0), false));
@@ -681,7 +689,7 @@ fn bisection_finds_what_a_scan_finds() {
     let mut s = Selection::default();
     s.set([id]);
     s.anchors.insert(id, [(0, 1)].into_iter().collect());
-    for t in [Targets::collect(&d, &[], None), Targets::for_drawing(&d, &[id], None, None), Targets::for_anchor_drag(&d, &s)] {
+    for t in [Targets::collect(&d, &[], None), drawing_targets(&d, &[id], None, None), anchor_drag_targets(&d, &s)] {
         for q in (0..40).flat_map(|i| (0..40).map(move |j| Point::new(i as f64 * 12.7, j as f64 * 11.3))) {
             let scan = t.points.iter().copied().filter(|(a, _)| a.distance(q) <= 6.0).min_by(|a, b| a.0.distance(q).total_cmp(&b.0.distance(q)));
             assert_eq!(t.nearest_point(q, 6.0).map(|h| h.0.distance(q)), scan.map(|h| h.0.distance(q)), "{q:?}");
@@ -889,21 +897,21 @@ fn drawn_points_line_up_with_the_x_height_of_a_single_line() {
     let face = FontDb::global().face_by_id(g.font_id).unwrap();
     let x_height = (t.xf * g.xf * Point::new(0.0, -face.x_height())).y;
     let p = Point::new(400.0, x_height + 2.0);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!((q.y - x_height).abs() < 1e-9, "{q:?}, x-height {x_height}");
-    let (q, _) = Targets::for_drawing(&d, &[], None, None).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, None).snap_point(p, 4.0);
     assert_eq!(q.y, p.y);
     let (d, _) = glyph_doc("H\nH", 0.0);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert_eq!(q.y, p.y, "a paragraph has no x-height guide");
     // Baseline Shift raises the x-height with the glyphs.
     let (d, _) = glyph_doc_with("H", 0.0, lantern_vector_doc::CharStyle { size: 60.0, baseline_shift: 10.0, ..Default::default() });
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(400.0, x_height - 10.0 + 2.0), 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(400.0, x_height - 10.0 + 2.0), 4.0);
     assert!((q.y - (x_height - 10.0)).abs() < 1e-9, "{q:?}, shifted x-height {}", x_height - 10.0);
     // Character Rotation turns the glyph, not its baseline shift.
     let style = lantern_vector_doc::CharStyle { size: 60.0, baseline_shift: 10.0, rotation: 30.0, ..Default::default() };
     let (d, _) = glyph_doc_with("H", 0.0, style);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(400.0, x_height - 10.0 + 2.0), 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(400.0, x_height - 10.0 + 2.0), 4.0);
     assert!((q.y - (x_height - 10.0)).abs() < 1e-9, "{q:?}, shifted x-height {}", x_height - 10.0);
     // Glyph Scaling widens a rotated glyph without raising its x-height.
     let mut t =
@@ -921,7 +929,7 @@ fn drawn_points_line_up_with_the_x_height_of_a_single_line() {
     let g = lay.glyphs.iter().find(|g| !g.outline.elements().is_empty()).expect("a glyph with an outline");
     assert!(g.scale > 1.2, "Glyph Scaling widens the glyph: {}", g.scale);
     let expected = (t.xf * g.origin).y - (300.0 - x_height);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(30.0, expected + 2.0), 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(Point::new(30.0, expected + 2.0), 4.0);
     assert!((q.y - expected).abs() < 1e-9, "{q:?}, x-height {expected}");
 }
 
@@ -947,7 +955,7 @@ fn the_x_height_guide_of_skewed_path_type_runs_through_the_glyphs_x_height() {
     let normal = Vec2::new(ahead.y, -ahead.x);
     // Beside the guide's line, past the glyph's end along it.
     let p = top + ahead * 80.0 + normal * 1.5;
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!((q - top).cross(ahead).abs() < 1e-6, "{q:?} is off the x-height line through {top:?}");
 }
 
@@ -958,16 +966,16 @@ fn drawn_points_line_up_with_the_edge_of_a_characters_width() {
     let lay = layout_text(FontDb::global(), &t);
     let edge = (t.xf * lay.glyphs[1].origin).x;
     let p = Point::new(edge + 0.3, 450.0);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!((q.x - edge).abs() < 1e-9, "{q:?}, edge {edge}");
-    let (q, _) = Targets::for_drawing(&d, &[], None, None).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, None).snap_point(p, 4.0);
     assert_eq!(q.x, p.x);
     // Character Rotation turns the glyphs, not their widths along the baseline.
     let (d, t) = glyph_doc_with("HH", 0.0, lantern_vector_doc::CharStyle { size: 60.0, rotation: 30.0, ..Default::default() });
     let lay = layout_text(FontDb::global(), &t);
     let edge = (t.xf * lay.glyphs[1].origin).x;
     let p = Point::new(edge + 0.3, 450.0);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!((q.x - edge).abs() < 1e-9, "{q:?}, edge {edge}");
 }
 
@@ -994,10 +1002,10 @@ fn a_rotated_glyph_has_angular_guides_along_its_strokes() {
     let out = if far == a { -dir } else { dir };
     let p = far + out * 30.0 + Vec2::new(-dir.y, dir.x) * 1.5;
     let on_line = |q: Point| (q - a).cross(dir).abs();
-    let (q, ov) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, ov) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!(on_line(q) < 1e-9, "{q:?} is {} off the stroke's line", on_line(q));
     assert!(!lines(&ov).is_empty());
-    let (q, _) = Targets::for_drawing(&d, &[], None, None).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, None).snap_point(p, 4.0);
     assert!(on_line(q) > 1e-3, "no angular guide with Snap to Glyph off");
 }
 
@@ -1007,7 +1015,7 @@ fn a_rotated_glyph_has_angular_guides_along_its_strokes() {
 fn each_snap_to_glyph_option_takes_away_only_its_own_guides() {
     // The glyph guides: lines across the page (ys), down it (xs), at an angle, and anchor points.
     let count = |d: &lantern_vector_doc::Document, o: GlyphSnap| {
-        let t = Targets::for_drawing(d, &[], None, Some(o));
+        let t = drawing_targets(d, &[], None, Some(o));
         let glyph = |v: &[(f64, Point, Kind)]| v.iter().filter(|e| e.2 == Kind::Glyph).count();
         [glyph(&t.ys), glyph(&t.xs), t.angled.len(), t.points.iter().filter(|e| e.1 == Kind::Anchor).count()]
     };
@@ -1034,8 +1042,8 @@ fn each_snap_to_glyph_option_takes_away_only_its_own_guides() {
     let face = FontDb::global().face_by_id(g.font_id).unwrap();
     let x_height = (t.xf * g.xf * Point::new(0.0, -face.x_height())).y;
     let p = Point::new(400.0, x_height + 2.0);
-    assert!((Targets::for_drawing(&d, &[], None, Some(all)).snap_point(p, 4.0).0.y - x_height).abs() < 1e-9);
-    assert_eq!(Targets::for_drawing(&d, &[], None, Some(GlyphSnap { x_height: false, ..all })).snap_point(p, 4.0).0.y, p.y);
+    assert!((drawing_targets(&d, &[], None, Some(all)).snap_point(p, 4.0).0.y - x_height).abs() < 1e-9);
+    assert_eq!(drawing_targets(&d, &[], None, Some(GlyphSnap { x_height: false, ..all })).snap_point(p, 4.0).0.y, p.y);
     // Rotated type: its baseline, x-height, width edges, glyph bounds and strokes run at an angle,
     // all Angular Guides (the corners of its glyph bounds stay points to land on).
     let (d, _) = glyph_doc("H", 20f64.to_radians());
@@ -1055,7 +1063,7 @@ fn a_slightly_rotated_baseline_pulls_points_near_its_start() {
     let dir = (m * Point::new(1.0, 0.0)) - (m * Point::ZERO);
     let dir = dir / dir.hypot();
     let p = start - dir * 10.0 + Vec2::new(-dir.y, dir.x) * 1.0;
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
     assert!((q - start).cross(dir).abs() < 1e-9, "{q:?} is off the baseline");
 }
 
@@ -1073,7 +1081,7 @@ fn a_shift_constrained_point_slides_onto_a_rotated_baseline() {
     let (s, p) = (Selection::default(), paint());
     let c = cx(&d, &s, &p);
     let from = Leave::segment(&c, crossing - Vec2::new(60.0, 0.0), true);
-    let (q, _) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_from(crossing + Vec2::new(1.5, 0.3), Some(&from), 4.0);
+    let (q, _) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_from(crossing + Vec2::new(1.5, 0.3), Some(&from), 4.0);
     assert!(q.distance(crossing) < 1e-9, "{q:?} vs {crossing:?}");
 }
 
@@ -1096,7 +1104,7 @@ fn a_drawn_point_lands_on_a_corner_of_a_glyphs_bounds() {
         let corners = glyph_corners(&t);
         for (i, c) in corners.into_iter().enumerate() {
             let p = c + Vec2::new(2.0, -1.5);
-            let (q, ov) = Targets::for_drawing(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
+            let (q, ov) = drawing_targets(&d, &[], None, Some(GlyphSnap::default())).snap_point(p, 4.0);
             assert!(q.distance(c) < 1e-9, "angle {angle}: {q:?} vs corner {c:?}");
             // The left corners of `B` are anchors of its stem too; the right ones, on its curved
             // side, come from its bounds alone.
@@ -1105,7 +1113,7 @@ fn a_drawn_point_lands_on_a_corner_of_a_glyphs_bounds() {
             }
             assert!(ov.iter().any(|o| matches!(o, Overlay::Label { text, .. } if text == "glyph")), "{ov:?}");
             let off = GlyphSnap { bounds: false, ..GlyphSnap::default() };
-            let (q, _) = Targets::for_drawing(&d, &[], None, Some(off)).snap_point(p, 4.0);
+            let (q, _) = drawing_targets(&d, &[], None, Some(off)).snap_point(p, 4.0);
             assert!(q.distance(c) > 1e-3, "Glyph Bounds off: {q:?} still on {c:?}");
         }
         // The right edge of the rotated glyph runs at its angle: a point beside it, far from the
@@ -1114,7 +1122,7 @@ fn a_drawn_point_lands_on_a_corner_of_a_glyphs_bounds() {
         let dir = (br - tr) / (br - tr).hypot();
         let p = tr.midpoint(br) + Vec2::new(-dir.y, dir.x) * 1.5;
         let (q, _) =
-            Targets::for_drawing(&d, &[], None, Some(GlyphSnap { anchors: false, proximity: false, ..GlyphSnap::default() })).snap_point(p, 4.0);
+            drawing_targets(&d, &[], None, Some(GlyphSnap { anchors: false, proximity: false, ..GlyphSnap::default() })).snap_point(p, 4.0);
         assert!((q - tr).cross(dir).abs() < 1e-6, "angle {angle}: {q:?} is off the right edge");
     }
 }
@@ -1259,4 +1267,50 @@ fn snap_to_point_without_smart_guides_shows_no_guides() {
     let mut snap = DrawSnap::default();
     assert_eq!(snap.hover(&cx(&d, &s, &p), at, &[], None), Point::new(200.0, 200.0));
     assert_eq!(labels(snap.guides()), ["anchor"]);
+}
+
+#[test]
+fn rotated_bounds_offer_their_corners_midpoints_and_center() {
+    let (mut doc, id) = doc_with_rect();
+    let turn = Affine::rotate(0.4);
+    doc.node_mut(id).unwrap().transform(turn, false);
+    let frame = doc.oriented_bounds(&[id], false).unwrap();
+    let (selection, paint) = (Selection::default(), paint());
+    let context = cx(&doc, &selection, &paint);
+    let mut snap = DrawSnap::default();
+    for i in 0..9 {
+        let target = frame.reference_point(i);
+        let near = target + Vec2::new(0.5, 0.5);
+        assert!(snap.hover(&context, near, &[], None).distance(target) < 1e-8);
+    }
+    let target = frame.reference_point(1);
+    let near = target + Vec2::new(0.5, 0.5);
+    assert!(!snap.guides().is_empty());
+    let hidden = ToolContext { show_guides_while_snapping: false, ..context };
+    assert!(snap.hover(&hidden, near, &[], None).distance(target) < 1e-8);
+    assert!(snap.guides().is_empty());
+}
+
+#[test]
+fn drawing_snap_cache_refreshes_when_the_target_scope_changes() {
+    let (mut doc, id) = doc_with_rect();
+    let layer = doc.layers[0].id;
+    let outside = doc.alloc_id();
+    let bounds = Rect::new(740.0, 740.0, 800.0, 800.0);
+    doc.insert(Some(layer), 1, Node::path(outside, lantern_vector_geom::shapes::rectangle(bounds), lantern_vector_doc::Appearance::default_art()))
+        .unwrap();
+    let near = Point::new(741.0, 741.0);
+    let target = Point::new(740.0, 740.0);
+    let (selection, paint) = (Selection::default(), paint());
+    let context = cx(&doc, &selection, &paint);
+    let mut snap = DrawSnap::default();
+    assert_eq!(snap.hover(&context, near, &[], None), target);
+    for scoped in [
+        ToolContext { snap_artboard: Some(0), ..context },
+        ToolContext { snap_isolation: Some(id), ..context },
+    ] {
+        assert_eq!(snap.hover(&scoped, near, &[], None), near);
+        assert_eq!(snap.hover(&scoped, Point::new(101.0, 101.0), &[], None), Point::new(100.0, 100.0));
+        assert_eq!(snap.hover(&context, near, &[], None), target);
+    }
 }

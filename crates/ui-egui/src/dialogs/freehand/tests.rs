@@ -309,6 +309,19 @@ fn a_new_fidelity_changes_what_the_blob_brush_draws() {
 }
 
 #[test]
+fn stabilizer_options_apply_to_each_supported_freehand_tool() {
+    let mut app = app();
+    for tool in ["pencil", "paintbrush", "blobBrush"] {
+        assert_eq!(app.session.tool_options_of(tool)["stabilizerMode"], json!("off"));
+        set_through_dialog(&mut app, tool, &[("stabilizerMode", json!("window")), ("stabilizerLength", json!(7))]);
+        let opts = app.session.tool_options_of(tool);
+        assert_eq!(opts["stabilizerMode"], json!("window"));
+        assert_eq!(opts["stabilizerLength"], json!(7));
+    }
+    assert!(app.session.tool_options_of("eraser").get("stabilizerMode").is_none());
+}
+
+#[test]
 fn the_new_path_is_selected_only_with_keep_selected_on() {
     let mut app = app();
     // A stroke of `tool` along height `y0`; the ids selected afterwards and the new path's id.

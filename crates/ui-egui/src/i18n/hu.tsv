@@ -11037,3 +11037,10 @@ breakText	Glyphs	Glifák
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Eredeti szerkesztése ezzel:
 file-filter	Applications	Alkalmazások
+	Snap to Active Artboard	Igazítás az aktív rajztáblához
+	Snap to Isolated Objects Only	Igazítás csak elszigetelt objektumokhoz
+	Force Snap to Grid	Rácshoz igazítás kényszerítése
+	Show Guides While Snapping	Segédvonalak megjelenítése igazításkor
+	Stabilizer	Stabilizátor
+	Stabilizer Length	Stabilizátor hossza
+	Rope	Kötél

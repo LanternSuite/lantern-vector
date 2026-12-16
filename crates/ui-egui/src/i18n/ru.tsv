@@ -11456,3 +11456,10 @@ file-filter	Applications	Приложения
 @msg	{var_key} must be at most {most}	{var_key} должно быть не больше {most}
 @msg	{why} (the {_1} role's swatch; addon.packaging.setRoleSwatch picks another)	{why} (образец типа линии {_1}; addon.packaging.setRoleSwatch выбирает другой)
 @msg	{w} × {h} pixels take {rgba} bytes as RGBA	{w} × {h} пикселей занимают {rgba} байт в формате RGBA
+	Snap to Active Artboard	Привязка к активной монтажной области
+	Snap to Isolated Objects Only	Привязка только к изолированным объектам
+	Force Snap to Grid	Принудительная привязка к сетке
+	Show Guides While Snapping	Показывать направляющие при привязке
+	Stabilizer	Стабилизатор
+	Stabilizer Length	Длина стабилизатора
+	Rope	Трос

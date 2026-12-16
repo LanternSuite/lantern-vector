@@ -394,6 +394,14 @@ pub struct ViewFlags {
     pub bounding_box: bool,
     pub pixel_preview: bool,
     pub snap_to_grid: bool,
+    #[serde(default)]
+    pub snap_to_active_artboard: bool,
+    #[serde(default)]
+    pub snap_to_isolated_only: bool,
+    #[serde(default)]
+    pub force_snap_to_grid: bool,
+    #[serde(default = "yes")]
+    pub show_guides_while_snapping: bool,
     pub snap_to_point: bool,
     pub artboards: bool,
     pub edges: bool,
@@ -443,6 +451,10 @@ impl Default for ViewFlags {
             bounding_box: true,
             pixel_preview: false,
             snap_to_grid: false,
+            snap_to_active_artboard: false,
+            snap_to_isolated_only: false,
+            force_snap_to_grid: false,
+            show_guides_while_snapping: true,
             snap_to_point: true,
             artboards: true,
             edges: true,

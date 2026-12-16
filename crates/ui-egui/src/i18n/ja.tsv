@@ -10785,3 +10785,10 @@ breakText	Glyphs	字形
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	元のファイルを編集するアプリ:
 file-filter	Applications	アプリケーション
+	Snap to Active Artboard	アクティブなアートボードにスナップ
+	Snap to Isolated Objects Only	分離したオブジェクトのみにスナップ
+	Force Snap to Grid	グリッドへのスナップを強制
+	Show Guides While Snapping	スナップ中にガイドを表示
+	Stabilizer	手ぶれ補正
+	Stabilizer Length	補正の長さ
+	Rope	ロープ

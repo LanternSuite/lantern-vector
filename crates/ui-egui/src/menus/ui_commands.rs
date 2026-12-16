@@ -548,6 +548,10 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
     ("view.grid", "Show Grid", "Cmd+'", "{}"),
     ("view.snapToGrid", "Snap to Grid", "Cmd+Shift+'", "{}"),
     ("view.snapToPoint", "Snap to Point", "Cmd+Alt+'", "{}"),
+    ("view.snapToActiveArtboard", "Snap to Active Artboard", "", "{}"),
+    ("view.snapToIsolatedOnly", "Snap to Isolated Objects Only", "", "{}"),
+    ("view.forceSnapToGrid", "Force Snap to Grid", "", "{}"),
+    ("view.showGuidesWhileSnapping", "Show Guides While Snapping", "", "{}"),
     ("view.presentation", "Presentation Mode", "Shift+F", "{}"),
     ("view.screenMode", "Screen Mode", "F", "{mode?: 0..2} (no param cycles)"),
     (
@@ -1014,7 +1018,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "tool.setOption",
         "Tool Option",
         "",
-        "{key, value} | {values: {key: value…}}, tool?: id (default: the active tool) → the tool's options (`{}` or no params reads them; params that are not an object are an error). The options a tool keeps (Liquify brush and tool options, Mirror & Cut, Puppet Warp, drawing tools…) last across tool switches and are saved with the preferences; another tool's are stored for when it is chosen. Every option is checked before any is set: an option the tool doesn't have, a value of the wrong type, a number out of the tool's range or an unknown choice is an error naming the tool and the option, and nothing changes. The Live Paint tools' width and the Shape Builder's gapLength are set to the nearest end of their range instead",
+        "{key, value} | {values: {key: value…}}, tool?: id (default: the active tool) → the tool's options (`{}` or no params reads them; params that are not an object are an error). The options a tool keeps (Liquify brush and tool options, Mirror & Cut, Puppet Warp, drawing tools…) last across tool switches and are saved with the preferences; another tool's are stored for when it is chosen. Every option is checked before any is set: an option the tool doesn't have, a value of the wrong type, a number out of the tool's range or an unknown choice is an error naming the tool and the option, and nothing changes. The Live Paint tools' width and the Shape Builder's gapLength are set to the nearest end of their range instead. Pencil, Paintbrush and Blob Brush accept stabilizerMode (off|rope|window, off by default) and stabilizerLength (whole number 1 to 64, default 12, pixels for Rope and samples for Window)",
     ),
     (
         crate::touch::TOGGLE_MODE,

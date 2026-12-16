@@ -12876,3 +12876,10 @@ variable-list-two	{0}, {1}	{0}، {1}
 @msg	“{shown}” opens files but doesn't place them: its manifest doesn't set `place`	“{shown}” يفتح الملفات لكنه لا يدرجها: لا يعيّن ملف البيان الخاص به `place`
 @msg	“{shown}” opens {_1} files, not `{_2}`	“{shown}” يفتح ملفات {_1}، وليس `{_2}`
 	−Bin	−Bin
+	Snap to Active Artboard	محاذاة إلى لوح الرسم النشط
+	Snap to Isolated Objects Only	محاذاة إلى الكائنات المعزولة فقط
+	Force Snap to Grid	فرض المحاذاة إلى الشبكة
+	Show Guides While Snapping	إظهار الأدلة أثناء المحاذاة
+	Stabilizer	مثبّت الضربة
+	Stabilizer Length	طول التثبيت
+	Rope	حبل

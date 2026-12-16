@@ -11395,3 +11395,10 @@ font-script	Japanese	იაპონური
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	ორიგინალის რედაქტირება პროგრამით:
 file-filter	Applications	აპლიკაციები
+	Snap to Active Artboard	აქტიურ სახატავ დაფაზე მიბმა
+	Snap to Isolated Objects Only	მხოლოდ იზოლირებულ ობიექტებზე მიბმა
+	Force Snap to Grid	ბადეზე მიბმის იძულება
+	Show Guides While Snapping	მიბმისას მიმმართველების ჩვენება
+	Stabilizer	სტაბილიზატორი
+	Stabilizer Length	სტაბილიზატორის სიგრძე
+	Rope	თოკი

@@ -201,6 +201,12 @@ pub struct ToolContext<'a> {
     /// View → Show Guides with Lock Guides off: the selection tools pick and drag ruler guides.
     pub guides: bool,
     pub snap_to_grid: bool,
+    /// Restrict snap targets to the given artboard index, when set.
+    pub snap_artboard: Option<usize>,
+    /// Restrict snap targets to the given isolation root, when set.
+    pub snap_isolation: Option<NodeId>,
+    /// Show visual feedback for Smart Guide snaps.
+    pub show_guides_while_snapping: bool,
     /// Bounding box shown (View → Show/Hide Bounding Box).
     pub show_bbox: bool,
     /// View → Snap to Pixel. Which edits it snaps is [`Self::pixel_snap`]'s choice

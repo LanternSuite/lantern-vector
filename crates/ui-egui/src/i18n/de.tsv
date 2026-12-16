@@ -10689,3 +10689,10 @@ breakText	Glyphs	Glyphen
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Original bearbeiten mit:
 file-filter	Applications	Anwendungen
+	Snap to Active Artboard	An aktiver Zeichenfläche ausrichten
+	Snap to Isolated Objects Only	Nur an isolierten Objekten ausrichten
+	Force Snap to Grid	Ausrichtung am Raster erzwingen
+	Show Guides While Snapping	Hilfslinien beim Ausrichten anzeigen
+	Stabilizer	Stabilisator
+	Stabilizer Length	Stabilisatorlänge
+	Rope	Seil

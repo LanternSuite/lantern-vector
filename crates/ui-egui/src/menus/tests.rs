@@ -89,10 +89,14 @@ fn view_snapping_submenu_keeps_top_level_commands_and_shortcuts() {
         ("Snap to Grid", "view.snapToGrid"),
         ("Snap to Pixel", "view.snapToPixel"),
         ("Snap to Glyph", "view.snapToGlyph"),
+        ("Snap to Active Artboard", "view.snapToActiveArtboard"),
+        ("Snap to Isolated Objects Only", "view.snapToIsolatedOnly"),
+        ("Force Snap to Grid", "view.forceSnapToGrid"),
+        ("Show Guides While Snapping", "view.showGuidesWhileSnapping"),
         ("Pixel Snapping Options…", "view.snapToPixel.options"),
     ];
-    assert_eq!(items.len(), 7);
-    assert_eq!(separators(items), [5]);
+    assert_eq!(items.len(), 11);
+    assert_eq!(separators(items), [9]);
     let commands: Vec<_> = command_rows(items).into_iter().map(|(label, id, _)| (label, id)).collect();
     assert_eq!(commands, expected);
     let entries = menu_entries(&app);
@@ -129,7 +133,17 @@ fn snapping_menu_clicks_toggle_view_state_and_painted_checkmarks() {
     }
     let states = |app: &LanternVectorApp| {
         let v = &app.ui.view;
-        [v.smart_guides, v.snap_to_point, v.snap_to_grid, v.snap_to_pixel, v.snap_to_glyph]
+        [
+            v.smart_guides,
+            v.snap_to_point,
+            v.snap_to_grid,
+            v.snap_to_pixel,
+            v.snap_to_glyph,
+            v.snap_to_active_artboard,
+            v.snap_to_isolated_only,
+            v.force_snap_to_grid,
+            v.show_guides_while_snapping,
+        ]
     };
     crate::i18n::set_current(crate::i18n::Lang::EN);
     let mut app = LanternVectorApp::new(lantern_vector_engine::Session::new(), crate::Services::default());
@@ -142,6 +156,10 @@ fn snapping_menu_clicks_toggle_view_state_and_painted_checkmarks() {
         ("Snap to Grid", "view.snapToGrid"),
         ("Snap to Pixel", "view.snapToPixel"),
         ("Snap to Glyph", "view.snapToGlyph"),
+        ("Snap to Active Artboard", "view.snapToActiveArtboard"),
+        ("Snap to Isolated Objects Only", "view.snapToIsolatedOnly"),
+        ("Force Snap to Grid", "view.forceSnapToGrid"),
+        ("Show Guides While Snapping", "view.showGuidesWhileSnapping"),
     ]
     .into_iter()
     .enumerate()

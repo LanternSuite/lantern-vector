@@ -60,6 +60,10 @@ pub fn checked(app: &LanternVectorApp, id: &str, p: &Value) -> Option<bool> {
         "edit.autoSpellCheck" => v.auto_spell_check,
         "view.grid" => v.grid,
         "view.snapToGrid" => v.snap_to_grid,
+        "view.snapToActiveArtboard" => v.snap_to_active_artboard,
+        "view.snapToIsolatedOnly" => v.snap_to_isolated_only,
+        "view.forceSnapToGrid" => v.force_snap_to_grid,
+        "view.showGuidesWhileSnapping" => v.show_guides_while_snapping,
         "view.snapToPoint" => v.snap_to_point,
         "view.rulers" => v.rulers,
         // A View › Rotate View item is checked when the active view is turned to its angle; without

@@ -17,6 +17,25 @@ fn select(s: &mut Session, tool: &str) {
 }
 
 #[test]
+fn stroke_stabilizers_persist_per_tool_and_validate_options() {
+    let mut s = session();
+    for (tool, mode, length) in [("pencil", "rope", 16), ("paintbrush", "window", 8), ("blobBrush", "rope", 5)] {
+        select(&mut s, tool);
+        s.set_tool_option_cmd(&json!({"values": {"stabilizerMode": mode, "stabilizerLength": length}})).unwrap();
+        assert!(s.set_tool_option_cmd(&json!({"values": {"stabilizerMode": "off", "stabilizerLength": 65}})).is_err());
+        assert_eq!(s.tool_options()["stabilizerMode"], json!(mode));
+    }
+    let saved = serde_json::to_string(&s.prefs).unwrap();
+    let mut restored = session();
+    restored.apply_prefs(serde_json::from_str(&saved).unwrap());
+    for (tool, mode, length) in [("pencil", "rope", 16), ("paintbrush", "window", 8), ("blobBrush", "rope", 5)] {
+        select(&mut restored, tool);
+        assert_eq!(restored.tool_options()["stabilizerMode"], json!(mode));
+        assert_eq!(restored.tool_options()["stabilizerLength"], json!(length));
+    }
+}
+
+#[test]
 fn blob_tip_options_report_and_persist() {
     let mut s = session();
     select(&mut s, "blobBrush");

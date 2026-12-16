@@ -10662,3 +10662,10 @@ theme	Appearance	अपीयरेंस
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	मूल फ़ाइल इसमें एडिट करें:
 file-filter	Applications	ऐप्स
+	Snap to Active Artboard	सक्रिय आर्टबोर्ड पर स्नैप करें
+	Snap to Isolated Objects Only	केवल पृथक ऑब्जेक्ट पर स्नैप करें
+	Force Snap to Grid	ग्रिड पर स्नैप करना अनिवार्य करें
+	Show Guides While Snapping	स्नैप करते समय गाइड दिखाएँ
+	Stabilizer	स्थिरक
+	Stabilizer Length	स्थिरक की लंबाई
+	Rope	रस्सी

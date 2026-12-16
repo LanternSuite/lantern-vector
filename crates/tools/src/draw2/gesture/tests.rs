@@ -23,6 +23,50 @@ fn drag_held(t: &mut GestureTool, cx: &ToolContext, pts: &[(f64, f64)], m: Mods)
     v
 }
 
+#[test]
+fn stabilized_strokes_keep_the_release_point_and_clear_the_tether() {
+    let (doc, _) = doc_with_rect();
+    let (selection, paint) = (Selection::default(), paint());
+    let cx = cx(&doc, &selection, &paint);
+    for tool in ["pencil", "paintbrush", "blobBrush"] {
+        for (mode, sample_x) in [("rope", 40.0), ("window", 30.0)] {
+            let mut gesture = GestureTool::new(tool);
+            gesture.set_option("stabilizerMode", &json!(mode));
+            gesture.set_option("stabilizerLength", &json!(10));
+            gesture.set_option("closeWithin", &json!(0));
+            gesture.pointer(&cx, &PointerEvent::new(PointerKind::Down, 10.0, 30.0));
+            let first_drag = gesture.pointer(&cx, &PointerEvent::new(PointerKind::Drag, 50.0, 30.0));
+            assert_eq!(gesture.points.last(), Some(&Point::new(sample_x, 30.0)));
+            let tether = |overlay: &Overlay| matches!(overlay, Overlay::Line { a, b, .. } if a.x == 40.0 && b.x == 50.0);
+            assert_eq!(gesture.overlays(&cx).iter().any(tether), mode == "rope");
+            if tool != "blobBrush" {
+                assert!(matches!(first_drag.first(), Some(Action::Begin(_))));
+            }
+            let finish = gesture.pointer(&cx, &PointerEvent::new(PointerKind::Up, 50.0, 30.0));
+            let command = finish.iter().find_map(|action| match action {
+                Action::Preview(_, params) | Action::Exec(_, params) => Some(params),
+                _ => None,
+            }).unwrap();
+            assert_eq!(command["points"][2], json!([50.0, 30.0]));
+            assert!(!gesture.overlays(&cx).iter().any(tether));
+        }
+    }
+}
+
+#[test]
+fn releasing_inside_the_rope_deadzone_commits_the_pencils_full_stroke() {
+    let (doc, _) = doc_with_rect();
+    let (selection, paint) = (Selection::default(), paint());
+    let cx = cx(&doc, &selection, &paint);
+    let mut gesture = GestureTool::new("pencil");
+    gesture.set_option("stabilizerMode", &json!("rope"));
+    gesture.set_option("closeWithin", &json!(0));
+    let actions = drag(&mut gesture, &cx, &[(10.0, 30.0), (15.0, 30.0)], Mods::default());
+    assert!(actions[1].is_empty());
+    let [Action::Begin(_), Action::Preview(_, params), Action::Commit] = actions[2].as_slice() else { panic!("{actions:?}") };
+    assert_eq!(params["points"], json!([[10.0, 30.0], [15.0, 30.0]]));
+}
+
 /// The Pencil follows the hand from the press to the release: it ignores Smart Guides and Snap to Point and shows no
 /// Smart Guides, hovering or drawing over the art, with Smart Guides on or with only Snap to Point.
 #[test]

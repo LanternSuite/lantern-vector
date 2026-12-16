@@ -451,11 +451,11 @@ impl Tool for TransformTool {
                     if d.pivot {
                         // The selection stays where it is, so its own anchors and center are
                         // targets for the point too.
-                        self.snap = Some(PointSnap::new(cx, || Targets::collect(cx.doc, &[], None)));
+                        self.snap = Some(PointSnap::new(cx, || Targets::in_view(cx, &[])));
                     } else {
                         // The selection moves, so only the other objects are targets. The Scale tool's
                         // drag scales; the others move the art about the reference point.
-                        let targets = || Targets::collect(cx.doc, &cx.selection.objects, None);
+                        let targets = || Targets::in_view(cx, &cx.selection.objects);
                         self.snap =
                             Some(if self.kind == TransformKind::Scale { PointSnap::scaling(cx, targets) } else { PointSnap::moving(cx, targets) });
                         out.push(Action::Begin(self.kind.label().into()));

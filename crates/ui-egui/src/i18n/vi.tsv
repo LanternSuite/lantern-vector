@@ -8940,3 +8940,10 @@ breakText	Glyphs	Glyph
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Chỉnh sửa bản gốc bằng:
 file-filter	Applications	Ứng dụng
+	Snap to Active Artboard	Bắt dính vào bảng vẽ đang hoạt động
+	Snap to Isolated Objects Only	Chỉ bắt dính vào đối tượng cô lập
+	Force Snap to Grid	Buộc bắt dính vào lưới
+	Show Guides While Snapping	Hiện đường dẫn hướng khi bắt dính
+	Stabilizer	Bộ ổn định
+	Stabilizer Length	Độ dài ổn định
+	Rope	Dây kéo

@@ -202,6 +202,12 @@ pub(super) fn snapping_menu_contents(app: &LanternVectorApp, ui: &mut Ui) -> Opt
             preference(tl!("Snap to Tangent"), "snapTangent", prefs.snap_tangent),
             preference(tl!("Snap to Perpendicular"), "snapPerpendicular", prefs.snap_perpendicular),
         ],
+        vec![
+            toggle(tl!("Snap to Active Artboard"), "view.snapToActiveArtboard", view.snap_to_active_artboard),
+            toggle(tl!("Snap to Isolated Objects Only"), "view.snapToIsolatedOnly", view.snap_to_isolated_only),
+            toggle(tl!("Force Snap to Grid"), "view.forceSnapToGrid", view.force_snap_to_grid),
+            toggle(tl!("Show Guides While Snapping"), "view.showGuidesWhileSnapping", view.show_guides_while_snapping),
+        ],
     ];
     let mut ran = None;
     for (i, rows) in sections.iter().enumerate() {
@@ -211,6 +217,47 @@ pub(super) fn snapping_menu_contents(app: &LanternVectorApp, ui: &mut Ui) -> Opt
         ran = command_rows(ui, rows).or(ran.take());
     }
     ran
+}
+
+/// The active drawing tool's stabilizer. Each change uses the same command as Tool Options.
+fn stabilizer_options(app: &mut LanternVectorApp, ui: &mut Ui) {
+    use lantern::ui::runtime::env::UnitKind;
+    use lantern_vector_tools::stabilizer::{DEFAULT_LENGTH, MAX_LENGTH, Mode};
+    use crate::dialogs::freehand::stabilizer_label;
+
+    let opts = app.session.tool_options();
+    let Some(mode) = opts["stabilizerMode"].as_str().and_then(Mode::parse) else { return };
+    let length = opts["stabilizerLength"].as_f64().unwrap_or(f64::from(DEFAULT_LENGTH));
+    let tool = app.session.tool_id();
+    let label = tl!("Stabilizer");
+    let mut ran = None;
+    let mut typed = None;
+    group(ui, rank::GROUP, |ui| {
+        let button = Button::new(label).trailing_icon(IconId::new("chevron-down")).show(ui);
+        Menu::new(label).opened_by(&button, Trigger::Click).show(ui, |ui, _| {
+            let rows = Mode::ALL.map(|each| CommandRow {
+                label: stabilizer_label(each),
+                check: Some(each == mode),
+                id: "tool.setOption",
+                params: json!({"tool": tool, "key": "stabilizerMode", "value": each.id()}),
+            });
+            ran = command_rows(ui, &rows);
+        });
+        if mode != Mode::Off {
+            let field = NumberField::new(tl!("Stabilizer Length"), Bind::given(Some(length)))
+                .id_salt(tool)
+                .range(1.0..=f64::from(MAX_LENGTH))
+                .fixed_decimals(0);
+            let field = if mode == Mode::Rope { field.unit_kind(UnitKind::Pixels) } else { field };
+            typed = field.show(ui).edit.events.committed().copied().flatten().map(|value| value.round() as u32);
+        }
+    });
+    if let Some((id, params)) = ran {
+        crate::menus::invoke(app, id, params);
+    }
+    if let Some(value) = typed {
+        crate::menus::invoke(app, "tool.setOption", json!({"tool": tool, "key": "stabilizerLength", "value": value}));
+    }
 }
 
 /// The Control bar's isolation action: icon, name and command. In isolation mode it is Exit Isolation Mode,
@@ -589,6 +636,9 @@ fn members(app: &mut LanternVectorApp, ui: &mut Ui) {
     };
     if group_on(app, "toolOptions") {
         crate::toolbar::control_bar_options(app, ui);
+        if matches!(app.session.tool_id(), "pencil" | "paintbrush" | "blobBrush") {
+            stabilizer_options(app, ui);
+        }
     }
     if object_options {
         crate::dialogs::envelope::control_bar(app, ui);

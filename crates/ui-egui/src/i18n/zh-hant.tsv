@@ -10739,3 +10739,10 @@ breakText	Glyphs	字符
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	編輯原稿所用應用程式：
 file-filter	Applications	應用程式
+	Snap to Active Artboard	貼齊目前工作區域
+	Snap to Isolated Objects Only	僅貼齊隔離物件
+	Force Snap to Grid	強制貼齊格線
+	Show Guides While Snapping	貼齊時顯示參考線
+	Stabilizer	筆畫穩定器
+	Stabilizer Length	穩定器長度
+	Rope	拉繩

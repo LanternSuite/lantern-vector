@@ -9212,6 +9212,38 @@ fn image_trace_gradients_fills_with_a_gradient() {
     assert!(flat.len() > 1 && flat.iter().all(|n| matches!(n.appearance.fill_paint(), Paint::Solid { .. })));
 }
 
+#[test]
+fn image_trace_radial_fill_follows_the_source_transform_and_survives_expansion() {
+    use lantern_vector_color::GradientKind;
+    use lantern_vector_geom::Vec2;
+    let center = Point::new(64.0, 58.0);
+    let radius = 42.0;
+    let art = lantern_vector_trace::Raster::from_fn(128, 116, |x, y| {
+        let t = center.distance(Point::new(f64::from(x) + 0.5, f64::from(y) + 0.5)) / radius;
+        if t >= 1.0 {
+            return [0; 4];
+        }
+        [(230.0 - 170.0 * t).round() as u8, (40.0 + 150.0 * t).round() as u8, 70, 255]
+    });
+    let xf = Affine::translate((80.0, 20.0)) * Affine::rotate(0.4) * Affine::scale_non_uniform(2.0, 1.0);
+    let mut s = session();
+    add_image(&mut s, &art, xf);
+    let result = s.execute("imageTrace.make", &json!({"preset": "6 Colors", "params": {"gradients": true}})).unwrap();
+    let paths = traced_paths(&node(&s, NodeId(result["id"].as_u64().unwrap())));
+    assert_eq!(paths.len(), 1);
+    let fill = paths[0].appearance.fill_paint();
+    let Paint::Gradient(g) = &fill else { panic!("{fill:?}") };
+    assert_eq!(g.gradient.kind, GradientKind::Radial);
+    let geom = g.geom.unwrap();
+    assert!(geom.start.distance(xf * center) < 3.0, "{geom:?}");
+    for delta in [Vec2::new(radius * 0.75, 0.0), Vec2::new(0.0, radius * 0.75)] {
+        assert!((geom.param_at(GradientKind::Radial, xf * (center + delta)) - 0.75).abs() < 0.07, "{geom:?}");
+    }
+    let expanded = s.execute("imageTrace.expand", &json!({})).unwrap();
+    let group = node(&s, NodeId(expanded["ids"][0].as_u64().unwrap()));
+    assert_eq!(group.children().unwrap()[0].appearance.fill_paint(), fill);
+}
+
 /// A key inside `params` that isn't a setting is refused with the nearest setting, the image is
 /// left as it was, and the error names the command that was run.
 #[test]

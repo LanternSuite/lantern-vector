@@ -8151,3 +8151,10 @@ shape	Open	Otvoren
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Uredi original pomoću:
 file-filter	Applications	Aplikacije
+	Snap to Active Artboard	Poravnaj s aktivnom radnom plohom
+	Snap to Isolated Objects Only	Poravnaj samo s izolovanim objektima
+	Force Snap to Grid	Prisilno poravnaj s mrežom
+	Show Guides While Snapping	Prikaži vodilice pri poravnavanju
+	Stabilizer	Stabilizator
+	Stabilizer Length	Dužina stabilizatora
+	Rope	Uže

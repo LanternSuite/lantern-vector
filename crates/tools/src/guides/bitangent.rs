@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use lantern_vector_pathops::addons::pathtools::{Outline, Tangent, common_tangents};
 
 use super::snap::visible;
-use super::targets::{BUDGET, walk_but};
+use super::targets::{BUDGET, SnapScope, walk_but};
 use super::{Node, NodeId, NodeKind, Overlay, ParamCurveNearest, Point, Rect, SubPath, ToolContext};
 use crate::PixelOp;
 
@@ -111,10 +111,11 @@ impl TangentLine {
         }
         let tol = cx.snap_tol();
         // The paths with a closed subpath, by their finite bounds.
+        let scope = SnapScope::of(cx);
         let closed = |n: &Node| match &n.kind {
-            NodeKind::Path { path, .. } if path.subpaths.iter().any(|sp| sp.closed) => {
-                n.geometric_bounds().filter(|b| [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite()))
-            }
+            NodeKind::Path { path, .. } if path.subpaths.iter().any(|sp| sp.closed) && scope.includes_id(cx.doc, n.id) => n
+                .geometric_bounds()
+                .filter(|b| [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite()) && scope.includes_bounds(cx.doc, *b)),
             _ => None,
         };
         // The subpaths under the press: at most as many segments as Smart Guides gather.
@@ -261,10 +262,10 @@ impl TangentLine {
         let Some((a, b)) = self.line else { return vec![] };
         let color = cx.smart_guide_color;
         let mut out = vec![];
-        if cx.alignment_guides {
+        if cx.show_guides_while_snapping && cx.alignment_guides {
             out.push(Overlay::Line { a, b, color, dashed: false });
         }
-        if cx.anchor_path_labels {
+        if cx.show_guides_while_snapping && cx.anchor_path_labels {
             out.extend([a, b].map(|p| Overlay::Label { p, text: "tangent".into(), color }));
         }
         out

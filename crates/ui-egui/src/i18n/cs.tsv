@@ -11049,3 +11049,10 @@ breakText	Glyphs	Glyfy
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Upravit originál v:
 file-filter	Applications	Aplikace
+	Snap to Active Artboard	Přichytávat k aktivnímu kreslicímu plátnu
+	Snap to Isolated Objects Only	Přichytávat pouze k izolovaným objektům
+	Force Snap to Grid	Vynutit přichycení k mřížce
+	Show Guides While Snapping	Zobrazit vodítka při přichytávání
+	Stabilizer	Stabilizátor
+	Stabilizer Length	Délka stabilizátoru
+	Rope	Lano

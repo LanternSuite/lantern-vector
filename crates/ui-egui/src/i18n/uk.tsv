@@ -10699,3 +10699,10 @@ breakText	Glyphs	Гліфи
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Редагувати оригінал у:
 file-filter	Applications	Програми
+	Snap to Active Artboard	Прив’язувати до активної монтажної області
+	Snap to Isolated Objects Only	Прив’язувати лише до ізольованих об’єктів
+	Force Snap to Grid	Примусово прив’язувати до сітки
+	Show Guides While Snapping	Показувати напрямні під час прив’язування
+	Stabilizer	Стабілізатор
+	Stabilizer Length	Довжина стабілізатора
+	Rope	Мотузка

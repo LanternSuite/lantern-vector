@@ -70,7 +70,7 @@ use serde::{Deserialize, Serialize};
 use lantern_vector_geom::PathData;
 
 pub use contour::{Component, Loop, trace_mask};
-pub use gradient::TracedGradient;
+pub use gradient::{TracedGradient, TracedGradientKind};
 pub use mosaic::mosaic;
 pub use opaque::{ALPHA_MAX_DECODE_BYTES, OUTLINE_MAX_ANCHORS, OUTLINE_MAX_PIXELS, decode_alpha, opaque_outline};
 pub use quantize::{FULL_TONE_MAX, Quantized, TRANSPARENT, denoise, quantize};

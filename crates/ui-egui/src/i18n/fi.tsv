@@ -9325,3 +9325,10 @@ breakText	Glyphs	Merkit
 # #5804 native-picked raster editor (draft translations; native review welcome).
 	Edit Original with:	Muokkaa alkuperäistä sovelluksella:
 file-filter	Applications	Sovellukset
+	Snap to Active Artboard	Kohdista aktiiviseen piirtoalueeseen
+	Snap to Isolated Objects Only	Kohdista vain eristettyihin objekteihin
+	Force Snap to Grid	Pakota kohdistus ruudukkoon
+	Show Guides While Snapping	Näytä apuviivat kohdistettaessa
+	Stabilizer	Vakain
+	Stabilizer Length	Vakaimen pituus
+	Rope	Köysi

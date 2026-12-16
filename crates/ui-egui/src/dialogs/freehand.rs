@@ -34,6 +34,7 @@ use lantern::ui::value_drag::{Slider, SliderScale};
 use egui::{Response, Ui};
 use serde_json::{Map, Value, json};
 use lantern_vector_brush::Variation;
+use lantern_vector_tools::stabilizer::{DEFAULT_LENGTH, MAX_LENGTH, Mode as StabilizerMode};
 
 use super::host::open_held;
 use super::variation::variation_param;
@@ -47,8 +48,10 @@ pub const KIND: &str = "freehandOptions";
 pub const TOOLS: [&str; 5] = ["pencil", "paintbrush", "smooth", "blobBrush", "eraser"];
 
 /// The options the dialog edits, in the order it shows them (a tool has those it reports).
-const KEYS: [&str; 19] = [
+const KEYS: [&str; 21] = [
     "fidelity",
+    "stabilizerMode",
+    "stabilizerLength",
     "smoothness",
     "angle",
     "angleMode",
@@ -218,6 +221,14 @@ fn paint_dabs(cx: &ContentPainterCx<'_>, rect: egui::Rect, tip: TipAngle) {
     });
 }
 
+pub(crate) fn stabilizer_label(mode: StabilizerMode) -> &'static str {
+    match mode {
+        StabilizerMode::Off => tl!("Off"),
+        StabilizerMode::Rope => tl!("Rope"),
+        StabilizerMode::Window => tl!("Window"),
+    }
+}
+
 /// The rows of tool `tool`'s dialog: those of `present` (the option keys the tool reports), in the order the
 /// dialog shows them.
 fn params(tool: &str, present: &[&str]) -> Vec<Param> {
@@ -239,6 +250,18 @@ fn params(tool: &str, present: &[&str]) -> Vec<Param> {
                 tl!("A lower value follows the stroke closely; a higher one gives fewer points and smoother curves."),
             )
             .full_width(),
+        );
+    }
+    if has("stabilizerMode") {
+        let choices = StabilizerMode::ALL.into_iter().map(|mode| (mode.id().to_owned(), stabilizer_label(mode).into())).collect();
+        rows.push(Param::new("stabilizerMode", tl!("Stabilizer"), ParamKind::choice(choices, Some("off".to_owned()))));
+        rows.push(
+            Param::new(
+                "stabilizerLength",
+                tl!("Stabilizer Length"),
+                ParamKind::int(Some(1), Some(i64::from(MAX_LENGTH)), i64::from(DEFAULT_LENGTH)),
+            )
+            .enabled_when_in("stabilizerMode", ["rope", "window"]),
         );
     }
     if has("smoothness") {
