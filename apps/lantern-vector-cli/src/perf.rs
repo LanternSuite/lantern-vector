@@ -10,7 +10,7 @@ use std::time::Instant;
 use serde_json::json;
 use lantern_vector_color::{Color, Paint};
 use lantern_vector_doc::{Appearance, Document, Node, hit};
-use lantern_vector_geom::{Affine, Point, Rect, shapes};
+use lantern_vector_geom::{Affine, FlatBvh, Point, Rect, shapes};
 use lantern_vector_render::{RenderOptions, Renderer};
 
 /// Deterministic xorshift in 0..1.
@@ -265,6 +265,17 @@ fn pointing(n: usize, rows: &mut Vec<(String, f64)>) -> Result<(), String> {
     rows.push((format!("hit test, a miss ({n} paths)"), median_ms(5, || drop(hit::hit_test(&doc, off, hit::HitOptions::default())))));
     let r = Rect::new(600.0, 450.0, 1000.0, 750.0);
     rows.push((format!("marquee 400×300 ({n} paths)"), median_ms(5, || drop(hit::marquee(&doc, r, None, false)))));
+    // The candidates of the same marquee from the objects' boxes: a flat BVH over them (built once
+    // per document state) against a scan of every box.
+    let boxes: Vec<Option<Rect>> = doc.layers[0].children().map(|c| c.iter().map(|n| n.geometric_bounds()).collect()).unwrap_or_default();
+    rows.push((format!("build a flat BVH over {n} object boxes"), median_ms(5, || drop(FlatBvh::build(boxes.iter().copied())))));
+    let bvh = FlatBvh::build(boxes.iter().copied());
+    rows.push((format!("marquee candidates, flat BVH ({n} paths)"), median_ms(5, || drop(bvh.query_rect(r)))));
+    let meets = |b: &Rect| b.x0 <= r.x1 && r.x0 <= b.x1 && b.y0 <= r.y1 && r.y0 <= b.y1;
+    rows.push((
+        format!("marquee candidates, scan of every box ({n} paths)"),
+        median_ms(5, || drop(boxes.iter().enumerate().filter(|(_, b)| b.as_ref().is_none_or(meets)).map(|(i, _)| i).collect::<Vec<_>>())),
+    ));
     let view_rect = Rect::new(0.0, 0.0, 1600.0, 1200.0);
     rows.push((
         format!("smart guide targets in view ({n} paths)"),

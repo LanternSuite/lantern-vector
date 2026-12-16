@@ -12,6 +12,7 @@
 pub mod anchors;
 pub mod arc;
 pub mod bez;
+pub mod bvh;
 pub mod corners;
 pub mod curvature;
 pub mod hit;
@@ -23,6 +24,7 @@ pub mod snap;
 
 pub use anchors::Anchors;
 pub use arc::ArcPath;
+pub use bvh::{FlatBvh, KeyedBvh};
 pub use kurbo;
 pub use kurbo::{Affine, BezPath, CubicBez, Line, ParamCurve, PathEl, PathSeg, Point, Rect, Shape, Size, Vec2};
 pub use path::{Anchor, AnchorKind, FillRule, PathData, SubPath};
