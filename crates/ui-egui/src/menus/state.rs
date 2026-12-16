@@ -110,7 +110,11 @@ pub fn checked(app: &LanternVectorApp, id: &str, p: &Value) -> Option<bool> {
         "window.learn" => crate::panels::learn::visible(app),
         "window.panel" => {
             let panel = p.get("panel").and_then(Value::as_str).unwrap_or("");
-            normalize_panel(panel).is_some_and(|id| crate::panel_docking::visible(app, id))
+            let panel = normalize_panel(panel);
+            if panel == Some(crate::panels::three_d::ID) && p.get("page").and_then(Value::as_str) == Some("materials") {
+                return None;
+            }
+            panel.is_some_and(|id| crate::panel_docking::visible(app, id))
         }
         "window.collapseDock" => crate::panel_docking::dock_collapsed(&app.ui),
         "window.workspace" => p.get("name").and_then(Value::as_str).is_some_and(|name| crate::workspaces::is_current(&app.ui, name)),

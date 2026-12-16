@@ -75,6 +75,16 @@ pub(crate) struct Model {
     began_sets: u64,
 }
 
+impl Model {
+    pub(crate) fn show_materials(&mut self) {
+        self.page = "materials".into();
+    }
+
+    pub(crate) fn showing_materials(&self) -> bool {
+        self.page == "materials"
+    }
+}
+
 /// Whether a drag of one of the panel's controls is previewing a change: the canvas then draws
 /// rendered 3D effects at Low quality ([`lantern_vector_render::RenderOptions::three_d_draft`]). The
 /// drag's release, a cancel and a return to the starting value end it. A drag of a graphic's
@@ -467,6 +477,17 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
     }
     if let Some(action) = action {
         run_action(app, action);
+    }
+    if app.three_d.showing_materials()
+        && lantern_vector_effects::default_params(&t.effect).is_some_and(|p| p.get(lantern_vector_effects::MATERIAL).is_some())
+        && let Some(material) = materials::presets(ui)
+    {
+        finish(app);
+        let ids = plan(app).selection;
+        let changed = Map::from_iter([(lantern_vector_effects::MATERIAL.into(), material)]);
+        if let Err(e) = send_to(app, changed, &ids) {
+            app.ui.status = e;
+        }
     }
     export_button(app, ui);
 }

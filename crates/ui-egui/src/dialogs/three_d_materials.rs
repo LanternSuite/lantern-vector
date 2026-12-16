@@ -36,6 +36,18 @@ pub(crate) const SELECTED: &str = "__graphic";
 /// The material properties edited separately before the panel merges them into each object's material.
 pub(crate) const MATERIAL_KEYS: [(&str, &str, f64); 2] = [("__materialRoughness", "roughness", 1.0), ("__materialMetallic", "metallic", 0.0)];
 
+/// Surface finishes using the effect's existing roughness and metallic parameters.
+pub(crate) fn presets(ui: &mut Ui) -> Option<Value> {
+    Text::new(tl!("Presets")).show(ui);
+    let mut picked = None;
+    for (label, roughness, metallic) in [(tl!("Default"), 1.0, 0.0), (tl!("Glossy"), 0.2, 0.0), (tl!("Brushed Metal"), 0.55, 1.0)] {
+        if clicked(&Button::new(label).id_salt(("materialPreset", label)).show(ui)) {
+            picked = Some(json!({"roughness": roughness, "metallic": metallic}));
+        }
+    }
+    picked
+}
+
 /// What a click in the Graphics list asks the panel to do.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Action {

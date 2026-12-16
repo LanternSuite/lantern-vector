@@ -48,7 +48,7 @@ pub(super) struct Builder {
     /// How many bitmaps were left out because they lay past the document's range or could not be
     /// stored.
     pub(super) bitmaps_left_out: usize,
-    /// A container was left clipping nothing because the bitmaps it clips were left out.
+    /// A container opened as a plain shape because the bitmaps it clips were left out.
     pub(super) frames_emptied: bool,
 }
 
@@ -161,13 +161,25 @@ impl Builder {
                     } else {
                         (None, self.shape(container, to_doc, true))
                     };
-                    let Some(clip) = clip else { continue };
-                    let mut children = vec![clip];
+                    let Some(mut clip) = clip else { continue };
                     let dropped = self.bitmaps_left_out;
-                    children.extend(self.objects_at(objects, to_doc, depth + 1));
-                    if children.len() == 1 && self.bitmaps_left_out > dropped {
+                    let contents = self.objects_at(objects, to_doc, depth + 1);
+                    if contents.is_empty() && self.bitmaps_left_out > dropped {
                         self.frames_emptied = true;
+                        let frame = Arc::make_mut(&mut clip);
+                        if let NodeKind::Path { clipping, .. } = &mut frame.kind {
+                            *clipping = false;
+                        }
+                        if let Some(outline) = outline {
+                            // Put the split outline back under the fill, with their original
+                            // opacity and blending applied by the frame.
+                            drop(frame.appearance.items.splice(..0, outline.appearance.items.iter().cloned()));
+                        }
+                        out.push(with_flags(clip, container.flags));
+                        continue;
                     }
+                    let mut children = vec![clip];
+                    children.extend(contents);
                     let mut group = Node::new(self.doc.alloc_id(), NodeKind::Group { children, clip: true });
                     // A see-through container's fill knocks out the outline behind it, so the two
                     // parts do not add up their transparency where they overlap; the clipped

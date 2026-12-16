@@ -715,6 +715,9 @@ fn a_container_whose_bitmap_is_left_out_is_named_in_the_warnings() {
     let container = synth::object(v, 1, &[(30, v.rect(40.0, 40.0, 0.0)), synth::container(0x77)], None);
     let (doc, warnings) = super::cdr::import(&bitmap_drawing(vec![synth::bmp(v, 1, &gray, None), clipped], vec![container])).unwrap();
     assert!(images(&doc).is_empty());
+    let layer = doc.layers.last().and_then(|l| l.children()).unwrap();
+    let [frame] = layer.as_slice() else { panic!("{layer:?}") };
+    assert!(matches!(frame.kind, NodeKind::Path { clipping: false, .. }), "{:?}", frame.kind);
     assert!(warnings.iter().any(|w| w.contains("PowerClip frames whose contents were left out opened empty")), "{warnings:?}");
 }
 

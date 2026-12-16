@@ -115,19 +115,58 @@ fn top_group(g: usize, ocgs: &Ocgs) -> usize {
     top
 }
 
-/// Merge the top-level groups a page marks (`page`, in the order it first marks each, its empty
-/// ones too) into the stacking order of the pages before (`order`, bottom first; `known`: its
-/// groups). A group new to it goes right below the first group the page marks after it that it
-/// has: a layer whose art starts on a later page keeps its place among the others (#508).
-fn merge_order(order: &mut Vec<usize>, known: &mut HashSet<usize>, page: &[usize]) {
-    let mut above = None;
-    for &g in page.iter().rev() {
-        if known.insert(g) {
-            let at = above.and_then(|a| order.iter().position(|&x| x == a)).unwrap_or(order.len());
-            order.insert(at, g);
+/// Top-level optional content groups, linked from each group to the one directly below it.
+#[derive(Default)]
+struct LayerOrder {
+    below: HashMap<usize, Option<usize>>,
+    top: Option<usize>,
+}
+
+impl LayerOrder {
+    /// Merge the groups a page first marks in order, including its empty ones. A new group goes
+    /// directly below the next marked group, or on top when there is none (#508).
+    fn merge(&mut self, page: &[usize]) {
+        let mut above = None;
+        for &g in page.iter().rev() {
+            if !self.below.contains_key(&g) {
+                let link = match above {
+                    Some(a) => self.below.get_mut(&a).unwrap_or(&mut self.top),
+                    None => &mut self.top,
+                };
+                let below = link.replace(g);
+                self.below.insert(g, below);
+            }
+            above = Some(g);
         }
-        above = Some(g);
     }
+
+    fn into_paint_order(self) -> Vec<usize> {
+        let mut order = Vec::with_capacity(self.below.len());
+        let mut next = self.top;
+        while let Some(g) = next {
+            order.push(g);
+            next = self.below.get(&g).copied().flatten();
+        }
+        order.reverse();
+        order
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn layer_order_keeps_later_page_groups_below_their_next_marked_group() {
+    let mut layers = LayerOrder::default();
+    layers.merge(&[1, 3, 5]);
+    layers.merge(&[0, 1, 2, 3, 4, 5, 6]);
+    // Reordering known groups on a later page leaves their previous order in place.
+    layers.merge(&[5, 7, 1, 6]);
+    assert_eq!(layers.into_paint_order(), [0, 7, 1, 2, 3, 4, 5, 6]);
+
+    let mut layers = LayerOrder::default();
+    let marked: Vec<_> = (0..10_000).collect();
+    layers.merge(&marked);
+    layers.merge(&marked);
+    assert_eq!(layers.into_paint_order(), marked);
 }
 
 /// The layer of group `g`, in `color`: its art and sublayers. `None` for a group that isn't read.
@@ -361,7 +400,7 @@ fn read_opened(
     let mut group_art: HashMap<usize, Vec<Arc<Node>>> = HashMap::new();
     let mut nesting = Nesting::new();
     // The top-level groups in the order the pages mark them, bottom first.
-    let (mut order, mut known) = (vec![], HashSet::new());
+    let mut order = LayerOrder::default();
     // Artboards on the trim boxes have the bleed boxes round them as the document's bleed, so the
     // art there shows and prints as bleed.
     if opts.crop == CropTo::Trim {
@@ -397,7 +436,7 @@ fn read_opened(
         if route {
             let mut seen = HashSet::new();
             let marked: Vec<usize> = scan.tags.iter().filter_map(|(_, g)| g.map(|g| top_group(g, &ocgs))).filter(|g| seen.insert(*g)).collect();
-            merge_order(&mut order, &mut known, &marked);
+            order.merge(&marked);
         }
         b.begin_page(scan);
         let drawn = lantern::pdf::interpret_page(page, &mut ctx, &mut b);
@@ -502,6 +541,7 @@ fn read_opened(
     if only_text && !art_boxes {
         return Err(PdfError::PlaceholderOnly);
     }
+    let order = order.into_paint_order();
     // A group the pages mark but draw nothing in is an empty layer, as the editor had it.
     for &g in &order {
         if !nesting.contains_key(&g) {

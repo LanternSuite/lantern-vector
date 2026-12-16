@@ -463,22 +463,27 @@ fn show_panel(app: &mut LanternVectorApp, params: &Value) -> Result<Value, Strin
     if app.ui.screen_mode >= 3 {
         return Err("panels can't be shown in Presentation Mode".into());
     }
-    place_panel(app, panel)
+    let materials = panel == crate::panels::three_d::ID && params.get("page").and_then(Value::as_str) == Some("materials");
+    let result = place_panel(app, panel, materials)?;
+    if materials {
+        app.three_d.show_materials();
+    }
+    Ok(result)
 }
 
 /// [`show_panel`] for a known panel, in any screen mode.
-fn place_panel(app: &mut LanternVectorApp, panel: &str) -> Result<Value, String> {
+fn place_panel(app: &mut LanternVectorApp, panel: &str, keep_open: bool) -> Result<Value, String> {
     let was_visible = visible(app, panel);
     show_panels(app);
     let id = panel.to_owned();
     let layout = layout_of(&app.ui);
     if layout.opens_in_flyout(&id) {
-        app.ui.open_panel = if was_visible { None } else { Some(id) };
+        app.ui.open_panel = if was_visible && !keep_open { None } else { Some(id) };
         return Ok(json!({"open": app.ui.open_panel}));
     }
     // A floating panel in front of its window hides again, as an icon panel's flyout does: its
     // shortcut shows and hides it.
-    if was_visible && floating_window(layout, panel).is_some() {
+    if was_visible && !keep_open && floating_window(layout, panel).is_some() {
         return shared_command(app, "window.panel.close", &json!({"panel": panel}));
     }
     let hidden = app.ui.dock_workspace.hidden().iter().any(|(p, _)| p == panel);
@@ -572,7 +577,7 @@ pub(crate) fn reveal_panel(app: &mut LanternVectorApp, panel: &str) -> Result<Va
     }
     // A tool rail (the Tools panel, a toolbar made with New Toolbar) comes back as a Window-menu panel does.
     let id = panel_id(panel).ok_or_else(|| format!("unknown panel `{panel}`"))?;
-    place_panel(app, &id)
+    place_panel(app, &id, false)
 }
 
 /// `window.collapseDock {collapsed?}`: collapse every dock column of panels to icons, or expand the

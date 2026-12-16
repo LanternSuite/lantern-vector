@@ -1211,7 +1211,12 @@ fn classic_extrude_bevel_is_in_the_3d_classic_submenu() {
     assert_eq!(e.path, ["Effect", "3D and Materials", "3D (Classic)"]);
     assert_eq!((e.label.as_str(), e.command.as_deref()), ("Extrude & Bevel (Classic)…", Some("effect.dialog")));
     let at = |label: &str| entries.iter().position(|x| x.label == label && x.path.get(1).is_some_and(|p| p == "3D and Materials"));
-    assert!(at("Materials…").unwrap() < at("Extrude & Bevel (Classic)…").unwrap());
+    let materials = at("Materials…").unwrap();
+    assert!(materials < at("Extrude & Bevel (Classic)…").unwrap());
+    let e = &entries[materials];
+    assert_eq!(e.path, ["Effect", "3D and Materials"]);
+    assert_eq!(e.command.as_deref(), Some("window.panel"));
+    assert_eq!(e.params, json!({"panel": "threeD", "page": "materials"}));
 }
 
 /// Effect › 3D and Materials › 3D (Classic) › Revolve (Classic)… opens its effect dialog, after

@@ -1524,6 +1524,30 @@ fn the_materials_tab_sets_roughness_and_metallic_in_one_undo_step() {
     assert_eq!(effect(&app).1["material"], json!({"roughness": 0.3, "metallic": 0.6}));
 }
 
+#[test]
+fn the_materials_menu_opens_its_page_and_a_finish_preset_is_undoable() {
+    use crate::tests::panel_harness::Panel;
+    use lantern::ui::contract::Role;
+
+    let mut app = app();
+    set_type(&mut app, "extrude").unwrap();
+    let before = effect(&app).1;
+    let history = undo_len(&app);
+    let mut panel = Panel::new(app, show);
+    let open = json!({"panel": "threeD", "page": "materials"});
+    for _ in 0..2 {
+        panel.app().run("window.panel", open.clone()).unwrap();
+        panel.frame();
+        assert!(crate::panel_docking::visible(&panel.app(), super::ID));
+        assert!(panel.app().three_d.showing_materials());
+    }
+    panel.click_role("Brushed Metal", Role::BUTTON);
+    assert_eq!(effect(&panel.app()).1["material"], json!({"roughness": 0.55, "metallic": 1.0}));
+    assert_eq!(undo_len(&panel.app()), history + 1);
+    panel.app().run("edit.undo", json!({})).unwrap();
+    assert_eq!(effect(&panel.app()).1, before);
+}
+
 /// A drag that goes back to the value it began with previews that value again, and its release leaves the effect
 /// as it was without an undo step.
 #[test]

@@ -296,7 +296,7 @@ pub fn item_shortcut(app: &LanternVectorApp, id: &str, p: &Value) -> Option<Chor
 pub(crate) fn item_shortcut_in(chord: &dyn Fn(&CommandRef) -> Option<Chord>, id: &str, p: &Value) -> Option<Chord> {
     let field = |name: &str| p.get(name).and_then(Value::as_str);
     let key = match (id, field("panel")) {
-        ("window.panel", Some(panel)) => format!("panel:{panel}"),
+        ("window.panel", Some(panel)) if field("page").is_none() => format!("panel:{panel}"),
         ("edit.preferences", _) if field("category") == PREF_CATEGORIES.first().copied() => id.to_string(),
         ("effect.dialog" | "effect.apply", _) => format!("effect:{}", field("effect")?),
         ("plugin.dialog", _) => format!("plugin:{}", field("id")?),

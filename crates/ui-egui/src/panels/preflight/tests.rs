@@ -81,7 +81,10 @@ fn cancelling_output_choices_preserves_custom_ppi_and_the_diagnostic_report() {
     {
         let app = panel.app();
         assert_eq!((app.ui.preflight_panel.options.output, app.ui.preflight_panel.options.min_ppi), (0, 240.0));
-        assert_eq!(app.ui.preflight_panel.cache.key, key);
+        // The font database is process-wide: a scan finishing (or a parallel test) moves its generation, which
+        // re-keys the report without the choices having changed. The cancel must keep every other part of the key.
+        let kept = |k: Option<ReportKey>| k.map(|k| ReportKey { fonts: 0, ..k });
+        assert_eq!(kept(app.ui.preflight_panel.cache.key), kept(key));
         assert_eq!(app.ui.preflight_panel.cache.report, report);
         assert_eq!(*app.session.active().unwrap().doc, *doc);
         assert_eq!(app.session.active().unwrap().history.undo.len(), undo);

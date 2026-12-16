@@ -646,9 +646,9 @@ fn contact_snaps_only_for_segments_and_in_busy_spots() {
     assert_eq!(labels(&ov), ["perpendicular"]);
     let (_, ov) = snap(&t, &Leave::diagonal(Point::new(300.0, 160.0), false));
     assert!(!labels(&ov).contains(&"perpendicular"), "{ov:?}");
-    // 70 short segments near the pointer, none square to the leave point, then the rect's side.
+    // Enough short segments to use the index, none square to the leave point, then the rect's side.
     let mut busy = t;
-    let mut segments: Vec<(Rect, PathSeg)> = (0..70)
+    let mut segments: Vec<(Rect, PathSeg)> = (0..140)
         .map(|i| {
             let y = 160.0 + f64::from(i) * 0.01;
             (Rect::new(199.0, y, 205.0, y + 0.001), PathSeg::Line(Line::new((199.0, y), (205.0, y + 0.001))))
@@ -656,8 +656,32 @@ fn contact_snaps_only_for_segments_and_in_busy_spots() {
         .collect();
     segments.extend(busy.segments.iter().cloned());
     busy.segments = segments;
+    drop(busy.segment_index.take());
     let (_, ov) = snap(&busy, &Leave::segment(&c, Point::new(300.0, 160.0), false));
+    assert!(busy.segment_index.get().is_some());
     assert_eq!(labels(&ov), ["perpendicular"]);
+}
+
+#[test]
+fn indexed_segment_candidates_match_the_scan_at_edges_and_keep_gathering_order() {
+    let line = |x: f64, y: f64| (Rect::new(x, y, x + 2.0, y), PathSeg::Line(Line::new((x, y), (x + 2.0, y))));
+    // Reverse spatial order and include coincident bounds around the pointer.
+    let mut segments: Vec<_> = (0..256).rev().map(|i| line(f64::from(i) * 10.0, 0.0)).collect();
+    segments.insert(0, line(100.0, 0.0));
+    segments.push(line(100.0, 3.0));
+    segments.push(line(1.0e-17, 0.0));
+    let targets = Targets { segments, ..Targets::default() };
+    let at = Point::new(99.0, 0.0);
+    assert_eq!(targets.segments_near(at, 1.0).count(), 2);
+    assert!(targets.segment_index.get().is_some());
+    for (p, tol) in [(at, 1.0), (Point::new(100.0, 0.0), 0.0), (Point::new(-1.0, 0.0), 1.0), (at, -1.0), (at, f64::INFINITY)] {
+        let want = targets.segments.iter().filter(|(b, _)| b.inflate(tol, tol).contains(p));
+        assert!(targets.segments_near(p, tol).zip(want.clone()).all(|(a, b)| std::ptr::eq(a, b)), "{p:?} {tol}");
+        assert_eq!(targets.segments_near(p, tol).count(), want.count(), "{p:?} {tol}");
+    }
+    let anchors = targets.anchors_only();
+    assert!(anchors.segment_index.get().is_none());
+    assert_eq!(anchors.segments_near(at, 1.0).count(), 0);
 }
 
 /// The angle sets of Preferences › Smart Guides › Construction Guides.

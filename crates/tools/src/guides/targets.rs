@@ -1,4 +1,8 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
+use std::sync::OnceLock;
+
+use lantern_vector_geom::FlatBvh;
+
 use super::snap::{Leave, meeting, seg_direction, touch_params};
 use super::{
     Affine, Arc, BezPath, Document, FontDb, GlyphSnap, GuideStyle, Handle, HashSet, Line, Node, NodeId, NodeKind, OrientedBox, Overlay, ParamCurve,
@@ -40,6 +44,8 @@ pub struct Targets {
     /// dragged anchors ([`Self::for_anchor_drag`]) and selections moved by an anchor
     /// ([`Self::for_move_by_anchor`]).
     pub(super) segments: Vec<(Rect, PathSeg)>,
+    /// Built on the first point query over a large segment list.
+    pub(super) segment_index: OnceLock<FlatBvh>,
     /// Ruler guides, which pull a point into line where they run (Snap to Point).
     pub(super) rulers: Vec<Ruler>,
     /// The bounds of the objects a moved selection spaces itself evenly with (Spacing Guides):
@@ -640,6 +646,7 @@ impl Targets {
     /// The segments of `sp` that stay put while the anchors `moving` accepts move, as targets, at
     /// most `budget` of them (counted down).
     fn push_segments(&mut self, sp: &SubPath, moving: impl Fn(usize) -> bool, budget: &mut usize) {
+        drop(self.segment_index.take());
         let n = sp.anchors.len();
         for seg in 0..sp.segment_count() {
             if *budget == 0 {
@@ -740,6 +747,7 @@ impl Targets {
         self.xs.clear();
         self.ys.clear();
         self.segments.clear();
+        drop(self.segment_index.take());
         self.extensions.clear();
         self.angled.clear();
         self
@@ -939,7 +947,7 @@ impl Targets {
         }
         let mut best: Option<(f64, Point, bool, Vec2)> = None;
         // Every segment in reach is tried: their order is the document's, not the distance.
-        for (_, seg) in self.segments.iter().filter(|(b, _)| b.inflate(tol, tol).contains(p)) {
+        for (_, seg) in self.segments_near(p, tol) {
             let curved = !matches!(seg, PathSeg::Line(_));
             for (perpendicular, wanted) in [(true, self.perpendicular && !curved), (false, self.tangent && curved)] {
                 if !wanted {
@@ -1194,13 +1202,27 @@ impl Targets {
 
     /// [`Self::on_segment`], with the segment the point is on.
     fn nearest_segment(&self, p: Point, tol: f64) -> Option<(PathSeg, Point)> {
-        self.segments
-            .iter()
-            .filter(|(b, _)| b.inflate(tol, tol).contains(p))
+        self.segments_near(p, tol)
             .map(|(_, c)| (c, c.nearest(p, 1e-6)))
             .filter(|(_, n)| n.distance_sq <= tol * tol)
             .min_by(|a, b| a.1.distance_sq.total_cmp(&b.1.distance_sq))
             .map(|(c, n)| (*c, c.eval(n.t)))
+    }
+
+    /// Segments whose original inflated bounds contain the pointer, in gathering order.
+    pub(super) fn segments_near(&self, p: Point, tol: f64) -> impl Iterator<Item = &(Rect, PathSeg)> {
+        const MIN_INDEXED_SEGMENTS: usize = 128;
+        // Round the inverse of the inflated-bounds test outwards to retain its rounded boundary
+        // hits. Fall back to the scan when the query cannot be represented as a finite box.
+        let low = |v: f64| (v.next_down() - tol).next_down();
+        let high = |v: f64| (v.next_up() + tol).next_up();
+        let reach = Rect::new(low(p.x), low(p.y), high(p.x), high(p.y));
+        let candidates = (self.segments.len() >= MIN_INDEXED_SEGMENTS && tol >= 0.0 && reach.is_finite())
+            .then(|| self.segment_index.get_or_init(|| FlatBvh::build(self.segments.iter().map(|(bounds, _)| Some(*bounds)))).query_rect(reach));
+        let scan = if candidates.is_some() { &[] } else { self.segments.as_slice() };
+        scan.iter()
+            .chain(candidates.into_iter().flatten().map(move |i| &self.segments[i]))
+            .filter(move |(bounds, _)| bounds.inflate(tol, tol).contains(p))
     }
 
     /// Where two target paths, a path and a ruler guide, or two ruler guides cross, the crossing
@@ -1220,9 +1242,8 @@ impl Targets {
                 .then(|| PathSeg::Line(if r.vertical { Line::new((pos, a), (pos, b)) } else { Line::new((a, pos), (b, pos)) }))
         };
         let near: Vec<PathSeg> = self
-            .segments
-            .iter()
-            .filter(|(b, c)| b.inflate(tol, tol).contains(p) && c.nearest(p, 1e-6).distance_sq <= tol * tol)
+            .segments_near(p, tol)
+            .filter(|(_, c)| c.nearest(p, 1e-6).distance_sq <= tol * tol)
             .map(|(_, c)| *c)
             .chain(rulers.iter().filter_map(ruler))
             // shortcut: the first 32 lines in reach are paired, raise it if busier crossings matter
