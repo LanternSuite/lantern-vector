@@ -1191,7 +1191,7 @@ fn plugin_menus_show_the_plugins_names_in_the_ui_language() {
     let (filter, effect, importer) = ("test.ui.translated.filter", "test.ui.translated.effect", "test.ui.translated.importer");
     let translations = r#""translations":{"de":{"name":"Aufräumen","commands":{"grow":{"label":"Wachsen"}}},"pt":{"name":"Arrumar"}}"#;
     let filter_manifest = format!(
-        r#"{{"id":"{filter}","name":"Tidy","kind":"filter","commands":[{{"id":"grow","label":"Grow","params":{{"by":{{"type":"bool"}}}}}}],{translations}}}"#
+        r#"{{"id":"{filter}","name":"Neaten","kind":"filter","commands":[{{"id":"grow","label":"Grow","params":{{"by":{{"type":"bool"}}}}}}],{translations}}}"#
     );
     let effect_manifest = format!(
         r#"{{"id":"{effect}","name":"Wobble","kind":"effect","params":{{"on":{{"type":"bool"}}}},"translations":{{"de":{{"name":"Wackeln"}}}}}}"#
@@ -1214,14 +1214,14 @@ fn plugin_menus_show_the_plugins_names_in_the_ui_language() {
         assert!(de.contains(&label.to_string()), "{label} in German: {de:?}");
     }
     // Other tests' plug-ins may be installed meanwhile: only this test's names are checked.
-    for label in ["Tidy ›", "Tidy", "Grow…", "Wobble…", "Plotter…"] {
+    for label in ["Neaten ›", "Neaten", "Grow…", "Wobble…", "Plotter…"] {
         assert!(!de.contains(&label.to_string()), "{label} in German: {de:?}");
     }
     let pt_br = shown("pt-br");
     assert!(pt_br.contains(&"Arrumar ›".to_string()) && pt_br.contains(&"Grow…".to_string()), "pt, then the manifest: {pt_br:?}");
     for lang in ["en", "fr"] {
         let other = shown(lang);
-        for label in ["Tidy ›", "Grow…", "Wobble…", "Plotter…"] {
+        for label in ["Neaten ›", "Grow…", "Wobble…", "Plotter…"] {
             assert!(other.contains(&label.to_string()), "{label} in {lang}: {other:?}");
         }
     }
@@ -1241,7 +1241,7 @@ fn plugin_menus_show_the_plugins_names_in_the_ui_language() {
     assert_eq!(command, Some(("Wachsen".to_string(), "Object › Plug-ins › Aufräumen".to_string())));
     assert_eq!(own.map(|r| r.0), Some("Aufräumen".to_string()));
     let (_, command, _) = rows("en");
-    assert_eq!(command, Some(("Grow".to_string(), "Object › Plug-ins › Tidy".to_string())));
+    assert_eq!(command, Some(("Grow".to_string(), "Object › Plug-ins › Neaten".to_string())));
     // Last Effect names the effect as Effect › Plug-ins does.
     app.last_effect = Some((lantern_vector_plugins::effect::effect_id(effect), json!({})));
     let last = |lang: &str| {

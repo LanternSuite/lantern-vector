@@ -1373,16 +1373,17 @@ fn idle(app: &mut LanternVectorApp, ctx: &egui::Context, time: &mut f64, secs: f
         if done(app) {
             return true;
         }
+        // The look runs on a worker thread, in real time, and wakes the UI via `request_repaint`
+        // rather than a 100 ms poll (so `wait` is `Duration::MAX` while it runs): wait for it
+        // before checking `wait`, else headless tests exit before the worker's wake would run.
+        if app.session.link_scan.is_some() {
+            app.session.wait_link_scan();
+            continue;
+        }
         let next = *time + wait.as_secs_f64().max(1.0 / 60.0);
         if next > end {
             *time = end;
             return false;
-        }
-        // The look runs on a worker thread, in real time: the clock waits for it to finish, else a
-        // busy machine's slow look outlasts the simulated seconds and the test fails at random.
-        if app.session.link_scan.is_some() {
-            app.session.wait_link_scan();
-            continue;
         }
         *time = next;
     }
