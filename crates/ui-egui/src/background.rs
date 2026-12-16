@@ -108,7 +108,7 @@ pub struct Job {
     id: u64,
     /// What the job does, for the progress window and its commands.
     pub kind: Kind,
-    /// What the status bar and `ui.inspect` show ("Saving Poster.vectorcraft"); empty for work they
+    /// What the status bar and `ui.inspect` show ("Saving Poster.lvector"); empty for work they
     /// don't show.
     pub label: String,
     /// The document the job reads (`DocState::uid`), if any.

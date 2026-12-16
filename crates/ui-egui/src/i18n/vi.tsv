@@ -4082,7 +4082,7 @@ mark-style	Japanese	Kiểu Nhật
 	Saves the current bars, toolbar and panel layout.	Lưu bố cục thanh, thanh công cụ và bảng hiện tại.
 	Save…	Lưu…
 	Saving	Đang lưu
-	Saving Poster.vectorcraft	Đang lưu Poster.vectorcraft
+	Saving Poster.lvector	Đang lưu Poster.lvector
 	Saving recovery data for {}	Đang lưu dữ liệu khôi phục cho {}
 	Saving {}	Đang lưu {}
 	Scale	Tỷ lệ
@@ -5988,7 +5988,7 @@ liquify-list-end	{0}, {1}	{0} và {1}
 @msg	no threaded text selected	chưa chọn văn bản liên kết
 @msg	no user library folder here	không có thư mục thư viện người dùng ở đây
 @msg	`{file}` has no swatches of its own	`{file}` không có mẫu màu riêng
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` có mẫu họa tiết, mà tệp .vcswatches không thể chứa
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` có mẫu họa tiết, mà tệp .lvectorswatches không thể chứa
 @msg	no user workspace `{from}`	không có không gian làm việc người dùng `{from}`
 @msg	node {_1} is not text	nút {_1} không phải là văn bản
 @msg	node {_1} is on a locked artboard	nút {_1} nằm trên bảng vẽ bị khóa
@@ -7273,7 +7273,7 @@ axis	Y Axis	Trục Y
 @msg	run(input, params) returned no output object	run(input, params) không trả về đối tượng đầu ra nào
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" cần `script`: tên tệp .js của plug-in, nằm cạnh manifest
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` phải là tên một tệp .js trong thư mục của manifest: 1-128 byte, không có thư mục, không có `:`, không bắt đầu bằng `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` là văn bản của tập lệnh, chỉ được cung cấp trong JSON mà dataBase64 của plugin.install nhận: tệp .vcplugin nêu tên tập lệnh của nó trong `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` là văn bản của tập lệnh, chỉ được cung cấp trong JSON mà dataBase64 của plugin.install nhận: tệp .lvectorplugin nêu tên tập lệnh của nó trong `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	manifest của plug-in JavaScript cho `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" dành cho bộ lọc đối tượng (`kind` "filter"), không phải `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	plug-in JavaScript không thể liệt kê quyền `{name}`: trong các quyền của máy chủ, nó có thể liệt kê `progress`
@@ -8797,7 +8797,7 @@ breakText	Glyphs	Glyph
 @msg	its objects are nested too deep ({e})	các đối tượng của nó lồng nhau quá sâu ({e})
 @msg	its tag table lists the `{_1}` tag more than once	bảng thẻ của nó liệt kê thẻ `{_1}` nhiều hơn một lần
 @msg	not a graphic style library: {e}	không phải thư viện kiểu đồ họa: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	không phải thư viện mẫu màu (.vcswatches hoặc .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	không phải thư viện mẫu màu (.lvectorswatches hoặc .gpl)
 @msg	not a swatch library (format `{_1}`)	không phải thư viện mẫu màu (định dạng `{_1}`)
 @msg	not a swatch library: {e}	không phải thư viện mẫu màu: {e}
 @msg	not an action set file ({e})	không phải tệp bộ hành động ({e})

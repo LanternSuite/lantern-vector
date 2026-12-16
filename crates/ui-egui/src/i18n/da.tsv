@@ -783,7 +783,7 @@ liquify-list-end	{0}, {1}	{0} og {1}
 @msg	run(input, params) returned no output object	run(input, params) returnerede intet outputobjekt
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" kræver `script`: navnet på plug-in'ets .js-fil ved siden af manifestet
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` skal være navnet på en .js-fil i manifestets mappe: 1-128 byte, ingen mappe, intet `:`, må ikke starte med `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` er scriptets tekst og angives kun i den JSON, som dataBase64 i plugin.install tager: en .vcplugin-fil navngiver sit script i `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` er scriptets tekst og angives kun i den JSON, som dataBase64 i plugin.install tager: en .lvectorplugin-fil navngiver sit script i `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	et JavaScript-plug-ins manifest angiver `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" er til et objektfilter (`kind` "filter"), ikke `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	et JavaScript-plug-in kan ikke angive tilladelsen `{name}`: af værtens tilladelser må det angive `progress`
@@ -1465,7 +1465,7 @@ liquify-list-end	{0}, {1}	{0} og {1}
 @msg	`{id}` is no writable format (see document.formats)	`{id}` er ikke et skrivbart format (se document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` er ikke et indlæst bibliotek
 @msg	`{file}` has no swatches of its own	`{file}` har ingen egne farveprøver
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` har mønsterprøver, som en .vcswatches-fil ikke kan indeholde
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` har mønsterprøver, som en .lvectorswatches-fil ikke kan indeholde
 @msg	`{key}` has no colours	`{key}` har ingen farver
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` indeholder mere end {MAX_EDIT_WORDS} ord
 @msg	`{key}` is a design name	`{key}` er et designnavn
@@ -2322,7 +2322,7 @@ liquify-list-end	{0}, {1}	{0} og {1}
 @msg	not a print presets file: {e}	ikke en fil med udskriftsforudindstillinger: {e}
 @msg	not a regular expression	ikke et regulært udtryk
 @msg	not a stored or deflated central record	ikke en gemt eller deflate-komprimeret central post
-@msg	not a swatch library (.vcswatches or .gpl)	ikke et farveprøvebibliotek (.vcswatches eller .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	ikke et farveprøvebibliotek (.lvectorswatches eller .gpl)
 @msg	not a swatch library (format `{_1}`)	ikke et farveprøvebibliotek (format `{_1}`)
 @msg	not a swatch library: {e}	ikke et farveprøvebibliotek: {e}
 @msg	not a valid SVGZ file: {e}	ikke en gyldig SVGZ-fil: {e}
@@ -2878,7 +2878,7 @@ liquify-list-end	{0}, {1}	{0} og {1}
 @msg	unknown effect `{e}`	ukendt effekt `{e}`
 @msg	unknown end {e}	ukendt ende {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	ukendt flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution eller en gemt: se flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	ukendt format `{f}` (vcswatches, gpl, ase eller css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	ukendt format `{f}` (lvectorswatches, gpl, ase eller css)
 @msg	unknown from {f}	ukendt from {f}
 @msg	unknown graph type `{t}`	ukendt diagramtype `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	ukendte gitterfarver `{name}` (en af {_1})
@@ -6070,7 +6070,7 @@ antiAlias	Sharp	Skarp
 	A File…	En fil…
 	GPL palettes keep solid colours only, as RGB.	GPL-paletter indeholder kun massive farver, som RGB.
 	Save Swatch Library	Gem farveprøvebibliotek
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-farveprøver (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-farveprøver (.lvectorswatches)
 	Save To:	Gem i:
 	Saved to User Defined: {}	Gemt i Brugerdefineret: {}
 	Selected Swatches Only	Kun valgte farveprøver
@@ -7299,7 +7299,7 @@ axis	Both	Begge
 	Width	Bredde
 	:	:
 effect	Regular	Regular
-	Saving Poster.vectorcraft	Gemmer Poster.vectorcraft
+	Saving Poster.lvector	Gemmer Poster.lvector
 	Community	Fællesskab
 	Hide Bar	Skjul linjen
 	More Options	Flere indstillinger

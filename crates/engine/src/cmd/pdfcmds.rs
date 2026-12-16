@@ -12,10 +12,10 @@ use super::fileio::pdf::{find_preset, resolve};
 use super::{CommandSpec, Result, Session, always, bad, bool_or, cmd, str_param};
 
 /// The `format` of a PDF presets file, also its extension.
-pub const PRESET_FORMAT: &str = "vcpdfpresets";
+pub const PRESET_FORMAT: &str = "lvectorpdfpresets";
 
 /// The extensions of PDF presets files (opening one imports it).
-pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT];
+pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT, "vcpdfpresets"];
 
 /// What `pdf.preset.export` writes and `pdf.preset.import` reads.
 #[derive(Serialize, Deserialize)]
@@ -57,7 +57,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Export PDF Presets",
             [],
             None,
-            "{names?: [preset names, built-in ones too] (default: every saved preset), path?} write the presets as a .vcpdfpresets file (JSON) → {path, count}; without path → {data: the file's text, count}",
+            "{names?: [preset names, built-in ones too] (default: every saved preset), path?} write the presets as a .lvectorpdfpresets file (JSON) → {path, count}; without path → {data: the file's text, count}",
             always,
             export
         ),
@@ -66,7 +66,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Import PDF Presets",
             [],
             None,
-            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .vcpdfpresets file (as pdf.preset.export writes) to the saved ones → {imported: [names]}",
+            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .lvectorpdfpresets file (as pdf.preset.export writes) to the saved ones → {imported: [names]}",
             always,
             import
         ),
@@ -190,7 +190,7 @@ fn import(s: &mut Session, p: &Value) -> Result<Value> {
         _ => return Err(bad(C, "give `path`, `data` or `dataBase64`")),
     };
     let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| bad(C, format!("not a PDF presets file: {e}")))?;
-    if file.format != PRESET_FORMAT {
+    if file.format != PRESET_FORMAT && file.format != "vcpdfpresets" {
         return Err(bad(C, format!("not a PDF presets file (format `{}`)", file.format)));
     }
     // Values a hand-edited file may carry are refused as the export options refuse them.

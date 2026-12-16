@@ -5053,7 +5053,7 @@ digits	Malayalam	馬來亞拉姆數字
 	Saves the current bars, toolbar and panel layout.	儲存目前的列、工具列與面板配置。
 	Save…	儲存…
 	Saving	正在儲存
-	Saving Poster.vectorcraft	正在儲存 Poster.vectorcraft
+	Saving Poster.lvector	正在儲存 Poster.lvector
 	Saving recovery data for {}	正在儲存 {} 的復原資料
 	Saving {}	正在儲存 {}
 	Scale	縮放
@@ -7271,7 +7271,7 @@ axis	Y Axis	Y 軸
 @msg	run(input, params) returned no output object	run(input, params) 未傳回輸出物件
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" 需要 `script`：資訊清單旁增效模組 .js 檔案的名稱
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` 必須是資訊清單所在資料夾中 .js 檔案的名稱：1-128 位元組，不含資料夾，不含 `:`，不以 `.` 開頭
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` 是指令碼的文字，只在 plugin.install 的 dataBase64 接受的 JSON 中提供：.vcplugin 檔案在 `script` 中指定其指令碼
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` 是指令碼的文字，只在 plugin.install 的 dataBase64 接受的 JSON 中提供：.lvectorplugin 檔案在 `script` 中指定其指令碼
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript 增效模組的資訊清單指定 `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" 用於物件濾鏡（`kind` "filter"），而不是 `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript 增效模組不能列出權限 `{name}`：在主機的權限中，它可以列出 `progress`
@@ -8714,7 +8714,7 @@ breakText	Glyphs	字符
 @msg	its objects are nested too deep ({e})	其物件巢狀層級過深 ({e})
 @msg	its tag table lists the `{_1}` tag more than once	其標記表多次列出 `{_1}` 標記
 @msg	not a graphic style library: {e}	不是繪圖樣式資料庫：{e}
-@msg	not a swatch library (.vcswatches or .gpl)	不是色票資料庫 (.vcswatches 或 .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	不是色票資料庫 (.lvectorswatches 或 .gpl)
 @msg	not a swatch library (format `{_1}`)	不是色票資料庫 (格式為 `{_1}`)
 @msg	not a swatch library: {e}	不是色票資料庫：{e}
 @msg	not an action set file ({e})	不是動作組檔案 ({e})
@@ -9387,7 +9387,7 @@ breakText	Glyphs	字符
 @msg	`{id}` is no writable format (see document.formats)	`{id}` 不是可寫入的格式 (請參閱 document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` 不是已載入的資料庫
 @msg	`{file}` has no swatches of its own	`{file}` 沒有自己的色票
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` 含有圖樣色票，.vcswatches 檔案無法儲存
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` 含有圖樣色票，.lvectorswatches 檔案無法儲存
 @msg	`{key}` has no colours	`{key}` 沒有顏色
 @msg	`{key}` is a design name	`{key}` 是設計名稱
 @msg	`{key}` is a design name or a list of them	`{key}` 是設計名稱或設計名稱的清單
@@ -10440,7 +10440,7 @@ breakText	Glyphs	字符
 @msg	unknown effect `{e}`	未知的效果 `{e}`
 @msg	unknown end {e}	未知的端點 {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	未知的 flattenerPreset `{name}` (High Resolution、Medium Resolution、Low Resolution 或已儲存的預設集：請參閱 flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	未知的格式 `{f}` (vcswatches、gpl、ase 或 css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	未知的格式 `{f}` (lvectorswatches、gpl、ase 或 css)
 @msg	unknown from {f}	未知的 from {f}
 @msg	unknown graph type `{t}`	未知的圖表類型 `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	未知的格點顏色 `{name}` (應為 {_1} 其中之一)

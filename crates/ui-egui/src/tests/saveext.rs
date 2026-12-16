@@ -199,7 +199,7 @@ fn save_panels_show_the_file_type_they_write() {
     use lantern_vector_engine::cmd::{flatten, pdfcmds, perspgrid, printpresets};
     let (mut app, picker, _) = saving_app();
     shows(&mut app, &picker, |a| a.run("docInfo.save", json!({})), &[("Text", &["txt"])], "Document Info › Save");
-    for format in ["vcswatches", "gpl", "ase", "css"] {
+    for format in ["lvectorswatches", "gpl", "ase", "css"] {
         let label = if format == "css" { "CSS" } else { "Swatch libraries" };
         let run = |a: &mut LanternVectorApp| {
             a.run("ui.saveSwatchLibrary", json!({}))?;
@@ -213,12 +213,12 @@ fn save_panels_show_the_file_type_they_write() {
         answer_top(a, &[], true);
         Ok(Value::Null)
     };
-    shows(&mut app, &picker, run, &[("Graphic Style Libraries", &["vcstyles"])], "Save Graphic Style Library");
+    shows(&mut app, &picker, run, &[("Graphic Style Libraries", &["lvectorstyles"])], "Save Graphic Style Library");
     let id = app.run("library.create", json!({"name": "Brand"})).unwrap()["id"].as_str().unwrap().to_string();
     let run = |a: &mut LanternVectorApp| {
-        io::save_command_output_named(a, "library.export", "Brand.vclibrary", json!({"library": id}), |_, _| Ok(Value::Null))
+        io::save_command_output_named(a, "library.export", "Brand.lvectorlibrary", json!({"library": id}), |_, _| Ok(Value::Null))
     };
-    shows(&mut app, &picker, run, &[("Libraries", &["vclibrary"])], "Libraries panel › Export Library…");
+    shows(&mut app, &picker, run, &[("Libraries", &["lvectorlibrary"])], "Libraries panel › Export Library…");
     shows(&mut app, &picker, |a| a.run("css.exportFile", json!({"scope": "all"})), &[("CSS", &["css"])], "CSS Properties › Export All…");
     shows(&mut app, &picker, |a| a.run("file.print", json!({"format": "postscript"})), &[("PostScript", &["ps"])], "Print to a PostScript file");
     shows(&mut app, &picker, |a| a.run("shortcuts.export", json!({})), &[("Shortcut sets", &["json"])], "Keyboard Shortcuts › Export…");
@@ -259,7 +259,7 @@ fn save_panels_show_the_file_type_they_write() {
 #[test]
 fn saves_add_the_format_extension_to_a_bare_name() {
     for (cmd, params, typed, expected) in [
-        ("file.save", json!({}), "/tmp/Untitled-1", "/tmp/Untitled-1.vectorcraft"),
+        ("file.save", json!({}), "/tmp/Untitled-1", "/tmp/Untitled-1.lvector"),
         ("file.saveCopy", json!({"format": "svg", "svg": {}}), "/tmp/copy", "/tmp/copy.svg"),
         ("file.saveAs", json!({"format": "pdf", "options": {}}), "/tmp/as", "/tmp/as.pdf"),
     ] {
@@ -281,13 +281,13 @@ fn saves_add_the_format_extension_to_a_bare_name() {
 fn the_file_type_picked_in_the_save_dialog_decides_the_format() {
     assert_saved(&[
         ("file.save", "/art/poster", Some("ai"), "/art/poster.ai"),
-        ("file.save", "/art/Untitled-1.vectorcraft", Some("ai"), "/art/Untitled-1.ai"),
+        ("file.save", "/art/Untitled-1.lvector", Some("ai"), "/art/Untitled-1.ai"),
         ("file.save", "/art/poster.SVG", Some("ai"), "/art/poster.SVG"),
         ("file.save", "/art/poster.foo", Some("ai"), "/art/poster.foo.ai"),
         ("file.save", "/art/poster.ai", Some("vectorcraft"), "/art/poster.ai"),
         ("file.save", "/art/poster", Some("svg"), "/art/poster.svg"),
         // A dialog that doesn't say, as on Windows and macOS: the default format's extension.
-        ("file.save", "/art/poster", None, "/art/poster.vectorcraft"),
+        ("file.save", "/art/poster", None, "/art/poster.lvector"),
         ("file.save", "/art/Untitled-1.VECTORCRAFT", Some("ai"), "/art/Untitled-1.ai"),
         ("file.save", "/art/Untitled-1.VectorCraft", Some("svg"), "/art/Untitled-1.svg"),
         ("file.saveAsTemplate", "/art/Untitled-1.VCTemplate", Some("ait"), "/art/Untitled-1.ait"),
@@ -299,18 +299,21 @@ fn the_file_type_picked_in_the_save_dialog_decides_the_format() {
 }
 
 /// A name typed with the extension of a format the save does not write has it replaced, with or
-/// without a picked type: `card.ait` and `card.png` are saved as `card.vectorcraft`, not
-/// `card.ait.vectorcraft`. An extension that names no format stays part of the name.
+/// without a picked type: `card.ait` and `card.png` are saved as `card.lvector`, not
+/// `card.ait.lvector`. An extension that names no format stays part of the name.
 #[test]
 fn a_typed_extension_of_a_format_the_save_does_not_write_is_replaced() {
     assert_saved(&[
-        ("file.save", "/art/card.ait", None, "/art/card.vectorcraft"),
-        ("file.save", "/art/card.png", None, "/art/card.vectorcraft"),
-        ("file.save", "/art/My.Card.PNG", None, "/art/My.Card.vectorcraft"),
-        ("file.save", "/art/notes.v2", None, "/art/notes.v2.vectorcraft"),
+        ("file.save", "/art/card.ait", None, "/art/card.lvector"),
+        ("file.save", "/art/card.png", None, "/art/card.lvector"),
+        ("file.save", "/art/card.vectorcraft", None, "/art/card.lvector"),
+        ("file.save", "/art/card.drawcraft", None, "/art/card.lvector"),
+        ("file.saveAsTemplate", "/art/card.vctemplate", None, "/art/card.lvectortpl"),
+        ("file.save", "/art/My.Card.PNG", None, "/art/My.Card.lvector"),
+        ("file.save", "/art/notes.v2", None, "/art/notes.v2.lvector"),
         ("file.save", "/art/card.png", Some("ai"), "/art/card.ai"),
         ("file.saveCopy", "/art/card.tif", Some("svg"), "/art/card.svg"),
-        ("file.saveAsTemplate", "/art/card.ai", None, "/art/card.vctemplate"),
+        ("file.saveAsTemplate", "/art/card.ai", None, "/art/card.lvectortpl"),
         ("file.saveAsTemplate", "/art/card.pdf", Some("ait"), "/art/card.ait"),
         ("file.saveAsTemplate", "/art/card.ait", None, "/art/card.ait"),
     ]);
@@ -322,7 +325,7 @@ fn a_typed_extension_of_a_format_the_save_does_not_write_is_replaced() {
 #[test]
 fn a_replaced_extension_asks_before_replacing_a_file_there() {
     for (typed, ext, there, format) in
-        [("/art/card.png", None, "/art/card.vectorcraft", None), ("/art/poster", Some("ai"), "/art/poster.ai", Some("ai"))]
+        [("/art/card.png", None, "/art/card.lvector", None), ("/art/poster", Some("ai"), "/art/poster.ai", Some("ai"))]
     {
         let (mut app, picker, w) = saving_app();
         app.services.exists = Some(Arc::new(move |p: &str| p == there));
@@ -345,7 +348,7 @@ fn a_replace_question_after_a_save_panel_goes_on_under_the_access_of_the_request
     let (mut app, picker, w) = saving_app();
     let inside = lantern_vector_testkit::TempDir::new("save-replace-scope");
     let typed = inside.join("card.png").to_string_lossy().into_owned();
-    let there = inside.join("card.vectorcraft").to_string_lossy().into_owned();
+    let there = inside.join("card.lvector").to_string_lossy().into_owned();
     let t = there.clone();
     app.services.exists = Some(Arc::new(move |p: &str| p == t));
     let roots = lantern_vector_engine::file_access::AutomationRoots::new(&[inside.as_path()], &[inside.as_path()]).unwrap();
@@ -356,7 +359,7 @@ fn a_replace_question_after_a_save_panel_goes_on_under_the_access_of_the_request
     });
     picker.answer_saved(&typed, None);
     poll(&mut app);
-    assert_eq!(replace_asked(&app).as_deref(), Some("card.vectorcraft"));
+    assert_eq!(replace_asked(&app).as_deref(), Some("card.lvector"));
     assert_eq!(app.file_asks.replace_access(), Some((true, true)), "(confined, as automation)");
     answer_replace(&mut app, true);
     assert_eq!(*w.borrow(), [there]);
@@ -378,26 +381,26 @@ fn a_document_in_another_format_saves_as_the_type_picked() {
     let (mut app, picker, w) = saving_app();
     app.run("file.saveAs", json!({"path": "/art/a.ai", "options": {}})).unwrap();
     assert_eq!(*w.borrow(), ["/art/a.ai"]);
-    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/poster", Some("vectorcraft"))), "/art/poster.vectorcraft");
+    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/poster", Some("vectorcraft"))), "/art/poster.lvector");
     answer_top(&mut app, &[], false);
-    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/a.ai", Some("vectorcraft"))), "/art/a.vectorcraft");
+    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/a.ai", Some("vectorcraft"))), "/art/a.lvector");
     answer_top(&mut app, &[], false);
     assert_eq!(saved_from(&mut app, &picker, &w, "file.saveCopy", ("/art/copy", Some("svg"))), "/art/copy.svg");
     answer_top(&mut app, &[], false);
     assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAsTemplate", ("/art/card", Some("ait"))), "/art/card.ait");
 }
 
-/// `card` typed in the save panel becomes `card.vectorcraft`, a file the panel did not ask about:
+/// `card` typed in the save panel becomes `card.lvector`, a file the panel did not ask about:
 /// Save asks before replacing it, Cancel leaves it as it was, and OK replaces it.
 #[test]
 fn a_name_given_its_extension_asks_before_replacing_a_file_there() {
     let (mut app, picker, dir) = on_disk("ask");
-    let card = dir.join("card.vectorcraft");
+    let card = dir.join("card.lvector");
     let path = card.to_string_lossy().into_owned();
     let typed = in_dir(&dir, "card");
     std::fs::write(&card, b"the old card").unwrap();
     save_with(&mut app, &picker, "file.save", json!({}), (&typed, None));
-    assert!(replace_asked(&app).is_some(), "Save asks before replacing card.vectorcraft");
+    assert!(replace_asked(&app).is_some(), "Save asks before replacing card.lvector");
     answer_replace(&mut app, false);
     assert!(!app.any_dialog_open());
     assert_eq!(std::fs::read(&card).unwrap(), b"the old card", "Cancel leaves the file as it was");
@@ -417,13 +420,13 @@ fn a_name_given_its_extension_writes_at_once_when_no_file_is_there() {
     let (mut app, picker, dir) = on_disk("fresh");
     save_with(&mut app, &picker, "file.save", json!({}), (&in_dir(&dir, "fresh"), None));
     assert!(replace_asked(&app).is_none());
-    assert!(dir.join("fresh.vectorcraft").exists());
+    assert!(dir.join("fresh.lvector").exists());
     let _ = std::fs::remove_dir_all(&dir);
     let (mut app, picker, dir) = on_disk("typed");
-    std::fs::write(dir.join("card.vectorcraft"), b"the old card").unwrap();
-    save_with(&mut app, &picker, "file.save", json!({}), (&in_dir(&dir, "card.vectorcraft"), None));
+    std::fs::write(dir.join("card.lvector"), b"the old card").unwrap();
+    save_with(&mut app, &picker, "file.save", json!({}), (&in_dir(&dir, "card.lvector"), None));
     assert!(replace_asked(&app).is_none());
-    assert_ne!(std::fs::read(dir.join("card.vectorcraft")).unwrap(), b"the old card");
+    assert_ne!(std::fs::read(dir.join("card.lvector")).unwrap(), b"the old card");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -472,7 +475,7 @@ fn export_as_a_template_is_given_no_artboard_option() {
         app.ui.answering_control = true;
         let params = json!({"format": "template", "useArtboards": use_artboards});
         save_via(&mut app, &picker, |a| export_as(a, params), ("/tmp/out", None));
-        assert_eq!(last(&w), "/tmp/out.vctemplate");
+        assert_eq!(last(&w), "/tmp/out.lvectortpl");
         assert!(!app.ui.status.contains("was not used"), "{}", app.ui.status);
     }
 }
@@ -508,7 +511,7 @@ fn an_export_replaces_a_typed_extension_of_another_format() {
         ("/tmp/sel.svgz", "/tmp/sel.svg", "document.exportSelection"),
         ("/tmp/sel", "/tmp/sel.svg", "document.exportSelection"),
         ("/tmp/art.svg", "/tmp/art.txt", "Text Export Options"),
-        ("/tmp/Brand.svg", "/tmp/Brand.vclibrary", "Export Library…"),
+        ("/tmp/Brand.svg", "/tmp/Brand.lvectorlibrary", "Export Library…"),
     ] {
         let (mut app, picker, w) = saving_app();
         app.run("select.all", json!({})).unwrap();
@@ -522,7 +525,7 @@ fn an_export_replaces_a_typed_extension_of_another_format() {
             }
             _ => {
                 let id = a.run("library.create", json!({"name": "Brand"}))?["id"].as_str().unwrap_or_default().to_string();
-                io::save_command_output_named(a, "library.export", "Brand.vclibrary", json!({"library": id}), |_, _| Ok(Value::Null)).map(|_| ())
+                io::save_command_output_named(a, "library.export", "Brand.lvectorlibrary", json!({"library": id}), |_, _| Ok(Value::Null)).map(|_| ())
             }
         };
         save_via(&mut app, &picker, run, (typed, None));
@@ -589,7 +592,7 @@ fn an_export_asks_again_for_a_name_the_document_portal_did_not_grant() {
     assert_eq!(picker.requests().len(), 1);
 }
 
-/// Save As in the document portal with PDF picked and the suggested `Untitled-1.vectorcraft` kept:
+/// Save As in the document portal with PDF picked and the suggested `Untitled-1.lvector` kept:
 /// the save panel opens again suggesting `Untitled-1.pdf` with PDF as the file type, and the PDF
 /// options and the write follow its answer.
 #[test]
@@ -598,7 +601,7 @@ fn save_as_asks_again_for_a_name_the_document_portal_did_not_grant() {
     let (mut app, picker, w) = saving_app();
     let _ = app.run("file.saveAs", json!({}));
     let pdf = type_index(&picker, "pdf").expect("Save As offers PDF");
-    picker.answer_saved(&format!("{portal}/Untitled-1.vectorcraft"), Some(pdf));
+    picker.answer_saved(&format!("{portal}/Untitled-1.lvector"), Some(pdf));
     poll(&mut app);
     assert!(w.borrow().is_empty(), "{:?}", w.borrow());
     assert!(dialog_path(&app).is_none(), "no PDF options before the name is granted");

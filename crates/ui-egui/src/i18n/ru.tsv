@@ -3728,7 +3728,7 @@ digits	Malayalam	Малаялам
 	Saves the current bars, toolbar and panel layout.	Сохраняет текущее расположение панелей, панели инструментов и панелей.
 	Save…	Сохранить…
 	Saving	Сохранение
-	Saving Poster.vectorcraft	Сохранение Poster.vectorcraft
+	Saving Poster.lvector	Сохранение Poster.lvector
 	Saving recovery data for {}	Сохранение данных восстановления для {}
 	Saving {}	Сохранение {}
 	Scale	Масштабировать
@@ -7244,7 +7244,7 @@ axis	Y Axis	Ось Y
 @msg	run(input, params) returned no output object	run(input, params) не вернула объект вывода
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	для `runtime` "js" нужен `script`: имя файла .js модуля рядом с манифестом
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` должен быть именем файла .js в папке манифеста: 1-128 байт, без папки, без `:`, не начинаясь с `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` содержит текст скрипта и задаётся только в JSON, который принимает dataBase64 команды plugin.install: файл .vcplugin называет свой скрипт в `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` содержит текст скрипта и задаётся только в JSON, который принимает dataBase64 команды plugin.install: файл .lvectorplugin называет свой скрипт в `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	манифест модуля JavaScript задаёт `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" предназначен для фильтра объектов (`kind` "filter"), а не для `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	модуль JavaScript не может перечислять разрешение `{name}`: из разрешений хоста он может перечислить `progress`
@@ -8061,7 +8061,7 @@ arrowhead	Target	Мишень
 	Lantern Vector Generic CMYK (SWOP-like)	Общий CMYK Lantern Vector (как SWOP)
 	Lantern Vector Coated CMYK (FOGRA51)	CMYK Lantern Vector для мелованной бумаги (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	CMYK Lantern Vector для немелованной бумаги (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Образцы Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Образцы Lantern Vector (.lvectorswatches)
 	Vertical Align	Вертикальное выравнивание
 	Vertical Area Type	Вертикальный текст в области
 	Vertical Type	Вертикальный текст
@@ -9377,7 +9377,7 @@ shape	Open	Открытый
 @msg	`{id}` is no writable format (see document.formats)	`{id}` не является форматом для записи (см. document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` не является загруженной библиотекой
 @msg	`{file}` has no swatches of its own	в `{file}` нет собственных образцов
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	в `{_1}` есть образцы узоров, которые файл .vcswatches не может хранить
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	в `{_1}` есть образцы узоров, которые файл .lvectorswatches не может хранить
 @msg	`{key}` has no colours	в `{key}` нет цветов
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` содержит больше {MAX_EDIT_WORDS} слов
 @msg	`{key}` is a design name	`{key}` — имя дизайна
@@ -10690,7 +10690,7 @@ shape	Open	Открытый
 @msg	unknown effect `{e}`	неизвестный эффект `{e}`
 @msg	unknown end {e}	неизвестное значение end {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	неизвестный flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution или сохранённый набор: см. flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	неизвестный формат `{f}` (vcswatches, gpl, ase или css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	неизвестный формат `{f}` (lvectorswatches, gpl, ase или css)
 @msg	unknown from {f}	неизвестное значение from {f}
 @msg	unknown graph type `{t}`	неизвестный тип диаграммы `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	неизвестные цвета сетки `{name}` (допустимо одно из: {_1})
@@ -10944,7 +10944,7 @@ shape	Open	Открытый
 @msg	its objects are nested too deep ({e})	его объекты вложены слишком глубоко ({e})
 @msg	its tag table lists the `{_1}` tag more than once	в его таблице тегов тег `{_1}` указан более одного раза
 @msg	not a graphic style library: {e}	не библиотека графических стилей: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	не библиотека образцов (.vcswatches или .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	не библиотека образцов (.lvectorswatches или .gpl)
 @msg	not a swatch library (format `{_1}`)	не библиотека образцов (формат `{_1}`)
 @msg	not a swatch library: {e}	не библиотека образцов: {e}
 @msg	not an action set file ({e})	не файл набора действий ({e})

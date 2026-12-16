@@ -4,7 +4,7 @@ name = "lantern-vector-format"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Lantern Vector native .vectorcraft format (versioned JSON, embedded images)"
+description = "Lantern Vector native .lvector format (versioned JSON, embedded images)"
 
 [lints]
 workspace = true

@@ -1105,7 +1105,19 @@ impl Session {
 
     /// The file of profile `name`, whether or not it exists.
     fn profile_path(&self, name: &str) -> Option<std::path::PathBuf> {
-        Some(self.new_doc_profile_dir()?.join(format!("{name}.{}", lantern_vector_format::EXTENSION)))
+        let dir = self.new_doc_profile_dir()?;
+        let path = dir.join(format!("{name}.{}", lantern_vector_format::EXTENSION));
+        if crate::file_access::check_read(&path.to_string_lossy()).is_ok()
+            && std::fs::symlink_metadata(&path).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+        {
+            for ext in [lantern_vector_format::PREVIOUS_EXTENSION, lantern_vector_format::LEGACY_EXTENSION] {
+                let legacy = dir.join(format!("{name}.{ext}"));
+                if crate::file_access::check_read(&legacy.to_string_lossy()).is_ok() && std::fs::symlink_metadata(&legacy).is_ok() {
+                    return Some(legacy);
+                }
+            }
+        }
+        Some(path)
     }
 
     /// What is at profile `name`'s file, looked at without following a link.

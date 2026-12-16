@@ -235,14 +235,14 @@ mod tests {
         host(&app, |h| h.cancel_by_id(&ctx(&app), dialog_id(KEY)));
         open(&mut app, Some("Press Quality"));
         let ctx = ctx(&app);
-        picker.answer_contents(&[("mine.vcpdfpresets", bytes)]);
+        picker.answer_contents(&[("mine.lvectorpdfpresets", bytes)]);
         crate::tests_picks::poll(&mut app, &ctx);
         frame(&mut app);
         assert!(app.session.prefs.pdf_presets.iter().any(|preset| preset.name == "Mine 2"), "the late reply still imports: {}", app.ui.status);
         assert_eq!(manager_fields(&mut app)["selected"], "Press Quality");
 
         press(&mut app, ManagerAction::Import);
-        picker.answer_contents(&[("mine.vcpdfpresets", bytes)]);
+        picker.answer_contents(&[("mine.lvectorpdfpresets", bytes)]);
         crate::tests_picks::poll(&mut app, &ctx);
         frame(&mut app);
         assert_eq!(manager_fields(&mut app)["selected"], "Mine 3", "the original manager selects its own import");
@@ -252,7 +252,7 @@ mod tests {
     fn import_and_export_go_through_files() {
         let dir = std::env::temp_dir().join(format!("vc-pdfpresets-ui-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("mine.vcpdfpresets").to_string_lossy().to_string();
+        let file = dir.join("mine.lvectorpdfpresets").to_string_lossy().to_string();
         let mut app = app();
         let picker = crate::tests_picks::scripted(&mut app);
         app.services.write = Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string())));
@@ -260,7 +260,7 @@ mod tests {
         open(&mut app, Some("Mine"));
         press(&mut app, ManagerAction::Export);
         // The save panel suggests the preset's name.
-        assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.vcpdfpresets"));
+        assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.lvectorpdfpresets"));
         picker.answer_saved(&file, None);
         let ctx = ctx(&app);
         crate::tests_picks::poll(&mut app, &ctx);

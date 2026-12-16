@@ -54,7 +54,7 @@ fn small_files_stay_plain_json_and_older_versions_inline() {
     let v3 = save_with(&big, &SaveOptions { version: 3, ..SaveOptions::default() }).unwrap();
     assert!(!has_tail(&v3), "version 3 keeps everything in the JSON");
     let v: Value = serde_json::from_slice(&v3).unwrap();
-    assert_eq!((v["format"].as_str(), v["version"].as_u64()), (Some("vectorcraft"), Some(3)));
+    assert_eq!((v["format"].as_str(), v["version"].as_u64()), (Some("lvector"), Some(3)));
     assert_eq!(load(&v3).unwrap().images["big"].bytes, big.images["big"].bytes);
 }
 
@@ -112,8 +112,9 @@ fn repeated_members_open_only_when_skipped() {
     let document = serde_json::from_str::<Value>(&text).unwrap()["document"].to_string();
     let with = |members: &str| text.replacen('{', &format!("{{{members},"), 1);
     let contents_reads = |s: &str| {
-        let contents = lantern_lantern_vector_format::Contents::<serde::de::IgnoredAny>::read(s.as_bytes()).is_ok();
-        assert_eq!(lantern_lantern_vector_format::File::<serde::de::IgnoredAny>::read(s.as_bytes()).is_ok(), contents, "{s}");
+        let old = s.replacen(r#""format":"lvector""#, r#""format":"vectorcraft""#, 1);
+        let contents = lantern_lantern_vector_format::Contents::<serde::de::IgnoredAny>::read(old.as_bytes()).is_ok();
+        assert_eq!(lantern_lantern_vector_format::File::<serde::de::IgnoredAny>::read(old.as_bytes()).is_ok(), contents, "{s}");
         contents
     };
     let skipped = with(r#""preview":5,"preview":{"mime":"image/png","data":"AA=="},"generator":[],"generator":"x","pdf":{},"pdf":null"#);
@@ -155,7 +156,8 @@ fn a_file_read_back_saves_to_the_same_bytes() {
                 let first = save_with(&d, &o).unwrap();
                 if !compress {
                     let json = lantern_vector_format::json_part(&first);
-                    let env = lantern_lantern_vector_format::File::<serde::de::IgnoredAny>::read(json).unwrap();
+                    let json = std::str::from_utf8(json).unwrap().replacen(r#""lvector""#, r#""vectorcraft""#, 1);
+                    let env = lantern_lantern_vector_format::File::<serde::de::IgnoredAny>::read(json.as_bytes()).unwrap();
                     assert_eq!((env.version, env.images.len(), env.profiles.len()), (version, 2, 2));
                     assert!(env.preview.is_some() && env.pdf.is_some());
                 }

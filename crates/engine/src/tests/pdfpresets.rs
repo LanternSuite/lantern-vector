@@ -105,7 +105,7 @@ fn presets_export_and_import_round_trip() {
     assert_eq!(r["imported"], json!(["Proof", "Press Quality 3"]));
     assert_eq!(s.prefs.pdf_presets.len(), 3);
     // Through a file, and every saved preset by default.
-    let path = std::env::temp_dir().join(format!("vc-pdfpresets-{}.vcpdfpresets", std::process::id())).to_string_lossy().to_string();
+    let path = std::env::temp_dir().join(format!("vc-pdfpresets-{}.lvectorpdfpresets", std::process::id())).to_string_lossy().to_string();
     assert_eq!(s.execute("pdf.preset.export", &json!({"path": path})).unwrap()["count"], 3);
     let mut t = session();
     assert_eq!(t.execute("pdf.preset.import", &json!({"path": path})).unwrap()["imported"].as_array().unwrap().len(), 3);
@@ -114,8 +114,8 @@ fn presets_export_and_import_round_trip() {
     // Not a presets file, or values out of range: refused, nothing added.
     for bad in [
         json!({"data": "{}"}),
-        json!({"data": "{\"format\": \"vcflattener\", \"presets\": []}"}),
-        json!({"data": "{\"format\": \"vcpdfpresets\", \"presets\": [{\"name\": \"X\", \"settings\": {\"marks\": {\"weight\": 99}}}]}"}),
+        json!({"data": "{\"format\": \"lvectorflattener\", \"presets\": []}"}),
+        json!({"data": "{\"format\": \"lvectorpdfpresets\", \"presets\": [{\"name\": \"X\", \"settings\": {\"marks\": {\"weight\": 99}}}]}"}),
         json!({"dataBase64": "!!"}),
         json!({}),
     ] {

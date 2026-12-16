@@ -1,5 +1,5 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! Swatch library files: the native `.vcswatches` JSON (colour models, global, spot, gradients
+//! Swatch library files: the native `.lvectorswatches` JSON (colour models, global, spot, gradients
 //! and colour groups exactly), `.gpl` palettes (8-bit RGB; colour groups as `# Group:` comment
 //! headers), swatch exchange `.ase` files (binary: solid colors in their own model, global, spot
 //! and process colors, color groups), color books `.acb` (read only: the books a user owns, such
@@ -16,7 +16,7 @@ use crate::{Color, GradientKind, Paint, Swatch, SwatchGroup, SwatchLibrary};
 /// A swatch library file format.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PaletteFormat {
-    /// `.vcswatches`: JSON, lossless.
+    /// `.lvectorswatches`: JSON, lossless.
     Native,
     /// `.gpl`: a plain-text RGB palette many paint and design tools read.
     Gpl,
@@ -33,7 +33,7 @@ impl PaletteFormat {
     /// The format's id, which is also its extension.
     pub fn id(self) -> &'static str {
         match self {
-            PaletteFormat::Native => "vcswatches",
+            PaletteFormat::Native => "lvectorswatches",
             PaletteFormat::Gpl => "gpl",
             PaletteFormat::Ase => "ase",
             PaletteFormat::Css => "css",
@@ -41,7 +41,7 @@ impl PaletteFormat {
     }
     pub fn label(self) -> &'static str {
         match self {
-            PaletteFormat::Native => "Lantern Vector Swatches (.vcswatches)",
+            PaletteFormat::Native => "Lantern Vector Swatches (.lvectorswatches)",
             PaletteFormat::Gpl => "GPL Palette (.gpl)",
             PaletteFormat::Ase => "Swatch Exchange (.ase)",
             PaletteFormat::Css => "CSS Custom Properties (.css)",
@@ -50,6 +50,9 @@ impl PaletteFormat {
     /// The format with id or extension `s` (any case, leading dot allowed).
     pub fn parse(s: &str) -> Option<Self> {
         let s = s.trim_start_matches('.').to_ascii_lowercase();
+        if s == LEGACY_NATIVE_FORMAT {
+            return Some(Self::Native);
+        }
         Self::ALL.into_iter().find(|f| f.id() == s)
     }
     /// Can libraries be read back from this format?
@@ -84,7 +87,8 @@ struct NativeFile {
     library: SwatchLibrary,
 }
 
-const NATIVE_FORMAT: &str = "vcswatches";
+const NATIVE_FORMAT: &str = "lvectorswatches";
+const LEGACY_NATIVE_FORMAT: &str = "vcswatches";
 const GPL_HEADER: &str = "GIMP Palette";
 const ASE_SIGNATURE: &[u8] = b"ASEF";
 const ACB_SIGNATURE: &[u8] = b"8BCB";
@@ -304,7 +308,7 @@ fn write_css(lib: &SwatchLibrary, keep: impl Fn(&&Swatch) -> bool) -> String {
     out
 }
 
-/// Read a `.vcswatches` or `.gpl` library (detected from its content). `name` names it when the
+/// Read a `.lvectorswatches` or `.gpl` library (detected from its content). `name` names it when the
 /// file doesn't.
 pub fn read(text: &str, name: &str) -> Result<SwatchLibrary, String> {
     let text = text.trim_start_matches('\u{feff}').trim_start();
@@ -313,7 +317,7 @@ pub fn read(text: &str, name: &str) -> Result<SwatchLibrary, String> {
     }
     if text.starts_with('{') {
         let f: NativeFile = serde_json::from_str(text).map_err(|e| format!("not a swatch library: {e}"))?;
-        if f.format != NATIVE_FORMAT {
+        if !matches!(f.format.as_str(), NATIVE_FORMAT | LEGACY_NATIVE_FORMAT) {
             return Err(format!("not a swatch library (format `{}`)", f.format));
         }
         let mut lib = f.library;
@@ -322,16 +326,16 @@ pub fn read(text: &str, name: &str) -> Result<SwatchLibrary, String> {
         }
         return Ok(lib);
     }
-    Err("not a swatch library (.vcswatches or .gpl)".into())
+    Err("not a swatch library (.lvectorswatches or .gpl)".into())
 }
 
 /// Is `text` a library [`read`] understands?
 pub fn sniff(text: &str) -> bool {
     let t = text.trim_start_matches('\u{feff}').trim_start();
-    t.starts_with(GPL_HEADER) || (t.starts_with('{') && t.contains(NATIVE_FORMAT))
+    t.starts_with(GPL_HEADER) || (t.starts_with('{') && (t.contains(NATIVE_FORMAT) || t.contains(LEGACY_NATIVE_FORMAT)))
 }
 
-/// Read the bytes of a library file: a swatch exchange `.ase` file, else a `.vcswatches` or
+/// Read the bytes of a library file: a swatch exchange `.ase` file, else a `.lvectorswatches` or
 /// `.gpl` library ([`read`]). `name` names it when the file doesn't.
 pub fn read_bytes(bytes: &[u8], name: &str) -> Result<SwatchLibrary, String> {
     if bytes.starts_with(ASE_SIGNATURE) || bytes.starts_with(ACB_SIGNATURE) {

@@ -92,6 +92,32 @@
           <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Lantern Vector" Description="Lantern Vector vector illustration app" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="LanternVectorIcon.ico" IconIndex="0" />
         </File>
 
+        <ProgId Id="LanternVector.Document" Description="Lantern Vector Document" Advertise="no">
+          <Extension Id="lvector" ContentType="application/x-lantern-vector">
+            <Verb Id="open" Command="Open" TargetFile="LanternVectorExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <ProgId Id="LanternVector.Template" Description="Lantern Vector Template" Advertise="no">
+          <Extension Id="lvectortpl" ContentType="application/x-lantern-vector-template">
+            <Verb Id="open" Command="Open" TargetFile="LanternVectorExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <ProgId Id="LanternVector.LegacyDocument.1" Description="Lantern Vector Document" Advertise="no">
+          <Extension Id="vectorcraft" ContentType="application/x-lantern-vector">
+            <Verb Id="open" Command="Open" TargetFile="LanternVectorExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <ProgId Id="LanternVector.LegacyDocument.2" Description="Lantern Vector Document" Advertise="no">
+          <Extension Id="drawcraft" ContentType="application/x-lantern-vector">
+            <Verb Id="open" Command="Open" TargetFile="LanternVectorExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <ProgId Id="LanternVector.LegacyTemplate" Description="Lantern Vector Template" Advertise="no">
+          <Extension Id="vctemplate" ContentType="application/x-lantern-vector-template">
+            <Verb Id="open" Command="Open" TargetFile="LanternVectorExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\lantern-vector.exe" Value="[#LanternVectorExe]" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Lantern Vector" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>

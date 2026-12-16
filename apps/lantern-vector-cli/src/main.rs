@@ -172,7 +172,7 @@ USAGE:
   lantern-vector-cli thumbnail [--size N] IN OUT
       Open IN (any readable format) and write OUT as a PNG of its first artboard (else the art),
       N pixels on its longer side (1 to 1024, default 256), with a transparent background. Linux
-      file managers run it for .vectorcraft, .drawcraft and .vctemplate files through
+      file managers run it for .lvector and .lvectortpl files and their legacy extensions through
       share/thumbnailers/io.github.bluetwinklez.lantern-vector.thumbnailer, and the Windows thumbnail
       handler (lantern_vector_thumbnail_handler.dll) runs it for Explorer. It exits with an error
       and writes nothing when IN is larger than 256 MiB, can't be opened, shows nothing, or takes

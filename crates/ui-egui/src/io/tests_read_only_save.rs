@@ -366,31 +366,31 @@ fn readonly_typed_save_checks_sidecars_before_writing_and_after_retry() {
         background::wait_all(&mut app);
         answer_replace(&mut app, true);
         background::wait_all(&mut app);
-        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.vectorcraft"]);
+        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.lvector"]);
         assert_eq!(state(&app), before);
         let requests = picker.requests();
         assert_eq!(requests.len(), 1, "expected one fallback panel");
-        assert_eq!(requests[0].file_name.as_deref(), Some("Poster.vectorcraft"));
+        assert_eq!(requests[0].file_name.as_deref(), Some("Poster.lvector"));
 
-        picker.answer_saved("/elsewhere/Poster.vectorcraft", None);
+        picker.answer_saved("/elsewhere/Poster.lvector", None);
         poll(&mut app);
         background::wait_all(&mut app);
         let asked = confirm::open_replace_files(&app).expect("the retry also checks its destination's artboard file");
         assert_eq!(asked, ["/elsewhere/Poster-B.vectorcraft"]);
-        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.vectorcraft"]);
+        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.lvector"]);
         assert_eq!(state(&app), before);
         answer_replace(&mut app, true);
         background::wait_all(&mut app);
         assert_eq!(
             files.lock().unwrap().attempts,
             [
-                "/locked/Poster.vectorcraft",
-                "/elsewhere/Poster.vectorcraft",
+                "/locked/Poster.lvector",
+                "/elsewhere/Poster.lvector",
                 "/elsewhere/Poster-Artboard-1.vectorcraft",
                 "/elsewhere/Poster-B.vectorcraft"
             ]
         );
-        assert_eq!(app.session.doc().unwrap().path.as_deref(), Some("/elsewhere/Poster.vectorcraft"));
+        assert_eq!(app.session.doc().unwrap().path.as_deref(), Some("/elsewhere/Poster.lvector"));
         assert!(!app.session.doc().unwrap().is_dirty());
         assert!(picker.requests().len() == 1 && !app.any_dialog_open());
     }

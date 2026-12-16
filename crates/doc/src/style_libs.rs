@@ -1,7 +1,7 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 //! Graphic style libraries: named, read-only sets of graphic styles (Window → Graphic Style
 //! Libraries). The built-in ones are generated here in code ([`STYLE_LIBRARIES`]); user libraries
-//! are `.vcstyles` files ([`write`], [`read`]): JSON holding the styles and the pattern
+//! are `.lvectorstyles` files ([`write`], [`read`]): JSON holding the styles and the pattern
 //! definitions they paint with.
 //!
 //! Library styles stand alone: no id, and no links to the swatches of the document they came from
@@ -94,12 +94,13 @@ impl GraphicStyle {
     }
 }
 
-// ---------- .vcstyles files ----------
+// ---------- .lvectorstyles files ----------
 
 /// The extension (and `format` header) of graphic style library files.
-pub const STYLES_EXT: &str = "vcstyles";
+pub const STYLES_EXT: &str = "lvectorstyles";
+pub const STYLES_EXTS: &[&str] = &[STYLES_EXT, "vcstyles"];
 
-/// The version of the `.vcstyles` files [`write`] writes. Version 2: a positive Twist angle turns
+/// The version of the `.lvectorstyles` files [`write`] writes. Version 2: a positive Twist angle turns
 /// clockwise ([`crate::twist`]).
 const STYLES_VERSION: u32 = crate::twist::TWIST_CLOCKWISE_SINCE;
 
@@ -112,17 +113,17 @@ struct NativeFile {
     library: StyleLibrary,
 }
 
-/// `lib` as a `.vcstyles` file.
+/// `lib` as a `.lvectorstyles` file.
 pub fn write(lib: &StyleLibrary) -> String {
     let file = NativeFile { format: STYLES_EXT.into(), version: STYLES_VERSION, library: lib.clone() };
     serde_json::to_string_pretty(&file).unwrap_or_default()
 }
 
-/// Read a `.vcstyles` file; an unnamed library is called `name`. A version 1 file was written by
+/// Read a `.lvectorstyles` file; an unnamed library is called `name`. A version 1 file was written by
 /// an app that turned Twist counterclockwise: its Twist angles are negated.
 pub fn read(text: &str, name: &str) -> Result<StyleLibrary, String> {
     let f: NativeFile = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("not a graphic style library: {e}"))?;
-    if f.format != STYLES_EXT {
+    if !STYLES_EXTS.contains(&f.format.as_str()) {
         return Err(format!("not a graphic style library (format `{}`)", f.format));
     }
     let mut lib = f.library;
@@ -135,11 +136,11 @@ pub fn read(text: &str, name: &str) -> Result<StyleLibrary, String> {
     Ok(lib)
 }
 
-/// Does `text` look like a `.vcstyles` file (its header names the format)?
+/// Does `text` look like a `.lvectorstyles` file (its header names the format)?
 pub fn sniff(text: &str) -> bool {
     let t = text.trim_start_matches('\u{feff}').trim_start();
     let head = t.char_indices().nth(256).map_or(t, |(i, _)| &t[..i]);
-    t.starts_with('{') && head.contains(&format!("\"{STYLES_EXT}\""))
+    t.starts_with('{') && STYLES_EXTS.iter().any(|ext| head.contains(&format!("\"{ext}\"")))
 }
 
 // ---------- built-in libraries ----------
@@ -801,7 +802,7 @@ mod tests {
         // An unnamed library takes the file's name; other JSON isn't a library.
         let unnamed = write(&StyleLibrary { name: " ".into(), ..lib.clone() });
         assert_eq!(read(&unnamed, "Mine").unwrap().name, "Mine");
-        assert!(read("{\"format\": \"vcswatches\", \"version\": 1, \"name\": \"x\"}", "x").is_err());
+        assert!(read("{\"format\": \"lvectorswatches\", \"version\": 1, \"name\": \"x\"}", "x").is_err());
     }
 
     #[test]

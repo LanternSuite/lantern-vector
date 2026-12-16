@@ -3728,7 +3728,7 @@ digits	Malayalam	Малаялам
 	Saves the current bars, toolbar and panel layout.	Запазва текущите ленти, лентата с инструменти и подредбата на панелите.
 	Save…	Запази…
 	Saving	Запазване
-	Saving Poster.vectorcraft	Запазване на Poster.vectorcraft
+	Saving Poster.lvector	Запазване на Poster.lvector
 	Saving recovery data for {}	Запазване на данни за възстановяване за {}
 	Saving {}	Запазване на {}
 	Scale	Мащабиране
@@ -6645,7 +6645,7 @@ arrowhead	Feather	Перо
 	Lantern Vector Generic CMYK (SWOP-like)	Общ CMYK за Lantern Vector (подобен на SWOP)
 	Lantern Vector Coated CMYK (FOGRA51)	Мелиран CMYK за Lantern Vector (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	Немелиран CMYK за Lantern Vector (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Образци на Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Образци на Lantern Vector (.lvectorswatches)
 	Vertical Align	Вертикално подравняване
 	Vertical Area Type	Вертикално въвеждане в област
 	Vertical Type	Вертикален текст
@@ -8918,7 +8918,7 @@ liquify-list-end	{0}, {1}	{0} и {1}
 @msg	`scope` must be "document", {{artboards: [index, …]}} or {{layers: [id, …]}}	`scope` трябва да е "document", {{artboards: [index, …]}} или {{layers: [id, …]}}
 @msg	`view` is smallThumb, mediumThumb, largeThumb, smallList or largeList	`view` е smallThumb, mediumThumb, largeThumb, smallList или largeList
 @msg	`{file}` has no swatches of its own	`{file}` няма собствени образци
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` има образци на мостри, които файл .vcswatches не може да съдържа
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` има образци на мостри, които файл .lvectorswatches не може да съдържа
 @msg	a line can't run from a point to itself	линия не може да минава от точка до самата нея
 @msg	a line needs at least two points	линията изисква поне две точки
 @msg	a linked image file is outside the read roots	свързан файл на изображение е извън корените за четене
@@ -8952,7 +8952,7 @@ liquify-list-end	{0}, {1}	{0} и {1}
 @msg	its tag table lists the `{_1}` tag more than once	таблицата му с тагове изброява тага `{_1}` повече от веднъж
 @msg	no similar objects found (reflected copies are not matched); change the Global Edit Options and try again	не са намерени подобни обекти (отразените копия не се съпоставят); променете опциите за глобално редактиране и опитайте отново
 @msg	not a graphic style library: {e}	не е библиотека с графични стилове: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	не е библиотека с образци (.vcswatches или .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	не е библиотека с образци (.lvectorswatches или .gpl)
 @msg	not a swatch library (format `{_1}`)	не е библиотека с образци (формат `{_1}`)
 @msg	not a swatch library: {e}	не е библиотека с образци: {e}
 @msg	not an action set file ({e})	не е файл с набор от действия ({e})

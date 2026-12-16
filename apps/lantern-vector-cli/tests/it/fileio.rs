@@ -45,6 +45,34 @@ fn info(file: &str) -> Value {
     serde_json::from_str(&ok(&["info", file])).unwrap()
 }
 
+#[test]
+fn legacy_native_documents_save_as_lantern_and_round_trip() {
+    let doc = lantern_vector_doc::Document::new(120.0, 80.0);
+    let bytes = lantern_vector_format::save(&doc, false);
+    let input: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(input["format"], "lvector");
+
+    for old in ["vectorcraft", "drawcraft"] {
+        let source = tmp(&format!("rename-{old}.{old}"));
+        let target = tmp(&format!("rename-{old}.lvector"));
+        let mut legacy = input.clone();
+        legacy["format"] = serde_json::json!(old);
+        let legacy = serde_json::to_vec(&legacy).unwrap();
+        std::fs::write(&source, &legacy).unwrap();
+
+        let params = serde_json::json!({"path": target, "pdfCompatible": false, "compress": false}).to_string();
+        ok(&["run", "--in", &source, "--cmd", "file.saveAs", "--params", &params]);
+        assert_eq!(std::fs::read(&source).unwrap(), legacy);
+        let saved = std::fs::read(&target).unwrap();
+        let envelope: Value = serde_json::from_slice(lantern_vector_format::json_part(&saved)).unwrap();
+        assert_eq!(envelope["format"], "lvector");
+        assert_eq!(envelope["document"]["artboards"], input["document"]["artboards"]);
+        let reopened = lantern_vector_format::load(&saved).unwrap();
+        assert_eq!(reopened.artboards[0].rect, doc.artboards[0].rect);
+        assert_eq!(info(&target)["artboards"], info(&source)["artboards"]);
+    }
+}
+
 /// #3627: `convert` to PDF omits the embedded native document unless asked.
 #[test]
 fn convert_pdf_omits_editing_data_unless_preserve_editing() {
@@ -53,11 +81,11 @@ fn convert_pdf_omits_editing_data_unless_preserve_editing() {
     let plain = tmp("plain.pdf");
     ok(&["convert", &pdf, &plain]);
     let bytes = std::fs::read(&plain).unwrap();
-    assert!(!bytes.windows(b"lantern-vector-editing.vectorcraft".len()).any(|w| w == b"lantern-vector-editing.vectorcraft"));
+    assert!(!bytes.windows(b"lantern-vector-editing.lvector".len()).any(|w| w == b"lantern-vector-editing.lvector"));
     let kept = tmp("kept.pdf");
     let r: Value = serde_json::from_str(&ok(&["convert", &pdf, &kept, "--preserve-editing"])).unwrap();
     let bytes = std::fs::read(&kept).unwrap();
-    assert!(bytes.windows(b"lantern-vector-editing.vectorcraft".len()).any(|w| w == b"lantern-vector-editing.vectorcraft"), "{r}");
+    assert!(bytes.windows(b"lantern-vector-editing.lvector".len()).any(|w| w == b"lantern-vector-editing.lvector"), "{r}");
     assert!(r["warnings"].as_array().is_some_and(|w| w.iter().any(|w| w.as_str().is_some_and(|s| s.contains("preserveEditing")))), "{r}");
     // A --range without every artboard leaves the attachment out: no "embeds" note, even when the
     // output's own name contains the attachment's name.
@@ -241,7 +269,7 @@ fn raster_export_rejects_invalid_width_height_and_background() {
 #[test]
 fn help_lists_readable_formats() {
     let out = ok(&["--help"]);
-    assert!(out.contains("Readable formats: .vectorcraft") && out.contains(".ait") && out.contains(".webp"), "{out}");
+    assert!(out.contains("Readable formats: .lvector") && out.contains(".ait") && out.contains(".webp"), "{out}");
 }
 
 #[test]

@@ -5594,7 +5594,7 @@ swatch	Sand	شنی
 	Save…	ذخیره…
 	Saving	در حال ذخیره
 @msg	Saving	در حال ذخیره
-	Saving Poster.vectorcraft	در حال ذخیرهٔ Poster.vectorcraft
+	Saving Poster.lvector	در حال ذخیرهٔ Poster.lvector
 @msg	Saving recovery data for {_1}	در حال ذخیرهٔ داده‌های بازیابی برای {_1}
 	Saving recovery data for {}	در حال ذخیرهٔ داده‌های بازیابی برای {}
 @msg	Saving {_1}	در حال ذخیرهٔ {_1}
@@ -7191,7 +7191,7 @@ font-technology	Variable	متغیر
 	Lantern Vector Defaults	پیش‌فرض‌های Lantern Vector
 	Lantern Vector Generic CMYK (SWOP-like)	Lantern Vector CMYK عمومی (شبیه SWOP)
 	Lantern Vector Help…	راهنمای Lantern Vector…
-	Lantern Vector Swatches (.vcswatches)	نمونه‌رنگ‌های Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	نمونه‌رنگ‌های Lantern Vector (.lvectorswatches)
 file-filter	Lantern Vector Template	قالب Lantern Vector
 	Lantern Vector Title Bar on Every Desktop	نوار عنوان Lantern Vector در همهٔ میزکارها
 	Lantern Vector Uncoated CMYK (FOGRA52)	Lantern Vector CMYK بدون روکش (FOGRA52)
@@ -7917,7 +7917,7 @@ swatch	[Registration]	[ثبت]
 @msg	`smoothness` must be from 0 to 100	`smoothness` باید از ۰ تا ۱۰۰ باشد
 @msg	`source` and `target` are the same object	`source` و `target` یک شیء هستند
 @msg	`source` is the only path, line or label that graph group `target` stands for	`source` تنها مسیر، خط یا برچسبی است که گروه نمودار `target` نمایندهٔ آن است
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` متن اسکریپت است و فقط در JSONی داده می‌شود که dataBase64 در plugin.install می‌پذیرد: فایل .vcplugin نام اسکریپت خود را در `script` می‌آورد
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` متن اسکریپت است و فقط در JSONی داده می‌شود که dataBase64 در plugin.install می‌پذیرد: فایل .lvectorplugin نام اسکریپت خود را در `script` می‌آورد
 @msg	`source` must be `folder` or `datasets`	`source` باید `folder` یا `datasets` باشد
 @msg	`spacing` makes more than {MAX_COUNT} lines across the box	`spacing` بیش از {MAX_COUNT} خط در پهنای کادر می‌سازد
 @msg	`spacing` must be a number	`spacing` باید عدد باشد
@@ -8048,7 +8048,7 @@ swatch	[Registration]	[ثبت]
 @msg	`{_1}` can't name a composite font	`{_1}` نمی‌تواند نام یک قلم ترکیبی باشد
 @msg	`{_1}` has no brushes to apply	`{_1}` قلم‌مویی برای اعمال ندارد
 @msg	`{_1}` has no symbols to place	`{_1}` نمادی برای قرار دادن ندارد
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` نمونه‌رنگ‌های الگو دارد که فایل .vcswatches نمی‌تواند آن‌ها را نگه دارد
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` نمونه‌رنگ‌های الگو دارد که فایل .lvectorswatches نمی‌تواند آن‌ها را نگه دارد
 @msg	`{_1}` is a generator: draw its art with plugin.generate {{"id": "{_2}"}}	`{_1}` یک مولد است: طرح آن را با plugin.generate {{"id": "{_2}"}} بکشید
 @msg	`{_1}` is a live effect: apply it with effect.apply {{"effect": "{_2}"}}	`{_1}` یک جلوهٔ زنده است: آن را با effect.apply {{"effect": "{_2}"}} اعمال کنید
 @msg	`{_1}` is a plug-in of kind `{_2}`, not a generator	`{_1}` افزونه‌ای از نوع `{_2}` است، نه مولد
@@ -10165,7 +10165,7 @@ liquify-kind	meshes	مش‌ها
 @msg	not a stored central record	رکورد مرکزی ذخیره‌شده (بدون فشرده‌سازی) نیست
 @msg	not a stored or deflated central record	رکورد مرکزی ذخیره‌شده (بدون فشرده‌سازی) یا فشرده‌شده با deflate نیست
 @msg	not a supported palette (.gpl, .ase, or .acb)	پالت پشتیبانی‌شده نیست (.gpl، .ase یا .acb)
-@msg	not a swatch library (.vcswatches or .gpl)	کتابخانهٔ نمونه‌رنگ نیست (.vcswatches یا .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	کتابخانهٔ نمونه‌رنگ نیست (.lvectorswatches یا .gpl)
 @msg	not a swatch library (format `{_1}`)	کتابخانهٔ نمونه‌رنگ نیست (قالب `{_1}`)
 @msg	not a swatch library: {e}	کتابخانهٔ نمونه‌رنگ نیست: {e}
 @msg	not a tracing presets file: {why}	فایل پیش‌تنظیم‌های ردیابی نیست: {why}
@@ -11669,7 +11669,7 @@ diagnostics	ui	رابط کاربری
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	flattenerPreset ناشناختهٔ `{name}` (High Resolution، Medium Resolution، Low Resolution یا یک پیش‌تنظیم ذخیره‌شده: flattener.presets.list را ببینید)
 @msg	unknown format	قالب ناشناخته
 @msg	unknown format `{f}` (Save writes {_1})	قالب ناشناختهٔ `{f}` (ذخیره {_1} را می‌نویسد)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	قالب ناشناختهٔ `{f}` (vcswatches، gpl، ase یا css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	قالب ناشناختهٔ `{f}` (lvectorswatches، gpl، ase یا css)
 @msg	unknown freeform mode `{m}` (points, lines)	حالت آزاد ناشناختهٔ `{m}` (points، lines)
 @msg	unknown from {f}	from ناشناختهٔ {f}
 @msg	unknown glyph form `{wanted}`	شکل گلیف ناشناختهٔ `{wanted}`

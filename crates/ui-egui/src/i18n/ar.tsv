@@ -693,7 +693,7 @@ swatch	[Registration]	[التسجيل]
 @msg	`smoothness` must be from 0 to 100	يجب أن تكون قيمة `smoothness` من 0 إلى 100
 @msg	`source` and `target` are the same object	يشير `source` و `target` إلى الكائن نفسه
 @msg	`source` is the only path, line or label that graph group `target` stands for	`source` هو المسار أو الخط أو التسمية الوحيدة التي تمثلها مجموعة الرسم البياني `target`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` هو نص البرنامج النصي، ويُعطى فقط في JSON الذي يأخذه dataBase64 الخاص بـ plugin.install: يسمي ملف .vcplugin برنامجه النصي في `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` هو نص البرنامج النصي، ويُعطى فقط في JSON الذي يأخذه dataBase64 الخاص بـ plugin.install: يسمي ملف .lvectorplugin برنامجه النصي في `script`
 @msg	`source` must be `folder` or `datasets`	يجب أن تكون قيمة `source` إما `folder` أو `datasets`
 @msg	`spacing` makes more than {MAX_COUNT} lines across the box	ينتج عن `spacing` أكثر من {MAX_COUNT} خط عبر المربع
 @msg	`spacing` must be a number	يجب أن تكون قيمة `spacing` رقمًا
@@ -808,7 +808,7 @@ swatch	[Registration]	[التسجيل]
 @msg	`{_1}` has no brushes to apply	لا يحتوي `{_1}` على فرش لتطبيقها
 @msg	`{_1}` has no symbols to place	لا يحتوي `{_1}` على رموز لإدراجها
 @msg	`{_1}` has no text to open	لا يحتوي `{_1}` على نص لفتحه
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	يحتوي `{_1}` على عينات نقشات، ولا يمكن لملف .vcswatches أن يحملها
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	يحتوي `{_1}` على عينات نقشات، ولا يمكن لملف .lvectorswatches أن يحملها
 @msg	`{_1}` is a generator: draw its art with plugin.generate {{"id": "{_2}"}}	`{_1}` مولّد: ارسم عمله الفني باستخدام plugin.generate {{"id": "{_2}"}}
 @msg	`{_1}` is a live effect: apply it with effect.apply {{"effect": "{_2}"}}	`{_1}` تأثير حي: طبّقه باستخدام effect.apply {{"effect": "{_2}"}}
 @msg	`{_1}` is a plug-in of kind `{_2}`, not a generator	`{_1}` مكون إضافي من النوع `{_2}`، وليس مولّدًا
@@ -7027,7 +7027,7 @@ liquify-kind	meshes	الشبكات
 @msg	not a shortcut set: the text doesn't start with a slash name and an opening brace	ليست مجموعة اختصارات: لا يبدأ النص باسم مسبوق بشرطة مائلة متبوع بقوس معقوف افتتاحي
 @msg	not a stored or deflated central record	ليس سجلًا مركزيًا مخزنًا أو مضغوطًا بطريقة deflate
 @msg	not a supported palette (.gpl, .ase, or .acb)	ليست لوحة ألوان مدعومة (.gpl أو .ase أو .acb)
-@msg	not a swatch library (.vcswatches or .gpl)	ليست مكتبة عينات ألوان (.vcswatches أو .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	ليست مكتبة عينات ألوان (.lvectorswatches أو .gpl)
 @msg	not a swatch library (format `{_1}`)	ليست مكتبة عينات ألوان (التنسيق `{_1}`)
 @msg	not a swatch library: {e}	ليست مكتبة عينات ألوان: {e}
 @msg	not a tracing presets file: {why}	ليس ملف إعدادات تتبع مسبقة: {why}
@@ -8972,7 +8972,7 @@ swatch	Sand	رملي
 	Save…	حفظ…
 	Saving	جارٍ الحفظ
 @msg	Saving	جارٍ الحفظ
-	Saving Poster.vectorcraft	جارٍ حفظ Poster.vectorcraft
+	Saving Poster.lvector	جارٍ حفظ Poster.lvector
 @msg	Saving recovery data for {_1}	جارٍ حفظ بيانات الاسترداد لـ {_1}
 	Saving recovery data for {}	جارٍ حفظ بيانات الاسترداد لـ {}
 @msg	Saving {_1}	جارٍ حفظ {_1}
@@ -11769,7 +11769,7 @@ variable-kind	Unknown	غير معروف
 	Unknown format	تنسيق غير معروف
 @msg	unknown format	تنسيق غير معروف
 @msg	unknown format `{f}` (Save writes {_1})	تنسيق غير معروف `{f}` (يكتب «حفظ» {_1})
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	تنسيق غير معروف `{f}` (vcswatches أو gpl أو ase أو css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	تنسيق غير معروف `{f}` (lvectorswatches أو gpl أو ase أو css)
 @msg	unknown freeform mode `{m}` (points, lines)	وضع حر غير معروف `{m}` (points أو lines)
 @msg	unknown from {f}	قيمة from غير معروفة {f}
 @msg	unknown glyph form `{wanted}`	شكل محرف غير معروف `{wanted}`
@@ -12069,7 +12069,7 @@ font-technology	Variable	متغير
 	Lantern Vector read this script without running it.	قرأ Lantern Vector هذا البرنامج النصي دون تشغيله.
 @msg	Lantern Vector reads at most {ASE_MAX_ENTRIES} colors and groups from a swatch exchange file, and this library has {entries}	يقرأ Lantern Vector {ASE_MAX_ENTRIES} من الألوان والمجموعات على الأكثر من ملف تبادل عينات الألوان، وتحتوي هذه المكتبة على {entries}
 	Lantern Vector stores this choice, but Copy and Cut do not use a legacy vector clipboard format yet.	يخزّن Lantern Vector هذا الاختيار، لكن النسخ والقص لا يستخدمان بعد تنسيق حافظة متجهية قديمًا.
-	Lantern Vector Swatches (.vcswatches)	عينات ألوان Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	عينات ألوان Lantern Vector (.lvectorswatches)
 file-filter	Lantern Vector Template	قالب Lantern Vector
 	Lantern Vector Title Bar on Every Desktop	شريط عنوان Lantern Vector على كل سطح مكتب
 	Lantern Vector Uncoated CMYK (FOGRA52)	Lantern Vector Uncoated CMYK (FOGRA52)

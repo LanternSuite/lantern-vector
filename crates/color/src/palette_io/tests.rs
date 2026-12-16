@@ -390,7 +390,7 @@ fn holds_counts_the_swatches_each_format_writes() {
     lib.swatches.push(Swatch { name: "Mesh".into(), paint: Paint::Gradient(mesh), global: false, spot: false });
     lib.swatches.push(Swatch { name: "[None]".into(), paint: Paint::None, global: false, spot: false });
     let held = |f: PaletteFormat| lib.iter().filter(|w| f.holds(&w.paint)).count();
-    assert_eq!(PaletteFormat::ALL.map(held), [5, 3, 3, 4], "vcswatches, gpl, ase, css");
+    assert_eq!(PaletteFormat::ALL.map(held), [5, 3, 3, 4], "lvectorswatches, gpl, ase, css");
     for f in [PaletteFormat::Native, PaletteFormat::Gpl, PaletteFormat::Ase] {
         assert_eq!(read_bytes(&write(&lib, f).unwrap(), "x").unwrap().len(), held(f), "{f:?}");
     }
@@ -694,7 +694,7 @@ proptest! {
         }
     }
 
-    /// A written `.vcswatches`, `.gpl` or `.ase` file reads back with as many swatches as
+    /// A written `.lvectorswatches`, `.gpl` or `.ase` file reads back with as many swatches as
     /// [`PaletteFormat::holds`] counts.
     #[test]
     fn written_files_read_back_with_the_swatches_holds_counts(lib in arb_library()) {

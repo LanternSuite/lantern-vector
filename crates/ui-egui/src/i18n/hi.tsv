@@ -5134,7 +5134,7 @@ arrowhead	Feather	पंख
 	Saves the current bars, toolbar and panel layout.	वर्तमान बार, टूलबार और पैनल लेआउट को सेव करता है।
 	Saving	सेव किया जा रहा है
 	Saving {}	{} सेव किया जा रहा है
-	Saving Poster.vectorcraft	Poster.vectorcraft सेव किया जा रहा है
+	Saving Poster.lvector	Poster.lvector सेव किया जा रहा है
 	Saving recovery data for {}	{} के लिए रिकवरी डेटा सेव करना
 	Scale	आकार बदलें
 	Scale Artwork with Artboard	आर्टबोर्ड के साथ स्केल आर्टवर्क
@@ -6412,7 +6412,7 @@ arrowhead	Feather	पंख
 	Lantern Vector on github.com/Bluetwinklez/lantern	github.com/Bluetwinklez/lantern पर Lantern Vector
 	Lantern Vector on GitHub	GitHub पर Lantern Vector
 	Lantern Vector read this script without running it.	Lantern Vector ने इस स्क्रिप्ट को रन किए बिना पढ़ा।
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector स्वॉचेस (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector स्वॉचेस (.lvectorswatches)
 	Lantern Vector Updates	वेक्टर क्रेफ्ट अपडेट
 	Vectors	वेक्टर
 	Version	संस्करण
@@ -6948,7 +6948,7 @@ arrowhead	Feather	पंख
 @msg	`{id}` is not a colour adjustment	`{id}` एक रंग समायोजन नहीं है
 @msg	`{id}` isn't a loaded library	`{id}` एक लोड लाइब्रेरी नहीं है
 @msg	`{file}` has no swatches of its own	`{file}` में अपने कोई स्वॉचेस नहीं हैं
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` में पैटर्न स्वॉचेस हैं, जिन्हें .vcswatches फ़ाइल नहीं रख सकती
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` में पैटर्न स्वॉचेस हैं, जिन्हें .lvectorswatches फ़ाइल नहीं रख सकती
 @msg	`{k}.family` is required	`{k}.family` की आवश्यकता है
 @msg	`{k}` is a number 0..1	`{k}` एक नंबर 0..1 है।
 @msg	`{k}` is true or false	`{k}` true या false है
@@ -8859,7 +8859,7 @@ liquify-list-end	{0}, {1}	{0} और {1}
 @msg	run(input, params) returned no output object	run(input, params) ने कोई आउटपुट ऑब्जेक्ट नहीं लौटाया
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" को `script` चाहिए: मैनिफ़ेस्ट के पास प्लग-इन की .js फ़ाइल का नाम
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` मैनिफ़ेस्ट के फ़ोल्डर में किसी .js फ़ाइल का नाम होना चाहिए: 1-128 बाइट्स, कोई फ़ोल्डर नहीं, कोई `:` नहीं, `.` से शुरू नहीं
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` स्क्रिप्ट का टेक्स्ट है, जो केवल उस JSON में दिया जाता है जिसे plugin.install का dataBase64 लेता है: .vcplugin फ़ाइल अपनी स्क्रिप्ट का नाम `script` में देती है
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` स्क्रिप्ट का टेक्स्ट है, जो केवल उस JSON में दिया जाता है जिसे plugin.install का dataBase64 लेता है: .lvectorplugin फ़ाइल अपनी स्क्रिप्ट का नाम `script` में देती है
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript प्लग-इन का मैनिफ़ेस्ट `runtime` "js" देता है
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" ऑब्जेक्ट फ़िल्टर (`kind` "filter") के लिए है, `kind` "{kind}" के लिए नहीं
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript प्लग-इन अनुमति `{name}` सूचीबद्ध नहीं कर सकता: होस्ट की अनुमतियों में से वह `progress` सूचीबद्ध कर सकता है
@@ -9794,7 +9794,7 @@ liquify-list-end	{0}, {1}	{0} और {1}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	अज्ञात flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution या कोई सेव किया गया प्रीसेट: flattener.presets.list देखें)
 @msg	unknown format	अज्ञात स्वरूप
 @msg	unknown format `{f}` (Save writes {_1})	अज्ञात फ़ॉर्मैट `{f}` (सेव {_1} लिखता है)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	अज्ञात फ़ॉर्मैट `{f}` (vcswatches, gpl, ase या css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	अज्ञात फ़ॉर्मैट `{f}` (lvectorswatches, gpl, ase या css)
 @msg	unknown freeform mode `{m}` (points, lines)	अज्ञात फ्रीफॉर्म मोड `{m}` (points, lines)
 @msg	unknown from {f}	{f} से अज्ञात
 @msg	unknown gradient kind `{k}` (linear, radial, conic, diamond, freeform)	अज्ञात ग्रेडिएंट `{k}` (linear, radial, conic, diamond, freeform)
@@ -10467,7 +10467,7 @@ theme	Appearance	अपीयरेंस
 @msg	knockout groups with brushed strokes over other translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	जिन नॉकआउट ग्रुप में ब्रश स्ट्रोक दूसरे पारदर्शी एलिमेंट के ऊपर हैं, वे PDF नॉकआउट ग्रुप के रूप में लिखे जाते हैं: उनके पारदर्शी एलिमेंट अपने नीचे का पूरा हिस्सा नॉकआउट करते हैं
 @msg	knockout groups with too many overlapping translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	बहुत अधिक ओवरलैप करने वाले पारदर्शी एलिमेंट वाले नॉकआउट ग्रुप PDF नॉकआउट ग्रुप के रूप में लिखे जाते हैं: उनके पारदर्शी एलिमेंट अपने नीचे का पूरा हिस्सा नॉकआउट करते हैं
 @msg	not a graphic style library: {e}	यह ग्राफ़िक स्टाइल लाइब्रेरी नहीं है: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	यह स्वॉच लाइब्रेरी नहीं है (.vcswatches या .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	यह स्वॉच लाइब्रेरी नहीं है (.lvectorswatches या .gpl)
 @msg	not a swatch library (format `{_1}`)	यह स्वॉच लाइब्रेरी नहीं है (फ़ॉर्मैट `{_1}`)
 @msg	not a swatch library: {e}	यह स्वॉच लाइब्रेरी नहीं है: {e}
 @msg	not an action set file ({e})	यह एक्शन सेट फ़ाइल नहीं है ({e})

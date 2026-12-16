@@ -213,10 +213,10 @@ pub(super) fn trace_presets_delete(s: &mut Session, p: &Value) -> Result<Value> 
 }
 
 /// The `format` of a tracing presets file, also its extension.
-pub const TRACE_PRESET_FORMAT: &str = "vctracepresets";
+pub const TRACE_PRESET_FORMAT: &str = "lvectortracepresets";
 
 /// The extensions of tracing presets files (opening one imports it).
-pub const TRACE_PRESET_EXTS: &[&str] = &[TRACE_PRESET_FORMAT];
+pub const TRACE_PRESET_EXTS: &[&str] = &[TRACE_PRESET_FORMAT, "vctracepresets"];
 
 /// The `version` `imageTrace.presets.export` writes; `imageTrace.presets.import` reads files of
 /// this version and earlier ones.
@@ -304,7 +304,7 @@ pub(super) fn trace_presets_import(s: &mut Session, p: &Value) -> Result<Value> 
     let bytes = trace_preset_file(C, p)?;
     let not_file = |why: String| bad(C, format!("not a tracing presets file: {why}"));
     let file: Value = serde_json::from_slice(&bytes).map_err(|e| not_file(e.to_string()))?;
-    if file["format"] != TRACE_PRESET_FORMAT {
+    if file["format"] != TRACE_PRESET_FORMAT && file["format"] != "vctracepresets" {
         return Err(not_file(format!("format `{}`", file["format"].as_str().unwrap_or_default())));
     }
     match file["version"].as_u64() {

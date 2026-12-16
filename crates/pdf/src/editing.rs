@@ -19,7 +19,7 @@ use crate::import_scan::text_string;
 use crate::lab_spot::find;
 
 /// The embedded file holding the native document (its name among the PDF's attachments).
-pub const EDITING_FILE: &str = "lantern-vector-editing.vectorcraft";
+pub const EDITING_FILE: &str = "lantern-vector-editing.lvector";
 /// The editing file's name from before the project was renamed: still read.
 pub const LEGACY_EDITING_FILE: &str = "drawcraft-editing.drawcraft";
 
@@ -209,7 +209,7 @@ fn is_editing_file(spec: &Dict<'_>) -> bool {
 /// A text string that is the editing file's name (current or legacy), in any encoding.
 fn is_editing_name(name: &PdfString<'_>) -> bool {
     let name = text_string(name.as_bytes());
-    name == EDITING_FILE || name == LEGACY_EDITING_FILE
+    matches!(name, EDITING_FILE | LEGACY_EDITING_FILE | "lantern-vector-editing.vectorcraft")
 }
 
 /// The most decoded page content [`page_hash`] reads in all (bytes).

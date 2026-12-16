@@ -791,7 +791,7 @@ fn recolor_to_a_library_spot_colour_links_it_and_adds_the_swatch() {
     run(&mut s, "swatch.new", json!({"name": "Ink 101", "color": {"l": 50.0, "a": 70.0, "b": 40.0}, "spot": true}));
     run(&mut s, "swatch.new", json!({"name": "Leaf", "color": {"c": 0.6, "m": 0.0, "y": 1.0, "k": 0.1}}));
     let data = run(&mut s, "swatch.library.save", json!({"names": ["Ink 101", "Leaf"], "name": "Inks"}))["data"].as_str().unwrap().to_string();
-    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.vcswatches"}))["library"].as_str().unwrap().to_string();
+    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.lvectorswatches"}))["library"].as_str().unwrap().to_string();
     run(&mut s, "swatch.delete", json!({"names": ["Ink 101", "Leaf"]}));
     let red = rect(&mut s, json!("#e02010"));
     let pink = rect(&mut s, json!("#f09088"));
@@ -839,7 +839,7 @@ fn a_rows_tint_tints_the_spot_color_the_art_links_to() {
     let mut s = session();
     run(&mut s, "swatch.new", json!({"name": "Ink 101", "color": {"c": 0.0, "m": 1.0, "y": 0.0, "k": 0.0}, "spot": true}));
     let data = run(&mut s, "swatch.library.save", json!({"names": ["Ink 101"], "name": "Inks"}))["data"].as_str().unwrap().to_string();
-    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.vcswatches"}))["library"].as_str().unwrap().to_string();
+    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.lvectorswatches"}))["library"].as_str().unwrap().to_string();
     run(&mut s, "swatch.delete", json!({"names": ["Ink 101"]}));
     let red = rect(&mut s, json!("#e02010"));
     select_all(&mut s);
@@ -1023,7 +1023,7 @@ fn a_rows_library_swatch_joins_the_document_and_a_process_swatch_changes_nothing
     let data = run(&mut s, "swatch.library.save", json!({"names": ["Ink", "Twin"], "name": "Inks"}))["data"].as_str().unwrap().to_string();
     // Both of the library's swatches are named Ink.
     let data = data.replace("\"Twin\"", "\"Ink\"");
-    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.vcswatches"}))["library"].as_str().unwrap().to_string();
+    let lib = run(&mut s, "swatch.library.load", json!({"data": data, "name": "inks.lvectorswatches"}))["library"].as_str().unwrap().to_string();
     run(&mut s, "swatch.delete", json!({"names": ["Ink", "Twin"]}));
     let id = rect(&mut s, json!("gray 50"));
     select_all(&mut s);
@@ -1059,7 +1059,7 @@ fn a_rows_library_swatch_joins_the_document_and_a_process_swatch_changes_nothing
         .as_str()
         .unwrap()
         .replace("\"Pear\"", "\"Pair\"");
-    let pairs = run(&mut s, "swatch.library.load", json!({"data": data, "name": "pairs.vcswatches"}))["library"].as_str().unwrap().to_string();
+    let pairs = run(&mut s, "swatch.library.load", json!({"data": data, "name": "pairs.lvectorswatches"}))["library"].as_str().unwrap().to_string();
     run(&mut s, "swatch.delete", json!({"names": ["Pair", "Pear"]}));
     select_all(&mut s);
     let map = json!([{"from": ["gray 50"], "to": "cmyk 0 0 100 0", "swatch": {"name": "Pair", "library": pairs}}]);
@@ -1070,7 +1070,7 @@ fn a_rows_library_swatch_joins_the_document_and_a_process_swatch_changes_nothing
     // A global process Ink and a spot Ink of one color, from two libraries, while the document's Ink
     // is another color: each row links to its own added swatch.
     let mut libraries = vec![];
-    for (file, kind) in [("global.vcswatches", json!({"global": true})), ("spot.vcswatches", json!({"spot": true}))] {
+    for (file, kind) in [("global.lvectorswatches", json!({"global": true})), ("spot.lvectorswatches", json!({"spot": true}))] {
         let mut w = json!({"name": "Ink", "color": "cmyk 0 0 0 100"});
         w.as_object_mut().unwrap().extend(kind.as_object().unwrap().clone());
         run(&mut s, "swatch.new", w);

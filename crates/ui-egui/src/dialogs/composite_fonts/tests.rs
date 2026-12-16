@@ -75,7 +75,7 @@ fn delayed_load_and_replace_leave_the_reopened_composite_fonts_draft_alone() {
             file_bytes(&d.fonts).unwrap()
         });
         let dir = lantern_vector_testkit::TempDir::new("composite-fonts-late-picker");
-        let file = dir.join("picked.vccomposite");
+        let file = dir.join("picked.lvectorcomposite");
         std::fs::write(&file, bytes).unwrap();
         let path = file.to_str().unwrap();
         request(&mut app, command, None);
@@ -118,11 +118,11 @@ fn load_and_replace_accept_a_browser_picked_file() {
         let step = steps(&app);
 
         request(&mut app, command, None);
-        picker.answer_contents(&[("picked.vccomposite", &bytes)]);
+        picker.answer_contents(&[("picked.lvectorcomposite", &bytes)]);
         poll(&mut app, &ctx);
         let draft_names = dialog(&mut app, |d| d.fonts.iter().map(|font| font.name.clone()).collect::<Vec<_>>());
         assert_eq!(draft_names, expected, "{}", app.ui.status);
-        assert!(app.ui.status.contains("picked.vccomposite"), "{}", app.ui.status);
+        assert!(app.ui.status.contains("picked.lvectorcomposite"), "{}", app.ui.status);
         assert!(names(&app).is_empty(), "picking a file edits only the draft");
         assert_eq!(steps(&app), step);
     }
@@ -145,7 +145,7 @@ fn oversized_browser_composite_font_files_leave_the_draft_unchanged() {
         let step = steps(&app);
         let large = vec![b' '; MAX_FILE_BYTES + 1];
         request(&mut app, command, None);
-        picker.answer_contents(&[("large.vccomposite", &large)]);
+        picker.answer_contents(&[("large.lvectorcomposite", &large)]);
         poll(&mut app, &ctx);
         assert_eq!(
             app.ui.status,
@@ -155,9 +155,9 @@ fn oversized_browser_composite_font_files_leave_the_draft_unchanged() {
         assert!(names(&app).is_empty());
         assert_eq!(steps(&app), step);
         request(&mut app, command, None);
-        picker.answer_contents(&[("valid.vccomposite", &bytes)]);
+        picker.answer_contents(&[("valid.lvectorcomposite", &bytes)]);
         poll(&mut app, &ctx);
-        assert!(app.ui.status.contains("valid.vccomposite"), "{}", app.ui.status);
+        assert!(app.ui.status.contains("valid.lvectorcomposite"), "{}", app.ui.status);
         assert_eq!(dialog(&mut app, |d| d.fonts.clone()), before);
         assert!(names(&app).is_empty());
         assert_eq!(steps(&app), step);
@@ -305,7 +305,7 @@ fn shared_or_empty_names_keep_the_dialog_open() {
 fn composite_fonts_go_through_files() {
     let dir = std::env::temp_dir().join(format!("vc-composite-fonts-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("fonts.vccomposite").to_string_lossy().to_string();
+    let file = dir.join("fonts.lvectorcomposite").to_string_lossy().to_string();
     let mut app = app();
     let picker = scripted(&mut app);
     let ctx = ctx(&app);

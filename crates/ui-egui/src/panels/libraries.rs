@@ -9,7 +9,7 @@
 //!
 //! The search field filters the items by name; items move into user-named groups, shown as
 //! sections after the ungrouped items that drag to reorder; and the panel menu exports the library
-//! to a `.vclibrary` file and imports one as a new library (#926).
+//! to a `.lvectorlibrary` file and imports one as a new library (#926).
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -1014,7 +1014,7 @@ pub(crate) fn import(app: &mut LanternVectorApp, p: Value) -> Result<Value, Stri
     Ok(r)
 }
 
-/// Import Library…: a picked `.vclibrary` file becomes a new library (on the web, from the bytes
+/// Import Library…: a picked `.lvectorlibrary` file becomes a new library (on the web, from the bytes
 /// the browser read).
 fn import_picked(app: &mut LanternVectorApp) -> Value {
     let request = PickRequest::open("library").filter("Libraries", LIBRARY_EXTS);

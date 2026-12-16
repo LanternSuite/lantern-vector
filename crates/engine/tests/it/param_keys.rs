@@ -120,7 +120,7 @@ fn an_export_step_or_preset_with_a_key_no_longer_read_still_runs() {
     assert!(check_params("document.export", &old).is_err());
     assert!(s.execute("document.export", &old).is_err());
     s.replay("document.export", &old).unwrap();
-    let file = json!({"format": "vcpdfpresets", "presets": [{"name": "Old", "settings": {"standard": "none", "noLongerRead": 1, "marks": {"retired": true}}}]});
+    let file = json!({"format": "lvectorpdfpresets", "presets": [{"name": "Old", "settings": {"standard": "none", "noLongerRead": 1, "marks": {"retired": true}}}]});
     s.execute("pdf.preset.import", &json!({"data": file.to_string()})).unwrap();
     check_params("document.export", &json!({"format": "pdf", "preset": "Old"})).unwrap();
     s.execute("document.export", &json!({"format": "pdf", "preset": "Old"})).unwrap();
@@ -141,7 +141,7 @@ fn a_save_or_screens_step_with_a_key_no_longer_read_still_runs() {
     assert!(check_params("document.exportForScreens", &screens).is_err());
     assert!(s.execute("document.exportForScreens", &screens).is_err());
     s.replay("document.exportForScreens", &screens).unwrap();
-    let file = json!({"format": "vcexportpresets", "presets": [{"name": "Old", "settings": {"formats": [{"format": "png", "noLongerRead": 1}]}}]});
+    let file = json!({"format": "lvectorexportpresets", "presets": [{"name": "Old", "settings": {"formats": [{"format": "png", "noLongerRead": 1}]}}]});
     s.execute("document.exportPresets.import", &json!({"data": file.to_string()})).unwrap();
     check_params("document.exportForScreens", &json!({"exportPreset": "Old"})).unwrap();
     s.execute("document.exportForScreens", &json!({"exportPreset": "Old"})).unwrap();

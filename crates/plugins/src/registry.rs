@@ -315,7 +315,7 @@ pub fn intern(s: &str) -> &'static str {
 }
 
 /// Reads a `.wasm` file (refusing anything that isn't a regular file or exceeds the module limit),
-/// or a JavaScript plug-in's `.vcplugin` manifest and the script it names ([`read_js_package`]),
+/// or a JavaScript plug-in's `.lvectorplugin` manifest and the script it names ([`read_js_package`]),
 /// and loads it.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn load_file(path: &std::path::Path, limits: Limits) -> Result<Plugin> {
@@ -329,9 +329,9 @@ fn load_file_where(path: &std::path::Path, limits: Limits, allow: &dyn Fn(&std::
     Ok(Plugin::load(&bytes, limits)?.with_source(path.display().to_string()))
 }
 
-/// Does `path` name a JavaScript plug-in's manifest file: is its extension `.vcplugin`?
+/// Does `path` name a JavaScript plug-in's manifest file: is its extension `.lvectorplugin`?
 pub fn is_js_package(path: &std::path::Path) -> bool {
-    path.extension().is_some_and(|x| x.eq_ignore_ascii_case(crate::js::PACKAGE_EXT))
+    path.extension().is_some_and(|x| [crate::js::PACKAGE_EXT, crate::js::LEGACY_PACKAGE_EXT].iter().any(|ext| x.eq_ignore_ascii_case(*ext)))
 }
 
 /// The JavaScript plug-in whose manifest file is `path`, as the one JSON object [`Plugin::load`]
@@ -423,7 +423,7 @@ fn open_module(path: &std::path::Path) -> std::io::Result<std::fs::File> {
 #[cfg(not(target_arch = "wasm32"))]
 const MAX_FOLDER_FILES: usize = 1000;
 
-/// The first [`MAX_FOLDER_FILES`] `*.wasm` and `*.vcplugin` paths directly in `dir` by file name, sorted, and how
+/// The first [`MAX_FOLDER_FILES`] `*.wasm` and `*.lvectorplugin` paths directly in `dir` by file name, sorted, and how
 /// many more there are. Only that many paths are held while the folder is listed. An error while
 /// the folder is listed is returned, as one opening it is.
 #[cfg(not(target_arch = "wasm32"))]
@@ -467,7 +467,7 @@ pub struct FolderReport {
     pub no_thread: bool,
 }
 
-/// Installs every `*.wasm` and `*.vcplugin` ([`read_js_package`]) directly in `dir` (not recursive), in file-name order, up to the first
+/// Installs every `*.wasm` and `*.lvectorplugin` ([`read_js_package`]) directly in `dir` (not recursive), in file-name order, up to the first
 /// 1,000 by file name; the report counts the files left out ([`FolderReport::left_out`]). Anything
 /// that isn't a regular file, such as a named pipe, is reported and skipped without waiting on it
 /// ([`load_file`]). The modules load on worker threads ([`FolderLoad`]) and install in file-name
@@ -1017,7 +1017,7 @@ mod tests {
         if let (Some(m), serde_json::Value::Object(extra)) = (m.as_object_mut(), manifest) {
             m.extend(extra);
         }
-        let path = dir.join(format!("{id}.vcplugin"));
+        let path = dir.join(format!("{id}.lvectorplugin"));
         std::fs::write(&path, serde_json::to_vec(&m).unwrap()).unwrap();
         if let Some(script) = script {
             std::fs::write(dir.join("f.js"), script).unwrap();
@@ -1025,7 +1025,7 @@ mod tests {
         path
     }
 
-    /// A `.vcplugin` in a folder installs with its script, and its SHA-256 is the one an install of
+    /// A `.lvectorplugin` in a folder installs with its script, and its SHA-256 is the one an install of
     /// the same package by bytes gets.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
@@ -1036,7 +1036,7 @@ mod tests {
         let id = "test.registry.js";
         write_js(&dir, id, serde_json::json!({}), Some("function run(i) { return i; }"));
         let r = load_folder_where(&dir, |_| Ok(()), |_| false).unwrap();
-        let bytes = read_js_package(&dir.join(format!("{id}.vcplugin")), &|_| Ok(())).unwrap();
+        let bytes = read_js_package(&dir.join(format!("{id}.lvectorplugin")), &|_| Ok(())).unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(r.loaded, vec![id.to_string()], "{r:?}");
         let p = get(id).unwrap();
@@ -1096,7 +1096,7 @@ mod tests {
         let text = format!(
             "{{\"id\": \"order\", \"name\": \"JS\", \"kind\": \"filter\", \"runtime\": \"js\", \"script\": \"f.js\", \"params\": {{\"z\": {num}, \"a\": {num}}}}}\n"
         );
-        let path = dir.join("order.vcplugin");
+        let path = dir.join("order.lvectorplugin");
         std::fs::write(&path, &text).unwrap();
         std::fs::write(dir.join("f.js"), "function run(i) { return i; }").unwrap();
         let bytes = read_js_package(&path, &|_| Ok(()));

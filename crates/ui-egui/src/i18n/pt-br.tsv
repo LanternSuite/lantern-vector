@@ -5942,7 +5942,7 @@ variable-list-end	{0}, {1}	{0} e {1}
 	Saved {n} files beside {path}	{n} arquivos salvos ao lado de {path}
 	Saved {path}	{path} salvo
 	Saving	Salvando
-	Saving Poster.vectorcraft	Salvando Poster.vectorcraft
+	Saving Poster.lvector	Salvando Poster.lvector
 	Saving recovery data for {}	Salvando dados de recuperação de {}
 	Saving {}	Salvando {}
 	Scatter	Dispersão
@@ -6794,7 +6794,7 @@ mark-style	Japanese	Japonesas
 	Lantern Vector Generic CMYK (SWOP-like)	CMYK Genérico do Lantern Vector (tipo SWOP)
 	Lantern Vector Coated CMYK (FOGRA51)	CMYK Revestido do Lantern Vector (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	CMYK Não Revestido do Lantern Vector (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Amostras do Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Amostras do Lantern Vector (.lvectorswatches)
 	Vertical Area Type	Texto de Área Vertical
 	Vertical Type	Texto Vertical
 	Vertical Type on a Path	Texto Vertical em um Caminho
@@ -7519,7 +7519,7 @@ axis	Y Axis	Eixo Y
 @msg	run(input, params) returned no output object	run(input, params) não retornou nenhum objeto de saída
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" precisa de `script`: o nome do arquivo .js do plug-in, ao lado do manifesto
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` deve ser o nome de um arquivo .js na pasta do manifesto: 1-128 bytes, sem pasta, sem `:`, sem começar com `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` é o texto do script, dado só no JSON que o dataBase64 de plugin.install recebe: um arquivo .vcplugin indica seu script em `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` é o texto do script, dado só no JSON que o dataBase64 de plugin.install recebe: um arquivo .lvectorplugin indica seu script em `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	o manifesto de um plug-in JavaScript indica `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" é para um filtro de objetos (`kind` "filter"), não para `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	um plug-in JavaScript não pode listar a permissão `{name}`: das permissões do host, ele pode listar `progress`
@@ -8447,7 +8447,7 @@ breakText	Glyphs	Glifos
 @msg	its objects are nested too deep ({e})	seus objetos estão aninhados profundamente demais ({e})
 @msg	its tag table lists the `{_1}` tag more than once	sua tabela de tags lista a tag `{_1}` mais de uma vez
 @msg	not a graphic style library: {e}	não é uma biblioteca de estilos gráficos: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	não é uma biblioteca de amostras (.vcswatches ou .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	não é uma biblioteca de amostras (.lvectorswatches ou .gpl)
 @msg	not a swatch library (format `{_1}`)	não é uma biblioteca de amostras (formato `{_1}`)
 @msg	not a swatch library: {e}	não é uma biblioteca de amostras: {e}
 @msg	not an action set file ({e})	não é um arquivo de conjunto de ações ({e})
@@ -9453,7 +9453,7 @@ swatch	Yellow Green	Verde-amarelado
 @msg	`{id}` is no writable format (see document.formats)	`{id}` não é um formato gravável (veja document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` não é uma biblioteca carregada
 @msg	`{file}` has no swatches of its own	`{file}` não tem amostras próprias
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` tem amostras de padrão, que um arquivo .vcswatches não pode conter
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` tem amostras de padrão, que um arquivo .lvectorswatches não pode conter
 @msg	`{key}` has no colours	`{key}` não tem cores
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` contém mais de {MAX_EDIT_WORDS} palavras
 @msg	`{key}` is a design name	`{key}` é o nome de um projeto
@@ -10774,7 +10774,7 @@ swatch	Yellow Green	Verde-amarelado
 @msg	unknown effect `{e}`	efeito desconhecido `{e}`
 @msg	unknown end {e}	end desconhecido {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	flattenerPreset desconhecido `{name}` (High Resolution, Medium Resolution, Low Resolution ou uma salva: veja flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	formato desconhecido `{f}` (vcswatches, gpl, ase ou css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	formato desconhecido `{f}` (lvectorswatches, gpl, ase ou css)
 @msg	unknown from {f}	from desconhecido {f}
 @msg	unknown graph type `{t}`	tipo de gráfico desconhecido `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	cores de grade desconhecidas `{name}` (uma de {_1})

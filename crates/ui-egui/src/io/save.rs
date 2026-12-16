@@ -816,6 +816,13 @@ pub(crate) fn portal_ask_again(app: &mut LanternVectorApp, picked: &str, path: &
 /// a format `keeps` takes. An extension that names another format (`card.svg` for a `.png` file)
 /// is replaced with `ext`, and `.ext` is added to any other path (`v1.2` becomes `v1.2.png`).
 fn with_written_extension(path: &str, ext: &str, keeps: impl Fn(&Format) -> bool) -> String {
+    let has = fileio::extension(path);
+    let native_alias = (ext == lantern_vector_format::EXTENSION && lantern_vector_format::is_native_ext(&has))
+        || (ext == lantern_vector_format::TEMPLATE_EXTENSIONS[0] && lantern_vector_format::TEMPLATE_EXTENSIONS.contains(&has.as_str()));
+    let other_alias = FILE_TYPES.iter().any(|(_, exts)| exts.first().copied() == Some(ext) && exts.contains(&has.as_str()));
+    if has != ext && (native_alias || other_alias) {
+        return std::path::Path::new(path).with_extension(ext).to_string_lossy().into_owned();
+    }
     let written = fileio::format(ext);
     let keeps = |g: &Format| written.is_some_and(|w| w.id == g.id) || keeps(g);
     if !ext.is_empty() && !fileio::extension(path).eq_ignore_ascii_case(ext) && fileio::format_for_name(path).is_some_and(|g| !keeps(g)) {
@@ -864,19 +871,20 @@ pub(super) fn suggested(app: &LanternVectorApp, ext: &str) -> (String, Option<St
 /// The save panel's file type, `(label, extensions)`, for the files `write_named` and
 /// `target_path` write that are not a document format (`fileio::format` has those).
 pub(crate) const FILE_TYPES: &[(&str, &[&str])] = &[
-    ("Swatch libraries", &["vcswatches"]),
+    ("Swatch libraries", &["lvectorswatches", "vcswatches"]),
     ("Swatch libraries", &["gpl"]),
     ("Swatch libraries", &["ase"]),
-    ("Graphic Style Libraries", &[lantern_vector_doc::style_libs::STYLES_EXT]),
+    ("Graphic Style Libraries", lantern_vector_doc::style_libs::STYLES_EXTS),
     ("Libraries", lantern_vector_engine::cmd::library::LIBRARY_EXTS),
     ("Flattener presets", lantern_vector_engine::cmd::flatten::PRESET_EXTS),
     ("PDF presets", lantern_vector_engine::cmd::pdfcmds::PRESET_EXTS),
     ("Perspective grid presets", lantern_vector_engine::cmd::perspgrid::PRESET_EXTS),
     ("Print presets", lantern_vector_engine::cmd::printpresets::PRESET_EXTS),
     ("Tracing presets", lantern_vector_engine::cmd::TRACE_PRESET_EXTS),
-    ("Action sets", &[crate::panels::actions::ACTIONS_EXT]),
+    ("Action sets", &[crate::panels::actions::ACTIONS_EXT, "vcactions"]),
     ("Export presets", fileio::SCREEN_EXPORT_PRESET_EXTS),
     ("Composite fonts", lantern_vector_engine::cmd::compositefonts::EXTS),
+    ("Proof setups", lantern_vector_engine::cmd::colormgmt::proof_file::EXTS),
     ("CSS", &["css"]),
     ("PostScript", &["ps"]),
     ("Preferences", &["json"]),
@@ -889,7 +897,7 @@ fn file_types(ext: &str) -> Vec<FileFilter> {
         return file_asks::filters(&[(f.label, f.extensions)]);
     }
     let ext = ext.trim_start_matches('.').to_ascii_lowercase();
-    let row = FILE_TYPES.iter().find(|(_, exts)| exts.contains(&ext.as_str())).copied();
+    let row = FILE_TYPES.iter().find(|(_, exts)| exts.contains(&ext.as_str())).map(|(label, exts)| (*label, &exts[..1]));
     file_asks::filters(&row.into_iter().collect::<Vec<_>>())
 }
 
@@ -957,11 +965,16 @@ pub fn remember_active_artboard(app: &mut LanternVectorApp) {
 /// A path typed in a save panel: kept when its extension names one of the panel's file types (a
 /// save format, or a template format for Save as Template, `mode`). An extension that names
 /// another format (`card.png`, or `card.ait` in Save As) is replaced with `f`'s, and `f`'s is
-/// added to any other path (`notes.v2` becomes `notes.v2.vectorcraft`).
+/// added to any other path (`notes.v2` becomes `notes.v2.lvector`).
 fn with_save_extension(path: &str, f: &Format, mode: SaveMode) -> String {
     let formats = if mode == SaveMode::Template { TEMPLATE_FORMATS } else { SAVE_FORMATS };
+    let has = fileio::extension(path);
     if fileio::format_for_name(path).is_some_and(|g| !formats.contains(&g.id)) {
         return std::path::Path::new(path).with_extension(f.extensions[0]).to_string_lossy().into_owned();
+    }
+    if (lantern_vector_format::is_native_ext(&has) && has != lantern_vector_format::EXTENSION) || has == "vctemplate" {
+        let ext = fileio::format(&has).map_or(f.extensions[0], |g| g.extensions[0]);
+        return std::path::Path::new(path).with_extension(ext).to_string_lossy().into_owned();
     }
     with_extension(path, f.extensions[0], |g| formats.contains(&g.id))
 }

@@ -11,7 +11,7 @@ use crate::dialogs::action_batch::BatchDialog;
 #[test]
 fn browser_picks_load_and_replace_action_sets_without_a_file_reader() {
     let native = json!({
-        "format": "vcactions", "version": 1, "name": "Browser",
+        "format": "lvectoractions", "version": 1, "name": "Browser",
         "actions": [{"name": "Group", "steps": [{"command": "object.group", "params": {}}]}]
     })
     .to_string();
@@ -19,7 +19,7 @@ fn browser_picks_load_and_replace_action_sets_without_a_file_reader() {
     // AIA's text encoding is not required to be UTF-8.
     aia.extend(b"/note (\xFF)\n");
     for command in [LOAD_SET, REPLACE_SET] {
-        for (name, bytes) in [("Browser.vcactions", native.as_bytes()), ("Browser.aia", aia.as_slice())] {
+        for (name, bytes) in [("Browser.lvectoractions", native.as_bytes()), ("Browser.aia", aia.as_slice())] {
             let mut app = app_with_sets();
             app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
             let picker = crate::tests::picks::scripted(&mut app);
@@ -201,7 +201,7 @@ fn replace_actions_clears_what_named_the_old_sets_and_reads_aia_files() {
     assert_eq!(app.run(REPLACE_SET, json!({ "data": text })).unwrap()["changed"], false, "the same set, shown that way");
     assert_eq!(saved_sets(&app), before, "the set stays");
 
-    let empty = json!({"format": "vcactions", "version": 1, "name": "Empty", "actions": []}).to_string();
+    let empty = json!({"format": "lvectoractions", "version": 1, "name": "Empty", "actions": []}).to_string();
     assert_eq!(app.run(REPLACE_SET, json!({ "data": empty })).unwrap(), json!({"changed": true, "set": 0, "name": "Empty", "actions": 0}));
     assert_eq!(set_names(&app), ["Empty"]);
 
@@ -213,10 +213,10 @@ fn replace_actions_clears_what_named_the_old_sets_and_reads_aia_files() {
     assert_eq!(set_actions(&app, 0)[0].steps, [ActionStep::new("object.group", json!({}))]);
     assert_eq!(app.ui.status, "Loaded “Tidy Up”: 1 step was left out");
 
-    let files = with_files(&mut app, "/sets/unused.vcactions");
-    let odd = json!({"format": "vcactions", "version": 1, "name": "", "actions": [{"name": "A", "steps": [{"command": "example.unknown"}]}]});
-    files.borrow_mut().insert("/sets/Print Jobs.vcactions".into(), odd.to_string().into_bytes());
-    let r = app.run(REPLACE_SET, json!({"path": "/sets/Print Jobs.vcactions"})).unwrap();
+    let files = with_files(&mut app, "/sets/unused.lvectoractions");
+    let odd = json!({"format": "lvectoractions", "version": 1, "name": "", "actions": [{"name": "A", "steps": [{"command": "example.unknown"}]}]});
+    files.borrow_mut().insert("/sets/Print Jobs.lvectoractions".into(), odd.to_string().into_bytes());
+    let r = app.run(REPLACE_SET, json!({"path": "/sets/Print Jobs.lvectoractions"})).unwrap();
     assert_eq!((r["name"].clone(), r["unknownCount"].clone(), r["changed"].clone()), (json!("Print Jobs"), json!(1), json!(true)));
     assert_eq!(set_names(&app), ["Print Jobs"]);
 }
@@ -229,11 +229,11 @@ fn replace_actions_clears_what_named_the_old_sets_and_reads_aia_files() {
 #[test]
 fn replace_actions_refuses_bad_params_bad_files_and_a_running_action() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/missing.vcactions");
-    files.borrow_mut().insert("/sets/empty.vcactions".into(), vec![]);
+    let files = with_files(&mut app, "/sets/missing.lvectoractions");
+    files.borrow_mut().insert("/sets/empty.lvectoractions".into(), vec![]);
     app.ui.action_set = Some("Mine".into());
     let before = saved_sets(&app);
-    let many = json!({"format": "vcactions", "version": 1, "name": "Many", "actions": vec![json!({"name": "A", "steps": []}); 1001]});
+    let many = json!({"format": "lvectoractions", "version": 1, "name": "Many", "actions": vec![json!({"name": "A", "steps": []}); 1001]});
     let eof = "not an action set file (EOF while parsing a value at line 1 column 0)";
     for (p, error) in [
         (json!(1), "the params must be an object, not 1"),
@@ -247,8 +247,8 @@ fn replace_actions_refuses_bad_params_bad_files_and_a_running_action() {
         (json!({"data": many.to_string()}), "the action set file holds more than 1,000 actions"),
         (json!({"data": " ".repeat(files::MAX_SET_FILE + 1)}), "the action set file is larger than 8 MiB"),
         (json!({"data": "/version\n"}), "not an action set file"),
-        (json!({"path": "/sets/empty.vcactions"}), eof),
-        (json!({"path": "/sets/nowhere.vcactions"}), "no such file"),
+        (json!({"path": "/sets/empty.lvectoractions"}), eof),
+        (json!({"path": "/sets/nowhere.lvectoractions"}), "no such file"),
     ] {
         assert_eq!(app.run(REPLACE_SET, p.clone()).unwrap_err(), error, "{p}");
         assert_eq!(saved_sets(&app), before, "{p} changes nothing");
@@ -287,15 +287,15 @@ fn replace_actions_refuses_bad_params_bad_files_and_a_running_action() {
 #[test]
 fn save_actions_and_load_actions_round_trip_a_set() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/Mine.vcactions");
+    let files = with_files(&mut app, "/sets/Mine.lvectoractions");
     assert_eq!(app.run(SAVE_SET, json!({})).unwrap_err(), "no action set to save");
     assert!(files.borrow().is_empty(), "no set is current: nothing to save");
     app.ui.action_set = Some("Mine".into());
     app.run(SAVE_SET, json!({})).unwrap();
     poll_picks(&mut app);
-    let text = String::from_utf8(files.borrow()["/sets/Mine.vcactions"].clone()).unwrap();
+    let text = String::from_utf8(files.borrow()["/sets/Mine.lvectoractions"].clone()).unwrap();
     let v: Value = serde_json::from_str(&text).unwrap();
-    assert_eq!((v["format"].clone(), v["version"].clone(), v["name"].clone()), (json!("vcactions"), json!(1), json!("Mine")));
+    assert_eq!((v["format"].clone(), v["version"].clone(), v["name"].clone()), (json!("lvectoractions"), json!(1), json!("Mine")));
     assert_eq!(v["actions"][1], json!({"name": "Nudge Again", "steps": [{"command": "object.move", "params": {"dx": 1, "dy": 0}}]}));
     app.run(LOAD_SET, json!({})).unwrap();
     poll_picks(&mut app);
@@ -313,18 +313,18 @@ fn save_actions_and_load_actions_round_trip_a_set() {
 #[test]
 fn load_actions_adds_a_set_and_keeps_the_others() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/Other.vcactions");
+    let files = with_files(&mut app, "/sets/Other.lvectoractions");
     assert_eq!(app.run(SAVE_SET, json!({})).unwrap_err(), "no action set to save");
     assert_eq!(app.run(SAVE_SET, json!({"set": 3})).unwrap_err(), "no such action set");
-    assert_eq!(app.run(SAVE_SET, json!({"set": 1, "path": "/sets/kept.vcactions"})).unwrap(), json!({"path": "/sets/kept.vcactions"}));
-    let text = String::from_utf8(files.borrow()["/sets/kept.vcactions"].clone()).unwrap();
+    assert_eq!(app.run(SAVE_SET, json!({"set": 1, "path": "/sets/kept.lvectoractions"})).unwrap(), json!({"path": "/sets/kept.lvectoractions"}));
+    let text = String::from_utf8(files.borrow()["/sets/kept.lvectoractions"].clone()).unwrap();
     app.run(DELETE_SETS, json!({"names": ["Mine"]})).unwrap();
-    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/kept.vcactions"})).unwrap(), json!({"set": 2, "name": "Mine", "actions": 2}));
+    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/kept.lvectoractions"})).unwrap(), json!({"set": 2, "name": "Mine", "actions": 2}));
     assert_eq!(set_names(&app), ["Default Actions", "Other", "Mine"]);
     let unnamed = text.replacen("\"name\": \"Mine\"", "\"name\": \"\"", 1);
-    files.borrow_mut().insert("/sets/Print Jobs.vcactions".into(), unnamed.into_bytes());
-    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/Print Jobs.vcactions"})).unwrap()["name"], json!("Print Jobs"));
-    assert_eq!(app.run(SAVE_SET, json!({"set": 0, "path": "/sets/d.vcactions"})).unwrap(), json!({"path": "/sets/d.vcactions"}));
+    files.borrow_mut().insert("/sets/Print Jobs.lvectoractions".into(), unnamed.into_bytes());
+    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/Print Jobs.lvectoractions"})).unwrap()["name"], json!("Print Jobs"));
+    assert_eq!(app.run(SAVE_SET, json!({"set": 0, "path": "/sets/d.lvectoractions"})).unwrap(), json!({"path": "/sets/d.lvectoractions"}));
     assert_eq!(files::set_file_stem("a/b: c?."), "a-b- c-");
     for (name, stem) in
         [("CON", "CON-"), ("nul", "nul-"), ("Com1.print", "Com1-.print"), ("lpt²", "lpt²-"), ("COM10", "COM10"), ("Console", "Console")]
@@ -340,7 +340,7 @@ fn load_actions_adds_a_set_and_keeps_the_others() {
 #[test]
 fn save_actions_refuses_a_step_that_sets_a_folder_preference() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/x.vcactions");
+    let files = with_files(&mut app, "/sets/x.lvectoractions");
     let step = |command: &str, params: Value| ActionStep::new(command, params);
     let nested = json!({"commands": [{"command": "command.batch", "params": {"commands": [
         {"command": "prefs.set", "params": {"values": {"fontsFolder": "fonts"}}},
@@ -361,7 +361,7 @@ fn save_actions_refuses_a_step_that_sets_a_folder_preference() {
         (vec![step("command.batch", nested)], "fontsFolder"),
     ] {
         edit_set(&mut app, 2, |actions| *actions = vec![Action::new("Scratch", steps)]);
-        let e = app.run(SAVE_SET, json!({"set": 2, "path": "/sets/x.vcactions"})).unwrap_err();
+        let e = app.run(SAVE_SET, json!({"set": 2, "path": "/sets/x.lvectoractions"})).unwrap_err();
         assert_eq!(e, format!("the action “Scratch” sets the folder preference {key}; delete that step to save the set"));
         assert!(files.borrow().is_empty(), "no file is written for {key}");
     }
@@ -371,8 +371,8 @@ fn save_actions_refuses_a_step_that_sets_a_folder_preference() {
         step("x.y", json!({"key": "fontsFolder", "value": "fonts"})),
     ];
     edit_set(&mut app, 2, |actions| *actions = vec![Action::new("Scratch", kept)]);
-    assert_eq!(app.run(SAVE_SET, json!({"set": 2, "path": "/sets/x.vcactions"})).unwrap(), json!({"path": "/sets/x.vcactions"}));
-    assert!(files.borrow().contains_key("/sets/x.vcactions"));
+    assert_eq!(app.run(SAVE_SET, json!({"set": 2, "path": "/sets/x.lvectoractions"})).unwrap(), json!({"path": "/sets/x.lvectoractions"}));
+    assert!(files.borrow().contains_key("/sets/x.lvectoractions"));
 }
 
 /// A file that is not an action set file, or is too large, is refused with a message, and no
@@ -381,24 +381,24 @@ fn save_actions_refuses_a_step_that_sets_a_folder_preference() {
 fn load_actions_refuses_a_file_that_is_not_an_action_set() {
     let mut app = app_with_sets();
     let before = set_names(&app);
-    let many = json!({"format": "vcactions", "version": 1, "name": "Many", "actions": vec![json!({"name": "A", "steps": []}); 1001]});
+    let many = json!({"format": "lvectoractions", "version": 1, "name": "Many", "actions": vec![json!({"name": "A", "steps": []}); 1001]});
     let steps = vec![json!({"command": "object.move"}); 10_001];
-    let long = json!({"format": "vcactions", "version": 1, "name": "Long", "actions": [{"name": "A", "steps": steps}]});
+    let long = json!({"format": "lvectoractions", "version": 1, "name": "Long", "actions": [{"name": "A", "steps": steps}]});
     for (data, want) in [
         (json!("GIMP Palette"), "not an action set file (expected value at line 1 column 1)"),
-        (json!("{\"format\": \"vcstyles\", \"version\": 1, \"name\": \"S\", \"actions\": []}"), "not an action set file"),
+        (json!("{\"format\": \"lvectorstyles\", \"version\": 1, \"name\": \"S\", \"actions\": []}"), "not an action set file"),
         (json!(42), "not an action set file"),
         (json!(many.to_string()), "the action set file holds more than 1,000 actions"),
         (json!(long.to_string()), "an action in the action set file has more than 10,000 steps"),
         (json!(" ".repeat(files::MAX_SET_FILE + 1)), "the action set file is larger than 8 MiB"),
         (
-            json!("{\"format\": \"vcactions\", \"version\": 8, \"name\": \"S\", \"actions\": []}"),
+            json!("{\"format\": \"lvectoractions\", \"version\": 8, \"name\": \"S\", \"actions\": []}"),
             "the action set file needs a later version of Lantern Vector",
         ),
     ] {
         assert_eq!(app.run(LOAD_SET, json!({ "data": data })).unwrap_err(), want);
     }
-    with_files(&mut app, "/sets/missing.vcactions");
+    with_files(&mut app, "/sets/missing.lvectoractions");
     app.run(LOAD_SET, json!({})).unwrap();
     poll_picks(&mut app);
     assert_eq!(app.ui.status, "no such file");
@@ -411,7 +411,7 @@ fn load_actions_refuses_a_file_that_is_not_an_action_set() {
 #[test]
 fn load_actions_reports_steps_with_unknown_commands() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/unused.vcactions");
+    let files = with_files(&mut app, "/sets/unused.lvectoractions");
     let batch = json!({"commands": [{"command": "object.move", "params": {"dx": 1, "dy": 0}}, {"command": "example.unknown.inner"}]});
     let export = json!([
         {"command": "object.move", "params": {"dx": 1, "dy": 0}},
@@ -422,7 +422,7 @@ fn load_actions_reports_steps_with_unknown_commands() {
         {"command": "example.unknown.off", "params": {}, "excluded": true},
     ]);
     let tidy = json!({"name": "Tidy", "steps": [{"command": "object.move", "params": {"dx": 1, "dy": 0}}]});
-    let file = json!({"format": "vcactions", "version": 6, "name": "Print", "actions": [tidy, {"name": "Export", "steps": export}]}).to_string();
+    let file = json!({"format": "lvectoractions", "version": 6, "name": "Print", "actions": [tidy, {"name": "Export", "steps": export}]}).to_string();
     let want = json!([
         {"action": "Export", "actionIndex": 1, "step": 4, "stepIndex": 3, "command": "example.unknown.finish"},
         {"action": "Export", "actionIndex": 1, "step": 5, "stepIndex": 4, "batchStep": 2, "command": "example.unknown.inner"},
@@ -435,8 +435,8 @@ fn load_actions_reports_steps_with_unknown_commands() {
     assert_eq!(loaded.steps.len(), 6, "every step is kept");
     assert_eq!(loaded.steps[3], ActionStep::new("example.unknown.finish", json!({"x": [1, 2]})), "with its params");
     assert_eq!(loaded.disabled, BTreeSet::from([5]));
-    files.borrow_mut().insert("/sets/Print.vcactions".into(), file.into_bytes());
-    let r = app.run(LOAD_SET, json!({"path": "/sets/Print.vcactions"})).unwrap();
+    files.borrow_mut().insert("/sets/Print.lvectoractions".into(), file.into_bytes());
+    let r = app.run(LOAD_SET, json!({"path": "/sets/Print.lvectoractions"})).unwrap();
     assert_eq!((r["name"].clone(), r["unknownCommands"].clone(), r["unknownCount"].clone()), (json!("Print 2"), want, json!(3)));
     let saved = set_file(&app, 4);
     assert!(saved.contains("example.unknown.finish") && saved.contains("example.unknown.inner"), "Save Actions… writes them back");
@@ -444,7 +444,7 @@ fn load_actions_reports_steps_with_unknown_commands() {
     let known = set_file(&app, 1);
     assert_eq!(app.run(LOAD_SET, json!({"data": known})).unwrap(), json!({"set": 5, "name": "Mine 2", "actions": 2}));
     assert_eq!(app.ui.status, "", "no message for a set whose commands are all known");
-    let empty = json!({"format": "vcactions", "version": 1, "name": "Empty", "actions": []}).to_string();
+    let empty = json!({"format": "lvectoractions", "version": 1, "name": "Empty", "actions": []}).to_string();
     assert_eq!(app.run(LOAD_SET, json!({"data": empty})).unwrap(), json!({"set": 6, "name": "Empty", "actions": 0}));
     assert_eq!(app.ui.status, "");
 }
@@ -457,12 +457,12 @@ fn load_actions_reports_steps_with_unknown_commands() {
 fn load_actions_bounds_what_it_reports_of_unknown_commands() {
     let mut app = app_with_sets();
     let steps = vec![json!({"command": "example.unknown"}); 1001];
-    let many = json!({"format": "vcactions", "version": 1, "name": "Many", "actions": [{"name": "A", "steps": steps}]});
+    let many = json!({"format": "lvectoractions", "version": 1, "name": "Many", "actions": [{"name": "A", "steps": steps}]});
     let r = app.run(LOAD_SET, json!({"data": many.to_string()})).unwrap();
     assert_eq!((r["unknownCommands"].as_array().map(Vec::len), r["unknownCount"].clone()), (Some(1000), json!(1001)));
     assert_eq!(r["unknownCommands"][999], json!({"action": "A", "actionIndex": 0, "step": 1000, "stepIndex": 999, "command": "example.unknown"}));
     let (name, id) = ("Odd\u{1b}[31m\nname", format!("example.\r\n{}", "x".repeat(200)));
-    let odd = json!({"format": "vcactions", "version": 1, "name": "Odd", "actions": [{"name": name, "steps": [{"command": id}]}]});
+    let odd = json!({"format": "lvectoractions", "version": 1, "name": "Odd", "actions": [{"name": name, "steps": [{"command": id}]}]});
     let r = app.run(LOAD_SET, json!({"data": odd.to_string()})).unwrap();
     assert_eq!((r["unknownCommands"][0]["action"].clone(), r["unknownCommands"][0]["command"].clone()), (json!(name), json!(id)));
     assert_eq!(set_actions(&app, set_names(&app).len() - 1)[0].steps[0].command, id, "the set keeps the id");
@@ -478,9 +478,9 @@ fn load_actions_bounds_what_it_reports_of_unknown_commands() {
 #[test]
 fn load_actions_reads_a_file_no_further_than_one_byte_past_its_limit() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/big.vcactions");
-    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/small.vcactions"})).unwrap();
-    files.borrow_mut().insert("/sets/big.vcactions".into(), vec![b' '; files::MAX_SET_FILE + 100]);
+    let files = with_files(&mut app, "/sets/big.lvectoractions");
+    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/small.lvectoractions"})).unwrap();
+    files.borrow_mut().insert("/sets/big.lvectoractions".into(), vec![b' '; files::MAX_SET_FILE + 100]);
     app.services.read = Some(Box::new(|_: &str| Err("the whole file was read".to_string())));
     let asked = std::rc::Rc::new(std::cell::RefCell::new(vec![]));
     let (f, a) = (files.clone(), asked.clone());
@@ -490,9 +490,9 @@ fn load_actions_reads_a_file_no_further_than_one_byte_past_its_limit() {
         Ok(bytes.into_iter().take(max).collect())
     }));
     let before = set_names(&app);
-    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/big.vcactions"})).unwrap_err(), "the action set file is larger than 8 MiB");
+    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/big.lvectoractions"})).unwrap_err(), "the action set file is larger than 8 MiB");
     assert_eq!(set_names(&app), before, "no set added");
-    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/small.vcactions"})).unwrap()["name"], json!("Mine 2"));
+    assert_eq!(app.run(LOAD_SET, json!({"path": "/sets/small.lvectoractions"})).unwrap()["name"], json!("Mine 2"));
     assert_eq!(*asked.borrow(), [files::MAX_SET_FILE + 1; 2], "each read stops one byte past the limit");
 }
 
@@ -780,9 +780,9 @@ fn another_apps_set_saves_and_loads_back_with_its_excluded_steps() {
 #[test]
 fn save_actions_does_not_write_a_set_load_actions_refuses() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/none.vcactions");
+    let files = with_files(&mut app, "/sets/none.lvectoractions");
     edit_set(&mut app, 2, |actions| *actions = empty_actions(1001));
-    let r = app.run(SAVE_SET, json!({"set": 2, "path": "/sets/big.vcactions"}));
+    let r = app.run(SAVE_SET, json!({"set": 2, "path": "/sets/big.lvectoractions"}));
     assert_eq!(r.unwrap_err(), "the action set file holds more than 1,000 actions");
     assert!(files.borrow().is_empty(), "nothing written");
 }
@@ -793,15 +793,15 @@ fn save_actions_does_not_write_a_set_load_actions_refuses() {
 #[test]
 fn save_actions_saves_the_set_it_was_chosen_for() {
     let mut app = app_with_sets();
-    let files = with_files(&mut app, "/sets/x.vcactions");
+    let files = with_files(&mut app, "/sets/x.lvectoractions");
     app.run(SAVE_SET, json!({"name": "Other"})).unwrap();
     app.run(DELETE_SETS, json!({"names": ["Mine"]})).unwrap();
     push_set(&mut app, "Third", vec![]);
     app.ui.action_set = Some("Third".into());
     poll_picks(&mut app);
-    let v: Value = serde_json::from_slice(&files.borrow()["/sets/x.vcactions"]).unwrap();
+    let v: Value = serde_json::from_slice(&files.borrow()["/sets/x.lvectoractions"]).unwrap();
     assert_eq!(v["name"], json!("Other"), "the set chosen, not the current one");
-    assert_eq!(app.run(SAVE_SET, json!({"name": "Mine", "set": 0, "path": "/sets/y.vcactions"})).unwrap_err(), "no such action set");
+    assert_eq!(app.run(SAVE_SET, json!({"name": "Mine", "set": 0, "path": "/sets/y.lvectoractions"})).unwrap_err(), "no such action set");
 }
 
 /// A saved `automaticAlignTo` that is not true or false loads as false, and the rest of the
@@ -834,7 +834,7 @@ fn a_saved_view_step_survives_as_version_6() {
     for params in [json!(5), json!([1]), json!(null)] {
         let step = json!({"command": "view.zoomIn", "params": params});
         for step in [step.clone(), json!({"command": "command.batch", "params": {"commands": [step]}})] {
-            let bad = json!({"format": "vcactions", "version": 6, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
+            let bad = json!({"format": "lvectoractions", "version": 6, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
             assert_eq!(files::read_set(&bad.to_string(), "Test").unwrap_err(), "not an action set file", "{step}");
         }
     }
@@ -863,7 +863,7 @@ fn a_saved_select_path_step_survives_and_a_damaged_one_is_refused() {
     {
         let bad = json!({"command": SELECT_PATH_STEP, "params": params});
         for s in [bad.clone(), json!({"command": "command.batch", "params": {"commands": [bad]}})] {
-            let file = json!({"format": "vcactions", "version": 5, "name": "Bad", "actions": [{"name": "A", "steps": [s]}]});
+            let file = json!({"format": "lvectoractions", "version": 5, "name": "Bad", "actions": [{"name": "A", "steps": [s]}]});
             assert_eq!(files::read_set(&file.to_string(), "Test").unwrap_err(), "not an action set file", "{s}");
         }
     }
@@ -939,19 +939,19 @@ fn a_saved_stop_survives_and_older_files_still_load() {
     assert_eq!(serde_json::from_str::<Value>(&without).unwrap()["version"], json!(1), "a set with no stop stays version 1");
     for version in [1, 2] {
         let old =
-            json!({"format": "vcactions", "version": version, "name": "Old", "actions": [{"name": "A", "steps": [{"command": "object.move"}]}]});
+            json!({"format": "lvectoractions", "version": version, "name": "Old", "actions": [{"name": "A", "steps": [{"command": "object.move"}]}]});
         assert_eq!(files::read_set(&old.to_string(), "Test").unwrap().1[0].steps.len(), 1, "version {version}");
     }
-    let later = json!({"format": "vcactions", "version": 8, "name": "New", "actions": []});
+    let later = json!({"format": "lvectoractions", "version": 8, "name": "New", "actions": []});
     assert_eq!(files::read_set(&later.to_string(), "Test").unwrap_err(), "the action set file needs a later version of Lantern Vector");
     for params in [json!({"message": 5}), json!({"allowContinue": "yes"}), json!(42)] {
         let stop = json!({"command": "action.stop", "params": params});
         for step in [stop.clone(), json!({"command": "command.batch", "params": {"commands": [stop]}})] {
-            let bad = json!({"format": "vcactions", "version": 3, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
+            let bad = json!({"format": "lvectoractions", "version": 3, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
             assert_eq!(files::read_set(&bad.to_string(), "Test").unwrap_err(), "not an action set file", "{step}");
         }
     }
-    let bare = json!({"format": "vcactions", "version": 3, "name": "Bare", "actions": [{"name": "A", "steps": [{"command": "action.stop"}]}]});
+    let bare = json!({"format": "lvectoractions", "version": 3, "name": "Bare", "actions": [{"name": "A", "steps": [{"command": "action.stop"}]}]});
     assert!(files::read_set(&bare.to_string(), "Test").is_ok(), "a stop may leave its params out");
     let nested = json!({"commands": [{"command": "action.stop", "params": {"message": "Inner"}}]});
     let set = [action("A", &[("command.batch", nested)])];
@@ -979,7 +979,7 @@ fn a_saved_select_object_step_survives_and_bad_ones_are_refused() {
     for params in [json!({}), json!({"note": "  "}), json!({"note": 5}), json!({"note": "a", "caseSensitive": 1}), json!(null), json!(42)] {
         let step = json!({"command": "select.byNote", "params": params});
         for step in [step.clone(), json!({"command": "command.batch", "params": {"commands": [step]}})] {
-            let bad = json!({"format": "vcactions", "version": 4, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
+            let bad = json!({"format": "lvectoractions", "version": 4, "name": "Bad", "actions": [{"name": "A", "steps": [step]}]});
             assert_eq!(files::read_set(&bad.to_string(), "Test").unwrap_err(), "not an action set file", "{step}");
         }
     }

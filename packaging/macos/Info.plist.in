@@ -90,7 +90,7 @@
     </dict>
     <dict>
       <key>CFBundleTypeName</key><string>Lantern Vector Template</string>
-      <key>CFBundleTypeExtensions</key><array><string>vctemplate</string></array>
+      <key>LSItemContentTypes</key><array><string>io.github.bluetwinklez.lantern-vector.template</string></array>
       <key>CFBundleTypeRole</key><string>Editor</string>
       <key>LSHandlerRank</key><string>Owner</string>
     </dict>
@@ -148,7 +148,7 @@
     </dict>
   </array>
 
-  <!-- Lantern Vector's own format (.drawcraft is its name from before the rename). -->
+  <!-- Native documents and templates, including their legacy extensions. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
@@ -166,9 +166,21 @@
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
-        <array><string>vectorcraft</string><string>drawcraft</string></array>
+        <array><string>lvector</string><string>vectorcraft</string><string>drawcraft</string></array>
         <key>public.mime-type</key>
-        <array><string>application/x-vectorcraft</string></array>
+        <array><string>application/x-lantern-vector</string><string>application/x-vectorcraft</string></array>
+      </dict>
+    </dict>
+    <dict>
+      <key>UTTypeIdentifier</key><string>io.github.bluetwinklez.lantern-vector.template</string>
+      <key>UTTypeDescription</key><string>Lantern Vector Template</string>
+      <key>UTTypeConformsTo</key><array><string>io.github.bluetwinklez.lantern-vector.document</string></array>
+      <key>UTTypeTagSpecification</key>
+      <dict>
+        <key>public.filename-extension</key>
+        <array><string>lvectortpl</string><string>vctemplate</string></array>
+        <key>public.mime-type</key>
+        <array><string>application/x-lantern-vector-template</string><string>application/x-vectorcraft-template</string></array>
       </dict>
     </dict>
   </array>

@@ -3559,7 +3559,7 @@ digits	Malayalam	马拉雅拉姆数字
 	Saves the current bars, toolbar and panel layout.	保存当前的栏、工具栏和面板布局。
 	Save…	存储…
 	Saving	正在存储
-	Saving Poster.vectorcraft	正在存储 Poster.vectorcraft
+	Saving Poster.lvector	正在存储 Poster.lvector
 	Saving recovery data for {}	正在存储 {} 的恢复数据
 	Saving {}	正在存储 {}
 	Scale	缩放
@@ -6130,7 +6130,7 @@ liquify-list-end	{0}, {1}	{0}和{1}
 	GIF, 128 colours	GIF，128 色
 	Selected Styles Only (0)	仅所选样式 (0)
 	Selected Swatches Only (0)	仅所选色板 (0)
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector 色板 (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector 色板 (.lvectorswatches)
 	Social	社交
 	Exact	精确
 	Visible & Printable Layers	可见且可打印的图层
@@ -7453,7 +7453,7 @@ axis	Y Axis	Y 轴
 @msg	run(input, params) returned no output object	run(input, params) 未返回输出对象
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" 需要 `script`：清单旁边增效工具 .js 文件的名称
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` 必须是清单所在文件夹中 .js 文件的名称：1-128 字节，不含文件夹，不含 `:`，不以 `.` 开头
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` 是脚本的文本，只在 plugin.install 的 dataBase64 接受的 JSON 中给出：.vcplugin 文件在 `script` 中指定其脚本
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` 是脚本的文本，只在 plugin.install 的 dataBase64 接受的 JSON 中给出：.lvectorplugin 文件在 `script` 中指定其脚本
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript 增效工具的清单指定 `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" 用于对象滤镜（`kind` "filter"），而不是 `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript 增效工具不能列出权限 `{name}`：在主机的权限中，它可以列出 `progress`
@@ -9454,7 +9454,7 @@ breakText	Glyphs	字形
 @msg	`{id}` is no writable format (see document.formats)	`{id}` 不是可写入的格式 (参见 document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` 不是已载入的库
 @msg	`{file}` has no swatches of its own	`{file}` 没有自己的色板
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` 含有图案色板，.vcswatches 文件无法保存
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` 含有图案色板，.lvectorswatches 文件无法保存
 @msg	`{key}` has no colours	`{key}` 中没有颜色
 @msg	`{key}` is a design name	`{key}` 是设计名称
 @msg	`{key}` is a design name or a list of them	`{key}` 是一个设计名称或设计名称的列表
@@ -10507,7 +10507,7 @@ breakText	Glyphs	字形
 @msg	unknown effect `{e}`	未知的效果 `{e}`
 @msg	unknown end {e}	未知的端点 {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	未知的 flattenerPreset `{name}` (应为 High Resolution、Medium Resolution、Low Resolution 或已保存的预设：参见 flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	未知的格式 `{f}` (vcswatches、gpl、ase 或 css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	未知的格式 `{f}` (lvectorswatches、gpl、ase 或 css)
 @msg	unknown from {f}	未知的 from {f}
 @msg	unknown graph type `{t}`	未知的图表类型 `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	未知的网格颜色 `{name}` (应为 {_1} 之一)
@@ -10734,7 +10734,7 @@ breakText	Glyphs	字形
 @msg	its objects are nested too deep ({e})	其对象嵌套过深 ({e})
 @msg	its tag table lists the `{_1}` tag more than once	其标签表多次列出 `{_1}` 标签
 @msg	not a graphic style library: {e}	不是图形样式库：{e}
-@msg	not a swatch library (.vcswatches or .gpl)	不是色板库 (.vcswatches 或 .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	不是色板库 (.lvectorswatches 或 .gpl)
 @msg	not a swatch library (format `{_1}`)	不是色板库 (格式为 `{_1}`)
 @msg	not a swatch library: {e}	不是色板库：{e}
 @msg	not an action set file ({e})	不是动作组文件 ({e})

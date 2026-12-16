@@ -1663,7 +1663,7 @@ fn randomize(app: &mut LanternVectorApp, d: &mut Fields, sb: bool) {
     }
 }
 
-/// Other Library…: import a library (.ase, .acb, .gpl, .vcswatches or a document's swatches) and
+/// Other Library…: import a library (.ase, .acb, .gpl, .lvectorswatches or a document's swatches) and
 /// limit to it.
 fn pick_library(app: &mut LanternVectorApp, opening: Arc<()>) {
     // A loaded library belongs to the session. The Limit to Library choice belongs to the opening that asked.
@@ -3864,7 +3864,7 @@ mod tests {
         let data =
             app.run("swatch.library.save", json!({"names": ["Cancel Ink"], "name": "Cancel Inks"})).unwrap()["data"].as_str().unwrap().to_owned();
         let library =
-            app.run("swatch.library.load", json!({"data": data, "name": "cancel-inks.vcswatches"})).unwrap()["library"].as_str().unwrap().to_owned();
+            app.run("swatch.library.load", json!({"data": data, "name": "cancel-inks.lvectorswatches"})).unwrap()["library"].as_str().unwrap().to_owned();
         app.run("swatch.delete", json!({"names": ["Cancel Ink"]})).unwrap();
         let id = app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 20, "height": 20})).unwrap()["id"].clone();
         app.run("paint.setFill", json!({"ids": [id], "color": lab})).unwrap();
@@ -4698,7 +4698,7 @@ mod tests {
             app.run("swatch.new", json!({"name": "Light Ink", "color": "cmyk 0 50 0 0", "spot": true})).unwrap();
             let mut tint = app.session.doc().unwrap().doc.swatch("Light Ink").unwrap().clone();
             let data = app.run("swatch.library.save", json!({"names": ["Light Ink"], "name": "Light Inks"})).unwrap()["data"].clone();
-            let lib = app.run("swatch.library.load", json!({"data": data, "name": "light.vcswatches"})).unwrap()["library"].clone();
+            let lib = app.run("swatch.library.load", json!({"data": data, "name": "light.lvectorswatches"})).unwrap()["library"].clone();
             app.run("swatch.delete", json!({"names": ["Light Ink"]})).unwrap();
             let snapped = Color::cmyk(0.0, 0.5, 0.0, 0.0);
             tint.name = "Palette Tint".into();
@@ -4742,7 +4742,7 @@ mod tests {
         let lab = json!({"l": 50, "a": 60, "b": -20});
         app.run("swatch.new", json!({"name": "Lab Ink", "color": lab, "spot": true})).unwrap();
         let data = app.run("swatch.library.save", json!({"names": ["Lab Ink"], "name": "Inks"})).unwrap()["data"].as_str().unwrap().to_string();
-        let lib = app.run("swatch.library.load", json!({"data": data, "name": "inks.vcswatches"})).unwrap()["library"].as_str().unwrap().to_string();
+        let lib = app.run("swatch.library.load", json!({"data": data, "name": "inks.lvectorswatches"})).unwrap()["library"].as_str().unwrap().to_string();
         app.run("swatch.delete", json!({"names": ["Lab Ink"]})).unwrap();
         app.run("swatch.spotOptions", json!({"useLab": false})).unwrap();
         let id = app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 20, "height": 20})).unwrap()["id"].clone();

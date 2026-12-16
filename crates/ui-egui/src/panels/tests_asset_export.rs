@@ -263,7 +263,7 @@ fn the_preset_menu_applies_saves_and_lists_presets() {
     assert!(preset_checked(&p, "Mine"), "the menu checks the saved preset");
     // A preset file opened while the panel shows (the web's Import) is in its menu.
     let data = run(&p, "document.exportPresets.export", json!({"names": ["Mine"]}))["data"].as_str().unwrap().to_string();
-    crate::io::open_bytes(&mut p.app(), "pack.vcexportpresets", data.as_bytes(), None).unwrap();
+    crate::io::open_bytes(&mut p.app(), "pack.lvectorexportpresets", data.as_bytes(), None).unwrap();
     assert!(has_row(&p, APPLY_PRESET, json!({"name": "Mine 2"})));
     // A mobile preset with no sub-folders is saved again with no sub-folders.
     run(&p, "document.exportPresets.save", json!({"name": "Flat", "settings": {"preset": "mobile", "folders": "none"}}));
@@ -437,7 +437,7 @@ fn the_preset_menu_saves_changes_and_opens_import_and_export() {
     save_changes(&p);
     assert_eq!(saved_preset(&p, "Pack")["formats"][0]["format"], "png");
     run(&p, "ui.assetExport.exportPreset", json!({}));
-    assert_eq!(log.borrow()[0].0, "Pack.vcexportpresets");
+    assert_eq!(log.borrow()[0].0, "Pack.lvectorexportpresets");
     run(&p, "ui.assetExport.importPreset", json!({}));
     assert_eq!(picker.requests().len(), 1, "Import Preset… asks for a file");
 }

@@ -206,7 +206,7 @@ fn print_presets_difference_caption_uses_the_visible_default_name() {
 fn presets_files_import_and_export() {
     let dir = std::env::temp_dir().join(format!("vc-printpresets-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("mine.vcprintpresets").to_string_lossy().to_string();
+    let file = dir.join("mine.lvectorprintpresets").to_string_lossy().to_string();
     let mut app = new_app(Default::default());
     let picker = crate::tests_picks::scripted(&mut app);
     app.services.write = Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string())));
@@ -215,7 +215,7 @@ fn presets_files_import_and_export() {
     pump(&mut app);
     press(&mut app, ManagerAction::Export);
     // The save panel suggests the preset's name.
-    assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.vcprintpresets"));
+    assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.lvectorprintpresets"));
     picker.answer_saved(&file, None);
     let ctx = app.ui_ctx.clone().expect("the test app has a window");
     crate::tests_picks::poll(&mut app, &ctx);
@@ -230,7 +230,7 @@ fn presets_files_import_and_export() {
     app.run("ui.printPresetsDialog", json!({"selected": DEFAULT_PRESET})).unwrap();
     pump(&mut app);
     press(&mut app, ManagerAction::Export);
-    assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Default.vcprintpresets"));
+    assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Default.lvectorprintpresets"));
     picker.cancel();
     let _ = std::fs::remove_dir_all(dir);
 }

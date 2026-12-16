@@ -240,7 +240,7 @@ fn delete_selects_the_next_saved_preset_then_default() {
 fn import_asks_before_replacing_saved_presets() {
     let dir = std::env::temp_dir().join(format!("vc-tracing-presets-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("mine.vctracepresets").to_string_lossy().to_string();
+    let file = dir.join("mine.lvectortracepresets").to_string_lossy().to_string();
     let services = crate::Services {
         write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))),
         read: Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string()))),
@@ -271,7 +271,7 @@ fn import_asks_before_replacing_saved_presets() {
     // Replace acts on the contents the question was asked about, though the file changed since.
     open_path(&mut app, &file).unwrap();
     let changed =
-        r#"{"format": "vctracepresets", "version": 1, "presets": [{"name": "Poster", "params": {"noise": 3}}, {"name": "Extra", "params": {}}]}"#;
+        r#"{"format": "lvectortracepresets", "version": 1, "presets": [{"name": "Poster", "params": {"noise": 3}}, {"name": "Extra", "params": {}}]}"#;
     std::fs::write(&file, changed).unwrap();
     pass(&mut app, &ctx);
     app.dialogs().unwrap().with(|h| {
@@ -310,8 +310,8 @@ fn delayed_import_keeps_the_reopened_tracing_preset_managers_selection() {
     assert!(dialogs.with(|host| host.cancel::<Manager>(&ctx)));
     app.run("ui.tracingPresetsDialog", json!({"selected": "6 Colors"})).unwrap();
     let contents =
-        br#"{"format": "vctracepresets", "version": 1, "presets": [{"name": "Poster", "params": {"noise": 40}}, {"name": "Ink", "params": {}}]}"#;
-    assert!(files.answer(Picked::Contents(vec![("picked.vctracepresets".into(), contents.to_vec())])).is_some());
+        br#"{"format": "lvectortracepresets", "version": 1, "presets": [{"name": "Poster", "params": {"noise": 40}}, {"name": "Ink", "params": {}}]}"#;
+    assert!(files.answer(Picked::Contents(vec![("picked.lvectortracepresets".into(), contents.to_vec())])).is_some());
     crate::file_asks::poll(&mut app);
     pass(&mut app, &ctx);
     assert_eq!(saved_names(&app), ["Poster", "Ink"], "the requested import still adds new presets");
@@ -328,8 +328,8 @@ fn delayed_import_keeps_the_reopened_tracing_preset_managers_selection() {
     assert_eq!(selected(&app).as_deref(), Some("6 Colors"), "Replace leaves the reopened manager's selection alone");
 
     press(&mut app, &ctx, Action::Import);
-    let current_pick = br#"{"format": "vctracepresets", "version": 1, "presets": [{"name": "Graphite", "params": {}}]}"#;
-    assert!(files.answer(Picked::Contents(vec![("current.vctracepresets".into(), current_pick.to_vec())])).is_some());
+    let current_pick = br#"{"format": "lvectortracepresets", "version": 1, "presets": [{"name": "Graphite", "params": {}}]}"#;
+    assert!(files.answer(Picked::Contents(vec![("current.lvectortracepresets".into(), current_pick.to_vec())])).is_some());
     crate::file_asks::poll(&mut app);
     pass(&mut app, &ctx);
     assert_eq!(selected(&app).as_deref(), Some("Graphite"), "the current manager selects the preset it imported");
@@ -339,10 +339,10 @@ fn delayed_import_keeps_the_reopened_tracing_preset_managers_selection() {
 fn a_file_with_a_fault_changes_nothing() {
     let dir = std::env::temp_dir().join(format!("vc-tracing-presets-bad-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("bad.vctracepresets");
+    let file = dir.join("bad.lvectortracepresets");
     std::fs::write(
         &file,
-        r#"{"format": "vctracepresets", "version": 1, "presets": [{"name": "Fine", "params": {}}, {"name": "Default", "params": {}}]}"#,
+        r#"{"format": "lvectortracepresets", "version": 1, "presets": [{"name": "Fine", "params": {}}, {"name": "Default", "params": {}}]}"#,
     )
     .unwrap();
     // The file is read no further than one byte past the limit.
@@ -365,7 +365,7 @@ fn a_file_with_a_fault_changes_nothing() {
     let big = vec![b' '; TRACE_PRESET_MAX_BYTES + 1];
     let e = open_file(&mut app, &big).unwrap_err();
     assert!(e.contains("tracing presets file is larger than 4 MiB"), "{e}");
-    let big_file = dir.join("big.vctracepresets");
+    let big_file = dir.join("big.lvectortracepresets");
     std::fs::write(&big_file, &big).unwrap();
     let e = open_path(&mut app, &big_file.to_string_lossy()).unwrap_err();
     assert!(e.contains("tracing presets file is larger than 4 MiB"), "{e}");
@@ -379,9 +379,9 @@ fn a_file_with_a_fault_changes_nothing() {
 fn an_opened_file_is_read_no_further_than_the_limit() {
     let dir = std::env::temp_dir().join(format!("vc-tracing-presets-open-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let fine = dir.join("fine.vctracepresets");
-    std::fs::write(&fine, r#"{"format": "vctracepresets", "version": 1, "presets": [{"name": "Fine", "params": {}}]}"#).unwrap();
-    let big = dir.join("big.vctracepresets");
+    let fine = dir.join("fine.lvectortracepresets");
+    std::fs::write(&fine, r#"{"format": "lvectortracepresets", "version": 1, "presets": [{"name": "Fine", "params": {}}]}"#).unwrap();
+    let big = dir.join("big.lvectortracepresets");
     std::fs::write(&big, vec![b' '; TRACE_PRESET_MAX_BYTES + 1]).unwrap();
     let read_head = |p: &str, max: usize| {
         use std::io::Read as _;

@@ -122,9 +122,9 @@ fn shortcut_precedence_preferences_and_files_retain_action_keys() {
     let saved = serde_json::to_value(&app.ui).unwrap();
     let restored = serde_json::from_value::<crate::UiState>(saved).unwrap().sanitized();
     assert_eq!(keys_of(&restored.actions, 1)[0], Some(key));
-    let _files = with_files(&mut app, "/sets/Mine.vcactions");
-    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/Mine.vcactions"})).unwrap();
-    app.run(LOAD_SET, json!({"path": "/sets/Mine.vcactions"})).unwrap();
+    let _files = with_files(&mut app, "/sets/Mine.lvectoractions");
+    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/Mine.lvectoractions"})).unwrap();
+    app.run(LOAD_SET, json!({"path": "/sets/Mine.lvectoractions"})).unwrap();
     assert_eq!(keys_of(&app.ui.actions, set_names(&app).len() - 1)[0], Some(key));
 }
 
@@ -281,28 +281,28 @@ fn function_keys_and_colors_are_kept_with_the_preferences_and_in_set_files() {
     let restored = serde_json::from_value::<crate::state::UiState>(odd).unwrap();
     let a = action_at(&restored.actions, 1, 0);
     assert_eq!((a.name.as_str(), model::function_key(a), a.color), ("Nudge", None, ActionColor::None), "values that are not one load as none");
-    let files = with_files(&mut app, "/sets/Mine.vcactions");
-    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/Mine.vcactions"})).unwrap();
-    let v: Value = serde_json::from_slice(&files.borrow()["/sets/Mine.vcactions"]).unwrap();
+    let files = with_files(&mut app, "/sets/Mine.lvectoractions");
+    app.run(SAVE_SET, json!({"set": 1, "path": "/sets/Mine.lvectoractions"})).unwrap();
+    let v: Value = serde_json::from_slice(&files.borrow()["/sets/Mine.lvectoractions"]).unwrap();
     assert_eq!(
         (v["version"].clone(), v["actions"][0]["key"].clone(), v["actions"][0]["color"].clone()),
         (json!(1), first["key"].clone(), json!("violet"))
     );
-    app.run(LOAD_SET, json!({"path": "/sets/Mine.vcactions"})).unwrap();
+    app.run(LOAD_SET, json!({"path": "/sets/Mine.lvectoractions"})).unwrap();
     let loaded = action_at(&app.ui.actions, 3, 0);
     assert_eq!((model::function_key(loaded), loaded.color), (Some(k), ActionColor::Violet));
     let names = set_names(&app);
     app.run(DELETE_SETS, json!({"names": [names[1], names[3]]})).unwrap();
-    app.run(LOAD_SET, json!({"path": "/sets/Mine.vcactions"})).unwrap();
+    app.run(LOAD_SET, json!({"path": "/sets/Mine.lvectoractions"})).unwrap();
     assert_eq!(keys_of(&app.ui.actions, 2)[0], Some(k), "a free key loads with its action");
-    let plain = json!({"format": "vcactions", "version": 1, "name": "P", "actions": [{"name": "A", "steps": []}]});
+    let plain = json!({"format": "lvectoractions", "version": 1, "name": "P", "actions": [{"name": "A", "steps": []}]});
     app.run(LOAD_SET, json!({"data": plain.to_string()})).unwrap();
     let a = action_at(&app.ui.actions, 3, 0);
     assert_eq!((model::function_key(a), a.color), (None, ActionColor::None), "a file without them loads none");
     set_duplicate(&mut app, "Cmd+Shift+F13");
     let names = set_names(&app);
     app.run(DELETE_SETS, json!({"names": [names[2]]})).unwrap();
-    app.run(LOAD_SET, json!({"path": "/sets/Mine.vcactions"})).unwrap();
+    app.run(LOAD_SET, json!({"path": "/sets/Mine.lvectoractions"})).unwrap();
     let a = action_at(&app.ui.actions, set_names(&app).len() - 1, 0);
     assert_eq!((model::function_key(a), a.color), (Some(k), ActionColor::Violet));
 }

@@ -3738,7 +3738,7 @@ digits	Malayalam	Малаялам
 	Saves the current bars, toolbar and panel layout.	Зберігає поточне розташування панелей, панелі інструментів та панелей.
 	Save…	Зберегти…
 	Saving	Збереження
-	Saving Poster.vectorcraft	Збереження Poster.vectorcraft
+	Saving Poster.lvector	Збереження Poster.lvector
 	Saving recovery data for {}	Збереження даних відновлення для {}
 	Saving {}	Збереження {}
 	Scale	Масштабувати
@@ -7222,7 +7222,7 @@ axis	Y Axis	Вісь Y
 @msg	run(input, params) returned no output object	run(input, params) не повернула об’єкт виводу
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	для `runtime` "js" потрібен `script`: ім’я файлу .js модуля поруч із маніфестом
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` має бути ім’ям файлу .js у теці маніфесту: 1-128 байтів, без теки, без `:`, не починаючись із `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` містить текст скрипту й задається лише в JSON, який приймає dataBase64 команди plugin.install: файл .vcplugin називає свій скрипт у `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` містить текст скрипту й задається лише в JSON, який приймає dataBase64 команди plugin.install: файл .lvectorplugin називає свій скрипт у `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	маніфест модуля JavaScript задає `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" призначено для фільтра об’єктів (`kind` "filter"), а не для `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	модуль JavaScript не може перелічувати дозвіл `{name}`: із дозволів хоста він може перелічити `progress`
@@ -8536,7 +8536,7 @@ breakText	Glyphs	Гліфи
 @msg	its objects are nested too deep ({e})	його об’єкти мають завелику вкладеність ({e})
 @msg	its tag table lists the `{_1}` tag more than once	його таблиця тегів містить тег `{_1}` більше одного разу
 @msg	not a graphic style library: {e}	це не бібліотека графічних стилів: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	це не бібліотека зразків (.vcswatches або .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	це не бібліотека зразків (.lvectorswatches або .gpl)
 @msg	not a swatch library (format `{_1}`)	це не бібліотека зразків (формат `{_1}`)
 @msg	not a swatch library: {e}	це не бібліотека зразків: {e}
 @msg	not an action set file ({e})	це не файл набору дій ({e})
@@ -9032,7 +9032,7 @@ breakText	Glyphs	Гліфи
 @msg	`{id}` is no writable format (see document.formats)	`{id}` не є форматом, доступним для запису (див. document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` не є завантаженою бібліотекою
 @msg	`{file}` has no swatches of its own	у `{file}` немає власних зразків
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	у `{_1}` є зразки візерунків, яких файл .vcswatches не може містити
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	у `{_1}` є зразки візерунків, яких файл .lvectorswatches не може містити
 @msg	`{key}` has no colours	`{key}` не містить кольорів
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` містить понад {MAX_EDIT_WORDS} слів
 @msg	`{key}` is a design name	`{key}` — це назва дизайну
@@ -10347,7 +10347,7 @@ breakText	Glyphs	Гліфи
 @msg	unknown effect `{e}`	невідомий ефект `{e}`
 @msg	unknown end {e}	невідомий кінець {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	невідомий flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution або збережений набір: див. flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	невідомий формат `{f}` (vcswatches, gpl, ase або css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	невідомий формат `{f}` (lvectorswatches, gpl, ase або css)
 @msg	unknown from {f}	невідомий from {f}
 @msg	unknown graph type `{t}`	невідомий тип діаграми `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	невідомі кольори сітки `{name}` (одне з: {_1})

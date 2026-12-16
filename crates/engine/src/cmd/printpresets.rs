@@ -15,10 +15,10 @@ use super::{CommandSpec, EngineError, Result, Session, always, bad, bool_or, cmd
 pub const DEFAULT_PRESET: &str = "[Default]";
 
 /// The `format` of a print presets file, also its extension.
-pub const PRESET_FORMAT: &str = "vcprintpresets";
+pub const PRESET_FORMAT: &str = "lvectorprintpresets";
 
 /// The extensions of print presets files (opening one imports it).
-pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT];
+pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT, "vcprintpresets"];
 
 /// A named set of print settings: [Default] or a saved one ([`crate::Prefs::print_presets`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -63,7 +63,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Export Print Presets",
             [],
             None,
-            "{names?: [preset names, [Default] too] (default: every saved preset), path?} write the presets as a .vcprintpresets file (JSON) → {path, count}; without path → {data: the file's text, count}",
+            "{names?: [preset names, [Default] too] (default: every saved preset), path?} write the presets as a .lvectorprintpresets file (JSON) → {path, count}; without path → {data: the file's text, count}",
             always,
             export
         ),
@@ -72,7 +72,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Import Print Presets",
             [],
             None,
-            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .vcprintpresets file (as print.presets.export writes) to the saved ones → {imported: [names]}",
+            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .lvectorprintpresets file (as print.presets.export writes) to the saved ones → {imported: [names]}",
             always,
             import
         ),
@@ -215,7 +215,7 @@ fn import(s: &mut Session, p: &Value) -> Result<Value> {
         _ => return Err(bad(C, "give `path`, `data` or `dataBase64`")),
     };
     let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| bad(C, format!("not a print presets file: {e}")))?;
-    if file.format != PRESET_FORMAT {
+    if file.format != PRESET_FORMAT && file.format != "vcprintpresets" {
         return Err(bad(C, format!("not a print presets file (format `{}`)", file.format)));
     }
     // Values a hand-edited file may carry are refused as the print commands refuse them.

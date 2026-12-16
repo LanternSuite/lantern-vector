@@ -1390,7 +1390,7 @@ fn untranslated_report_checks_every_message_crate() {
     let reported = reported_messages();
     let passed_on = [
         ("effects", "the SVG filter has no primitives"),
-        ("color", "not a swatch library (.vcswatches or .gpl)"),
+        ("color", "not a swatch library (.lvectorswatches or .gpl)"),
         ("render", "invalid scale {scale}"),
         ("three-d", "3D effects require one to ten lights"),
         ("pathops", "the shapes are too degenerate to combine"),

@@ -236,7 +236,7 @@ fn export_presets_export_and_import() {
     let out = s.execute("document.exportPresets.export", &json!({})).unwrap();
     assert_eq!(out["count"], 1);
     let data = out["data"].as_str().unwrap().to_string();
-    assert_eq!(serde_json::from_str::<Value>(&data).unwrap()["format"], "vcexportpresets");
+    assert_eq!(serde_json::from_str::<Value>(&data).unwrap()["format"], "lvectorexportpresets");
     // Into a session with no saved presets: the preset as it was saved, and it exports.
     let mut other = session(2);
     let r = other.execute("document.exportPresets.import", &json!({ "data": data })).unwrap();
@@ -254,7 +254,7 @@ fn export_presets_export_and_import() {
         other.prefs.screen_export_presets.iter().map(|p| (p.name.as_str(), &p.settings["formats"][0]["format"])).collect();
     assert_eq!(saved, [("Web JPG", &json!("png")), ("Web JPG 2", &json!("jpg"))]);
     // A built-in preset exports by name and comes back under a new name; the built-in one stays.
-    let path = std::env::temp_dir().join(format!("vc-export-presets-{}.vcexportpresets", std::process::id()));
+    let path = std::env::temp_dir().join(format!("vc-export-presets-{}.lvectorexportpresets", std::process::id()));
     let path = path.to_string_lossy().to_string();
     let out = s.execute("document.exportPresets.export", &json!({"names": ["Logo Package"], "path": path})).unwrap();
     assert_eq!((out["path"].as_str(), out["count"].as_u64()), (Some(path.as_str()), Some(1)));
@@ -266,10 +266,10 @@ fn export_presets_export_and_import() {
     // Refused files add nothing.
     let before = other.prefs.screen_export_presets.clone();
     let preset = |settings: Value| {
-        json!({"format": "vcexportpresets", "presets": [{"name": "Fine", "settings": {"formats": [{"format": "png"}]}}, {"name": "Bad", "settings": settings}]}).to_string()
+        json!({"format": "lvectorexportpresets", "presets": [{"name": "Fine", "settings": {"formats": [{"format": "png"}]}}, {"name": "Bad", "settings": settings}]}).to_string()
     };
     for bad in [
-        json!({"data": "{\"format\": \"vcflattener\", \"presets\": []}"}),
+        json!({"data": "{\"format\": \"lvectorflattener\", \"presets\": []}"}),
         json!({"data": "not json"}),
         json!({"data": preset(json!({"formats": [{"format": "txt"}]}))}),
         json!({"data": preset(json!({"folders": "sideways"}))}),
@@ -287,7 +287,7 @@ fn export_presets_export_and_import() {
     // One file imports at most 1,000 presets; names repeated in a file are numbered in turn.
     let many = |n: usize| {
         let one = json!({"name": "Same", "settings": {"formats": [{"format": "png"}]}});
-        json!({"format": "vcexportpresets", "presets": vec![one; n]}).to_string()
+        json!({"format": "lvectorexportpresets", "presets": vec![one; n]}).to_string()
     };
     assert!(other.execute("document.exportPresets.import", &json!({"data": many(1001)})).is_err(), "more than 1,000");
     assert_eq!(other.prefs.screen_export_presets, before);
@@ -308,7 +308,7 @@ fn export_presets_export_and_import() {
 #[test]
 fn export_presets_import_drops_unknown_keys_and_checks_values() {
     let file = |settings: Value| {
-        json!({"format": "vcexportpresets", "comment": "extra", "presets": [{"name": "P", "extra": 1, "settings": settings}]}).to_string()
+        json!({"format": "lvectorexportpresets", "comment": "extra", "presets": [{"name": "P", "extra": 1, "settings": settings}]}).to_string()
     };
     let mut s = session(2);
     let r = s.execute("document.exportPresets.import", &json!({"data": file(json!({"formats": [{"format": "svg"}], "unknown": true}))})).unwrap();
@@ -350,7 +350,7 @@ fn export_presets_import_refuses_oversize_input_from_every_source() {
     let mut s = session(1);
     let good = s.execute("document.exportPresets.export", &json!({"names": ["Logo Package"]})).unwrap()["data"].as_str().unwrap().to_string();
     let oversized = format!("{good}{}", " ".repeat((4 << 20) + 1));
-    let path = std::env::temp_dir().join(format!("vc-oversize-export-presets-{}.vcexportpresets", std::process::id()));
+    let path = std::env::temp_dir().join(format!("vc-oversize-export-presets-{}.lvectorexportpresets", std::process::id()));
     std::fs::write(&path, &oversized).unwrap();
     for params in [
         json!({"path": path.to_string_lossy()}),
@@ -368,12 +368,12 @@ fn export_presets_import_refuses_oversize_input_from_every_source() {
 fn export_presets_import_accepts_wrapped_base64_near_size_limit() {
     const LIMIT: usize = 4 << 20;
     let empty = json!({
-        "format": "vcexportpresets",
+        "format": "lvectorexportpresets",
         "presets": [{"name": "Wrapped", "settings": {"formats": [{"format": "png"}], "prefix": ""}}],
     });
     let prefix = "x".repeat(LIMIT - 1 - empty.to_string().len());
     let file = json!({
-        "format": "vcexportpresets",
+        "format": "lvectorexportpresets",
         "presets": [{"name": "Wrapped", "settings": {"formats": [{"format": "png"}], "prefix": prefix}}],
     })
     .to_string();
@@ -398,7 +398,7 @@ fn export_presets_export_refuses_oversize_output() {
     let error = s.execute("document.exportPresets.export", &json!({})).unwrap_err().to_string();
     assert!(error.contains("larger than 4194304 bytes"), "{error}");
 
-    let path = std::env::temp_dir().join(format!("vc-oversize-preset-output-{}.vcexportpresets", std::process::id()));
+    let path = std::env::temp_dir().join(format!("vc-oversize-preset-output-{}.lvectorexportpresets", std::process::id()));
     assert!(!path.exists());
     let error = s.execute("document.exportPresets.export", &json!({"path": path.to_string_lossy()})).unwrap_err().to_string();
     assert!(error.contains("larger than 4194304 bytes"), "{error}");
@@ -434,7 +434,7 @@ fn export_preset_names_are_capped() {
     let mut s = session(1);
     let long = "é".repeat(300);
     let capped = "é".repeat(255);
-    let file = json!({"format": "vcexportpresets", "presets": [{"name": long, "settings": {"formats": [{"format": "png"}]}}]}).to_string();
+    let file = json!({"format": "lvectorexportpresets", "presets": [{"name": long, "settings": {"formats": [{"format": "png"}]}}]}).to_string();
     let r = s.execute("document.exportPresets.import", &json!({ "data": file })).unwrap();
     assert_eq!(r["imported"], json!([capped]));
     let r = s.execute("document.exportPresets.save", &json!({"name": format!("  {}", "w".repeat(400)), "settings": {}})).unwrap();

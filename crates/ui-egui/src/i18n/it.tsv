@@ -3746,7 +3746,7 @@ digits	Malayalam	Malayalam
 	Saves the current bars, toolbar and panel layout.	Salva la disposizione corrente di barre, barra degli strumenti e pannelli.
 	Save…	Salva…
 	Saving	Salvataggio
-	Saving Poster.vectorcraft	Salvataggio di Poster.vectorcraft
+	Saving Poster.lvector	Salvataggio di Poster.lvector
 	Saving recovery data for {}	Salvataggio dei dati di recupero per {}
 	Saving {}	Salvataggio di {}
 	Scale	Scala
@@ -7240,7 +7240,7 @@ axis	Y Axis	Asse Y
 @msg	run(input, params) returned no output object	run(input, params) non ha restituito alcun oggetto di output
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" richiede `script`: il nome del file .js del plug-in, accanto al manifest
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` deve essere il nome di un file .js nella cartella del manifest: 1-128 byte, nessuna cartella, nessun `:`, senza iniziare con `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` è il testo dello script, indicato solo nel JSON che riceve il dataBase64 di plugin.install: un file .vcplugin indica il proprio script in `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` è il testo dello script, indicato solo nel JSON che riceve il dataBase64 di plugin.install: un file .lvectorplugin indica il proprio script in `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	il manifest di un plug-in JavaScript indica `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" è per un filtro di oggetti (`kind` "filter"), non per `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	un plug-in JavaScript non può elencare il permesso `{name}`: dei permessi dell’host può elencare `progress`
@@ -9232,7 +9232,7 @@ breakText	Glyphs	Glifi
 @msg	`{id}` is no writable format (see document.formats)	`{id}` non è un formato scrivibile (vedi document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` non è una libreria caricata
 @msg	`{file}` has no swatches of its own	`{file}` non ha campioni propri
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` ha campioni motivo, che un file .vcswatches non può contenere
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` ha campioni motivo, che un file .lvectorswatches non può contenere
 @msg	`{key}` has no colours	`{key}` non ha colori
 @msg	`{key}` is a design name	`{key}` è il nome di un design
 @msg	`{key}` is a design name or a list of them	`{key}` è il nome di un design o un elenco di nomi
@@ -10286,7 +10286,7 @@ breakText	Glyphs	Glifi
 @msg	unknown effect `{e}`	effetto sconosciuto `{e}`
 @msg	unknown end {e}	estremità sconosciuta {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	flattenerPreset sconosciuto `{name}` (High Resolution, Medium Resolution, Low Resolution o uno salvato: vedi flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	formato sconosciuto `{f}` (vcswatches, gpl, ase o css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	formato sconosciuto `{f}` (lvectorswatches, gpl, ase o css)
 @msg	unknown from {f}	from sconosciuto {f}
 @msg	unknown graph type `{t}`	tipo di grafico sconosciuto `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	colori della griglia sconosciuti `{name}` (uno tra {_1})
@@ -10511,7 +10511,7 @@ breakText	Glyphs	Glifi
 @msg	its objects are nested too deep ({e})	i suoi oggetti sono annidati troppo in profondità ({e})
 @msg	its tag table lists the `{_1}` tag more than once	la sua tabella dei tag elenca il tag `{_1}` più di una volta
 @msg	not a graphic style library: {e}	non è una libreria di stili grafici: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	non è una libreria campioni (.vcswatches o .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	non è una libreria campioni (.lvectorswatches o .gpl)
 @msg	not a swatch library (format `{_1}`)	non è una libreria campioni (formato `{_1}`)
 @msg	not a swatch library: {e}	non è una libreria campioni: {e}
 @msg	not an action set file ({e})	non è un file di set di azioni ({e})

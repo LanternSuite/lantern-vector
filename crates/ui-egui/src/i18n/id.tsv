@@ -664,7 +664,7 @@
 @msg	run(input, params) returned no output object	run(input, params) tidak mengembalikan objek keluaran
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" memerlukan `script`: nama file .js plug-in, di samping manifes
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` harus berupa nama file .js di folder manifes: 1-128 byte, tanpa folder, tanpa `:`, tidak diawali `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` adalah teks skrip dan hanya diberikan dalam JSON yang diterima dataBase64 plugin.install: file .vcplugin menamai skripnya di `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` adalah teks skrip dan hanya diberikan dalam JSON yang diterima dataBase64 plugin.install: file .lvectorplugin menamai skripnya di `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	manifes plug-in JavaScript memberikan `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" untuk filter objek (`kind` "filter"), bukan `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	plug-in JavaScript tidak dapat mencantumkan izin `{name}`: dari izin host, plug-in ini boleh mencantumkan `progress`
@@ -3939,7 +3939,7 @@ antiAlias	Sharp	Tajam
 	A File…	File…
 	GPL palettes keep solid colours only, as RGB.	Palet GPL hanya menyimpan warna solid, sebagai RGB.
 	Save Swatch Library	Simpan pustaka swatch
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector Swatches (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector Swatches (.lvectorswatches)
 	Save To:	Simpan ke:
 	Saved to User Defined: {}	Disimpan ke Buatan Pengguna: {}
 	Selected Swatches Only	Hanya swatch terpilih
@@ -5162,7 +5162,7 @@ axis	Both	Keduanya
 	Width	Lebar
 	:	:
 effect	Regular	Reguler
-	Saving Poster.vectorcraft	Menyimpan Poster.vectorcraft
+	Saving Poster.lvector	Menyimpan Poster.lvector
 	Community	Komunitas
 	Hide Bar	Sembunyikan bilah
 	More Options	Opsi lainnya
@@ -9077,7 +9077,7 @@ liquify-list-end	{0}, {1}	{0}, dan {1}
 @msg	`scope` must be "document", {{artboards: [index, …]}} or {{layers: [id, …]}}	`scope` harus "document", {{artboards: [index, …]}}, atau {{layers: [id, …]}}
 @msg	`view` is smallThumb, mediumThumb, largeThumb, smallList or largeList	`view` berupa smallThumb, mediumThumb, largeThumb, smallList, atau largeList
 @msg	`{file}` has no swatches of its own	`{file}` tidak memiliki swatch sendiri
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` memiliki swatch pola, yang tidak dapat disimpan dalam file .vcswatches
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` memiliki swatch pola, yang tidak dapat disimpan dalam file .lvectorswatches
 @msg	a line can't run from a point to itself	garis tidak dapat ditarik dari suatu titik ke titik itu sendiri
 @msg	a line needs at least two points	garis memerlukan paling sedikit dua titik
 @msg	a linked image file is outside the read roots	file gambar tertaut berada di luar root baca
@@ -9111,7 +9111,7 @@ liquify-list-end	{0}, {1}	{0}, dan {1}
 @msg	its tag table lists the `{_1}` tag more than once	tabel tag mencantumkan tag `{_1}` lebih dari sekali
 @msg	no similar objects found (reflected copies are not matched); change the Global Edit Options and try again	tidak ditemukan objek serupa (salinan yang dicerminkan tidak dicocokkan); ubah Opsi edit global lalu coba lagi
 @msg	not a graphic style library: {e}	bukan pustaka gaya grafis: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	bukan pustaka swatch (.vcswatches atau .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	bukan pustaka swatch (.lvectorswatches atau .gpl)
 @msg	not a swatch library (format `{_1}`)	bukan pustaka swatch (format `{_1}`)
 @msg	not a swatch library: {e}	bukan pustaka swatch: {e}
 @msg	not an action set file ({e})	bukan file set tindakan ({e})

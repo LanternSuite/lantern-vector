@@ -347,7 +347,7 @@ fn save(app: &mut LanternVectorApp, fields: &DialogFields) {
 /// Load…: the picked file's settings fill the dialog `id` (Preview then shows them).
 fn load(app: &mut LanternVectorApp, id: DialogId) {
     let Some(opening) = app.ui.proof_setup.as_ref().filter(|open| open.id == id).map(|open| Arc::clone(&open.opening)) else { return };
-    let mut request = PickRequest::open("proof-setups").filter("Proof setups", &[EXT]);
+    let mut request = PickRequest::open("proof-setups").filter("Proof setups", proof_file::EXTS);
     // Before a setup is saved there is no folder, and the picker starts in its own default folder.
     if let Some(dir) = app.session.proof_setup_dir().filter(|dir| dir.is_dir()) {
         request = request.directory(dir);
@@ -856,13 +856,13 @@ mod tests {
         let mut source = before.setup.clone();
         source.intent = Intent::Saturation;
         press(&mut app, &ctx, LOAD_BUTTON);
-        files.answer(Picked::Contents(vec![("browser.vcproof".into(), proof_file::encode(&source))]));
+        files.answer(Picked::Contents(vec![("browser.lvectorproof".into(), proof_file::encode(&source))]));
         crate::file_asks::poll(&mut app);
         assert_eq!(values(&app)["intent"], "saturation");
         assert_eq!(proof::view(), before);
 
         press(&mut app, &ctx, LOAD_BUTTON);
-        files.answer(Picked::Contents(vec![("oversized.vcproof".into(), vec![b' '; proof_file::MAX_FILE + 1])]));
+        files.answer(Picked::Contents(vec![("oversized.lvectorproof".into(), vec![b' '; proof_file::MAX_FILE + 1])]));
         crate::file_asks::poll(&mut app);
         assert!(app.ui.status.contains("larger than"));
         assert_eq!(values(&app)["intent"], "saturation");
@@ -882,7 +882,7 @@ mod tests {
         }
         let before = proof::view();
         let dir = lantern_vector_testkit::TempDir::new("proof-setup-browser-save");
-        let path = dir.join("draft.vcproof");
+        let path = dir.join("draft.lvectorproof");
         press(&mut app, &ctx, SAVE);
         files.answer(Picked::Saved { path: path.clone(), file_type: None });
         crate::file_asks::poll(&mut app);
@@ -958,7 +958,7 @@ mod tests {
     /// A saved setup whose name ends in an ellipsis still loads when its menu item is chosen.
     #[test]
     fn a_saved_setup_named_with_an_ellipsis_loads() {
-        let p = json!({ "path": "Press….vcproof" });
+        let p = json!({ "path": "Press….lvectorproof" });
         assert_eq!(crate::menus::click_target("Press…", LOAD, &p), (LOAD.to_string(), p.clone()));
     }
 

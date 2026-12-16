@@ -624,7 +624,7 @@ liquify-list-end	{0}, {1}	{0} en {1}
 @msg	run(input, params) returned no output object	run(input, params) heeft geen uitvoerobject teruggegeven
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" heeft `script` nodig: de naam van het .js-bestand van de plug-in, naast het manifest
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` moet de naam zijn van een .js-bestand in de map van het manifest: 1-128 bytes, geen map, geen `:`, niet beginnend met `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` is de tekst van het script en staat alleen in de JSON die dataBase64 van plugin.install aanneemt: een .vcplugin-bestand noemt zijn script in `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` is de tekst van het script en staat alleen in de JSON die dataBase64 van plugin.install aanneemt: een .lvectorplugin-bestand noemt zijn script in `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	het manifest van een JavaScript-plug-in geeft `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" is voor een objectfilter (`kind` "filter"), niet voor `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	een JavaScript-plug-in kan de toestemming `{name}` niet vermelden: van de toestemmingen van de host mag hij `progress` vermelden
@@ -3929,7 +3929,7 @@ antiAlias	Sharp	Scherp
 	A File…	Een bestand…
 	GPL palettes keep solid colours only, as RGB.	GPL-paletten bevatten alleen effen kleuren, als RGB.
 	Save Swatch Library	Bibliotheek met stalen opslaan
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-stalen (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-stalen (.lvectorswatches)
 	Save To:	Opslaan in:
 	Saved to User Defined: {}	Opgeslagen in Door gebruiker gedefinieerd: {}
 	Selected Swatches Only	Alleen geselecteerde stalen
@@ -5158,7 +5158,7 @@ axis	Both	Beide
 	Width	Breedte
 	:	:
 effect	Regular	Regelmatig
-	Saving Poster.vectorcraft	Poster.vectorcraft wordt opgeslagen
+	Saving Poster.lvector	Poster.lvector wordt opgeslagen
 	Community	Community
 	Hide Bar	Balk verbergen
 	More Options	Meer opties
@@ -6889,7 +6889,7 @@ imageTrace	Outline	Contour
 @msg	`{id}` is no writable format (see document.formats)	`{id}` is geen schrijfbare indeling (zie document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` is geen geladen bibliotheek
 @msg	`{file}` has no swatches of its own	`{file}` heeft geen eigen stalen
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` heeft patroonstalen, die een .vcswatches-bestand niet kan bevatten
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` heeft patroonstalen, die een .lvectorswatches-bestand niet kan bevatten
 @msg	`{key}` has no colours	`{key}` heeft geen kleuren
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` bevat meer dan {MAX_EDIT_WORDS} woorden
 @msg	`{key}` is a design name	`{key}` is de naam van een ontwerp
@@ -8223,7 +8223,7 @@ imageTrace	Outline	Contour
 @msg	unknown effect `{e}`	onbekend effect `{e}`
 @msg	unknown end {e}	onbekend uiteinde {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	onbekende flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution of een opgeslagen voorinstelling: zie flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	onbekende indeling `{f}` (vcswatches, gpl, ase of css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	onbekende indeling `{f}` (lvectorswatches, gpl, ase of css)
 @msg	unknown from {f}	onbekende from {f}
 @msg	unknown graph type `{t}`	onbekend grafiektype `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	onbekende rasterkleuren `{name}` (een van {_1})
@@ -10895,7 +10895,7 @@ breakText	Glyphs	Glyphs
 @msg	its objects are nested too deep ({e})	de objecten ervan zijn te diep genest ({e})
 @msg	its tag table lists the `{_1}` tag more than once	de tagtabel ervan vermeldt de tag `{_1}` meer dan eens
 @msg	not a graphic style library: {e}	geen bibliotheek met grafische stijlen: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	geen staalbibliotheek (.vcswatches of .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	geen staalbibliotheek (.lvectorswatches of .gpl)
 @msg	not a swatch library (format `{_1}`)	geen staalbibliotheek (indeling `{_1}`)
 @msg	not a swatch library: {e}	geen staalbibliotheek: {e}
 @msg	not an action set file ({e})	geen actiesetbestand ({e})

@@ -573,7 +573,7 @@ fn a_dropped_file_of_each_library_kind_opens_in_its_destination() {
         ("dropped.jsx", b"#target acme\napp.executeMenuCommand('acmecopyall');\n".to_vec(), |app, _| {
             app.dialogs().is_some_and(|d| d.with(|h| h.get::<lantern::ui::patterns::form_dialogs::HostedReport>().is_some()))
         }),
-        ("dropped.vclibrary", library.into_bytes(), |app, _| app.ui.status == "Imported library Dropped"),
+        ("dropped.lvectorlibrary", library.into_bytes(), |app, _| app.ui.status == "Imported library Dropped"),
         // PLAN: `DialogState::snapshot(..).review` (shortcuts-w8) is not asserted; the dialog open is
         ("dropped.kys", set.as_bytes().to_vec(), |app, _| app.shortcuts_dialog.is_some()),
     ];
@@ -600,17 +600,17 @@ fn a_dropped_file_of_each_library_kind_opens_in_its_destination() {
     }
     let app = app();
     for name in [
-        "a.vcswatches",
+        "a.lvectorswatches",
         "a.gpl",
         "a.ase",
         "a.acb",
-        "a.vcstyles",
-        "a.vclibrary",
-        "a.vcflattener",
-        "a.vcpdfpresets",
-        "a.vcprintpresets",
-        "a.vcperspective",
-        "a.vcexportpresets",
+        "a.lvectorstyles",
+        "a.lvectorlibrary",
+        "a.lvectorflattener",
+        "a.lvectorpdfpresets",
+        "a.lvectorprintpresets",
+        "a.lvectorperspective",
+        "a.lvectorexportpresets",
         "a.wasm",
         "a.jsx",
         "a.jsxinc",

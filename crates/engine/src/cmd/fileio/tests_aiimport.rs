@@ -535,7 +535,7 @@ fn a_pattern_from_a_ai_library_keeps_a_color_the_library_lacks() {
     let art = &doc.pattern("Dots").unwrap().art;
     let fill = art.first().and_then(|n| n.appearance.fill()).map(|f| f.paint.color());
     assert_eq!(fill, Some(Some(lantern_vector_color::Color::cmyk(0.0, 0.5, 1.0, 0.0))), "{art:?}");
-    // Copy to User Defined would write a .vcswatches file, which can't hold the pattern swatch: it is
+    // Copy to User Defined would write a .lvectorswatches file, which can't hold the pattern swatch: it is
     // refused, writes nothing and leaves the library loaded.
     let dir = std::env::temp_dir().join(format!("vc-pattern-copy-{}", std::process::id()));
     s.swatch_libraries.set_user_dir(Some(dir.to_string_lossy().to_string()));

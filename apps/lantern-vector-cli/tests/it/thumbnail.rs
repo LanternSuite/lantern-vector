@@ -90,7 +90,7 @@ fn the_thumbnailer_entry_writes_the_first_artboard() {
 #[test]
 fn the_thumbnailer_entry_covers_the_native_types() {
     let types: Vec<&str> = entry("MimeType").split(';').filter(|t| !t.is_empty()).collect();
-    assert_eq!(types, ["application/x-vectorcraft", "application/x-vectorcraft-template"]);
+    assert_eq!(types, ["application/x-lantern-vector", "application/x-lantern-vector-template"]);
     for t in types {
         assert!(MIME.contains(&format!("<mime-type type=\"{t}\">")), "the MIME package doesn't declare {t}");
     }

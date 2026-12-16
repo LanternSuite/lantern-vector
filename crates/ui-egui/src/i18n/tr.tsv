@@ -3446,7 +3446,7 @@ digits	Malayalam	Malayalam
 	Saves the current bars, toolbar and panel layout.	Geçerli çubukları, araç çubuğunu ve panel düzenini kaydeder.
 	Save…	Kaydet…
 	Saving	Kaydediliyor
-	Saving Poster.vectorcraft	Poster.vectorcraft Kaydediliyor
+	Saving Poster.lvector	Poster.lvector Kaydediliyor
 	Saving recovery data for {}	{} için kurtarma verileri kaydediliyor
 	Saving {}	{} kaydediliyor
 	Scale	Ölçek
@@ -5294,7 +5294,7 @@ liquify-list-end	{0}, {1}	{0} ve {1}
 @msg	not a Lantern Vector shortcut set (missing `overrides`)	Lantern Vector kısayol seti değil (`overrides` eksik)
 @msg	not a graphic style library (format `{_1}`)	grafik stili kitaplığı değil (`{_1}` biçimi)
 @msg	not a graphic style library: {e}	grafik stili kitaplığı değil: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	renk örneği kitaplığı değil (.vcswatches veya .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	renk örneği kitaplığı değil (.lvectorswatches veya .gpl)
 @msg	not a swatch library (format `{_1}`)	renk örneği kitaplığı değil (`{_1}` biçimi)
 @msg	not a swatch library: {e}	renk örneği kitaplığı değil: {e}
 # Swatch exchange files, color books and color profiles.
@@ -6684,7 +6684,7 @@ arrowhead	Feather	Tüy
 	Lantern Vector Generic CMYK (SWOP-like)	Lantern Vector Genel CMYK (SWOP benzeri)
 	Lantern Vector Coated CMYK (FOGRA51)	Lantern Vector Kaplamalı CMYK (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	Lantern Vector Kaplamasız CMYK (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector Renk Örnekleri (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector Renk Örnekleri (.lvectorswatches)
 	Vertical Align	Dikey Hizalama
 	Vertical Area Type	Dikey Alan Türü
 	Vertical Type	Dikey Tip
@@ -7692,7 +7692,7 @@ axis	Y Axis	Y ekseni
 @msg	run(input, params) returned no output object	run(input, params) bir çıktı nesnesi döndürmedi
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" için `script` gerekir: eklentinin bildirimin yanındaki .js dosyasının adı
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script`, bildirimin klasöründeki bir .js dosyasının adı olmalıdır: 1-128 bayt, klasör yok, `:` yok, `.` ile başlamaz
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` betiğin metnidir ve yalnızca plugin.install komutunun dataBase64 parametresinin aldığı JSON içinde verilir: bir .vcplugin dosyası betiğini `script` içinde adlandırır
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` betiğin metnidir ve yalnızca plugin.install komutunun dataBase64 parametresinin aldığı JSON içinde verilir: bir .lvectorplugin dosyası betiğini `script` içinde adlandırır
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	bir JavaScript eklentisinin bildirimi `runtime` "js" verir
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" bir nesne filtresi içindir (`kind` "filter"), `kind` "{kind}" için değil
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	bir JavaScript eklentisi `{name}` iznini listeleyemez: ana makinenin izinlerinden `progress` iznini listeleyebilir
@@ -8408,7 +8408,7 @@ axis	Y Axis	Y ekseni
 @msg	`{id}` is no writable format (see document.formats)	`{id}` yazılabilir bir biçim değil (bkz. document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` yüklenmiş bir kütüphane değil
 @msg	`{file}` has no swatches of its own	`{file}` dosyasının kendi renk örnekleri yok
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` desen örnekleri içeriyor ve bir .vcswatches dosyası bunları tutamaz
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` desen örnekleri içeriyor ve bir .lvectorswatches dosyası bunları tutamaz
 @msg	`{key}` has no colours	`{key}` renk içermiyor
 @msg	`{key}` is a design name	`{key}` bir tasarım adıdır
 @msg	`{key}` is a design name or a list of them	`{key}` bir tasarım adı veya tasarım adları listesidir
@@ -9458,7 +9458,7 @@ axis	Y Axis	Y ekseni
 @msg	unknown effect `{e}`	bilinmeyen efekt `{e}`
 @msg	unknown end {e}	bilinmeyen uç {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	bilinmeyen flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution veya kayıtlı bir ön ayar: bkz. flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	bilinmeyen biçim `{f}` (vcswatches, gpl, ase veya css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	bilinmeyen biçim `{f}` (lvectorswatches, gpl, ase veya css)
 @msg	unknown from {f}	bilinmeyen from {f}
 @msg	unknown graph type `{t}`	bilinmeyen grafik türü `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	bilinmeyen ızgara renkleri `{name}` (şunlardan biri: {_1})

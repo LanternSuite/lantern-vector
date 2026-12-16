@@ -803,7 +803,7 @@ fn swatch_names(s: &Session) -> Vec<String> {
 fn edit_print_profile(s: &mut Session, dir: &std::path::Path) {
     // Edit writes the shipped profile and opens it.
     s.execute("file.newProfiles.edit", &json!({"name": "print"})).unwrap();
-    assert!(dir.join("Print.vectorcraft").is_file());
+    assert!(dir.join("Print.lvector").is_file());
     assert_eq!(s.doc().unwrap().doc.color_mode, ColorMode::Cmyk);
     s.execute("swatch.new", &json!({"name": "Brand Red", "color": "#cc2200"})).unwrap();
     s.execute("shape.rectangle", &json!({"x": 10, "y": 10, "width": 40, "height": 40})).unwrap();
@@ -973,7 +973,7 @@ fn the_profile_follows_the_preset_access_and_reset() {
     let listed = crate::file_access::confine(Some(&roots), || s.execute("file.newProfiles", &json!({}))).unwrap();
     assert!(listed["profiles"].as_array().unwrap().iter().all(|p| p.get("customized").is_none() && p.get("path").is_none()), "{listed}");
     assert!(crate::file_access::confine(Some(&roots), || s.execute("file.newProfiles.edit", &json!({"name": "Web"}))).is_err());
-    assert!(!dir.join("Web.vectorcraft").exists());
+    assert!(!dir.join("Web.lvector").exists());
     let _ = std::fs::remove_dir_all(&elsewhere);
     // A saved preset made from a Print preset keeps the profile.
     s.execute("file.newPresets.save", &json!({"name": "Zine", "preset": "A5"})).unwrap();
@@ -1208,7 +1208,7 @@ fn profile_errors_name_the_file_by_its_name_outside_the_read_roots() {
     let elsewhere = dir.with_extension("elsewhere");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(&elsewhere).unwrap();
-    let whole = dir.join("Print.vectorcraft").to_string_lossy().to_string();
+    let whole = dir.join("Print.lvector").to_string_lossy().to_string();
     let run = |s: &mut Session, roots: &std::sync::Arc<crate::file_access::AutomationRoots>, cmd: &str| {
         crate::file_access::confine(Some(roots), || s.execute(cmd, &json!({"name": "Print"}))).unwrap_err().to_string()
     };
@@ -1216,17 +1216,17 @@ fn profile_errors_name_the_file_by_its_name_outside_the_read_roots() {
     let read_only = crate::file_access::AutomationRoots::new(&[elsewhere.as_path()], &[]).unwrap().unwrap();
     for cmd in ["file.newProfiles.edit", "file.newProfiles.reset"] {
         let e = run(&mut s, &read_only, cmd);
-        assert!(e.ends_with(": Print.vectorcraft") && !e.contains(&whole), "{cmd}: {e}");
+        assert!(e.ends_with(": Print.lvector") && !e.contains(&whole), "{cmd}: {e}");
     }
     // Write access without read access: edit is refused, and nothing is written.
     let write_only = crate::file_access::AutomationRoots::new(&[elsewhere.as_path()], &[dir.as_path()]).unwrap().unwrap();
     let e = run(&mut s, &write_only, "file.newProfiles.edit");
-    assert!(e.contains("outside the read root") && e.ends_with(": Print.vectorcraft") && !e.contains(&whole), "{e}");
-    assert!(!dir.join("Print.vectorcraft").exists());
+    assert!(e.contains("outside the read root") && e.ends_with(": Print.lvector") && !e.contains(&whole), "{e}");
+    assert!(!dir.join("Print.lvector").exists());
     // A file reset cannot delete (a folder in its place) is named by its file name too.
-    std::fs::create_dir_all(dir.join("Print.vectorcraft")).unwrap();
+    std::fs::create_dir_all(dir.join("Print.lvector")).unwrap();
     let e = run(&mut s, &write_only, "file.newProfiles.reset");
-    assert!(e.starts_with("Print.vectorcraft: ") && !e.contains(&whole), "{e}");
+    assert!(e.starts_with("Print.lvector: ") && !e.contains(&whole), "{e}");
     // Inside the read roots the error names the whole path.
     let inside = crate::file_access::AutomationRoots::new(&[dir.as_path()], &[dir.as_path()]).unwrap().unwrap();
     let e = run(&mut s, &inside, "file.newProfiles.reset");
@@ -1240,7 +1240,7 @@ fn the_new_document_links_from_the_profile_file() {
     let (mut s, dir, _root) = with_profiles("links");
     edit_print_profile(&mut s, &dir);
     assert_eq!(s.execute("file.new", &json!({"preset": "A4"})).unwrap()["profile"], "Print");
-    let file = dir.join("Print.vectorcraft").to_string_lossy().to_string();
+    let file = dir.join("Print.lvector").to_string_lossy().to_string();
     assert_eq!(s.doc().unwrap().links_from.as_deref(), Some(file.as_str()));
     s.execute("file.new", &json!({"preset": "Web 1920×1080"})).unwrap();
     assert_eq!(s.doc().unwrap().links_from, None);
@@ -1269,7 +1269,7 @@ fn a_profile_brings_the_color_profile_its_file_carries() {
     let elsewhere = format!("Profile RGB elsewhere {}", std::process::id());
     assert!(cms::profile(&elsewhere).is_none());
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("Web.vectorcraft"), file.replace(&name, &elsewhere)).unwrap();
+    std::fs::write(dir.join("Web.lvector"), file.replace(&name, &elsewhere)).unwrap();
     let r = s.execute("file.new", &json!({"preset": "Web 1920×1080"})).unwrap();
     assert!(r["profile"] == "Web" && r.get("warnings").is_none(), "{r}");
     assert_eq!(cms::profile(&elsewhere).map(|p| p.kind), Some(cms::ProfileKind::Rgb));
@@ -1281,7 +1281,7 @@ fn a_profile_brings_the_color_profile_its_file_carries() {
     let broken = format!("Profile RGB broken {}", std::process::id());
     let mut v: Value = serde_json::from_str(&file.replace(&name, &broken)).unwrap();
     v["profiles"][&broken]["data"] = json!("AAAA");
-    std::fs::write(dir.join("Web.vectorcraft"), serde_json::to_vec(&v).unwrap()).unwrap();
+    std::fs::write(dir.join("Web.lvector"), serde_json::to_vec(&v).unwrap()).unwrap();
     let r = s.execute("file.new", &json!({"preset": "Web 1920×1080"})).unwrap();
     assert!(r["profile"] == "Web" && r["warnings"][0].as_str().unwrap_or_default().contains(&broken), "{r}");
 }
@@ -1292,14 +1292,14 @@ fn a_damaged_or_oversized_profile_leaves_the_defaults_and_is_reported() {
     s.execute("file.new", &json!({"preset": "Letter", "profile": null})).unwrap();
     let defaults = swatch_names(&s);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("Print.vectorcraft"), b"not a document").unwrap();
+    std::fs::write(dir.join("Print.lvector"), b"not a document").unwrap();
     let r = s.execute("file.new", &json!({"preset": "Letter"})).unwrap();
     assert_eq!(r["profileError"]["profile"], "Print", "{r}");
     assert!(!r["profileError"]["reason"].as_str().unwrap_or("").is_empty(), "{r}");
     assert!(r.get("profile").is_none());
     assert_eq!(swatch_names(&s), defaults);
     // Past the limit the file is not read at all (a sparse file of that length).
-    let big = std::fs::File::create(dir.join("Web.vectorcraft")).unwrap();
+    let big = std::fs::File::create(dir.join("Web.lvector")).unwrap();
     big.set_len(crate::cmd::newdoc::MAX_PROFILE_BYTES + 1).unwrap();
     drop(big);
     let r = s.execute("file.new", &json!({"preset": "Web 1920×1080"})).unwrap();
@@ -1313,9 +1313,9 @@ fn a_profile_that_is_a_link_is_not_followed() {
     let (mut s, dir, root) = with_profiles("link");
     s.execute("file.newProfiles.edit", &json!({"name": "Print"})).unwrap();
     // A profile the folder held, moved out and linked back in.
-    let outside = root.join("outside.vectorcraft");
-    std::fs::rename(dir.join("Print.vectorcraft"), &outside).unwrap();
-    std::os::unix::fs::symlink(&outside, dir.join("Print.vectorcraft")).unwrap();
+    let outside = root.join("outside.lvector");
+    std::fs::rename(dir.join("Print.lvector"), &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, dir.join("Print.lvector")).unwrap();
     let r = s.execute("file.new", &json!({"preset": "Letter"})).unwrap();
     assert_eq!(r["profileError"]["reason"], "not a plain file", "{r}");
     assert!(r.get("profile").is_none(), "{r}");
@@ -1335,9 +1335,9 @@ fn a_linked_profile_is_listed_as_unusable_and_reset_removes_the_link() {
     s.execute("file.newProfiles.edit", &json!({"name": "Print"})).unwrap();
     assert_eq!(s.new_doc_profile_file("Print"), ProfileFile::Plain);
     assert!(listed_profile(&mut s, "Print").get("unusable").is_none());
-    let outside = root.join("outside.vectorcraft");
-    std::fs::rename(dir.join("Print.vectorcraft"), &outside).unwrap();
-    std::os::unix::fs::symlink(&outside, dir.join("Print.vectorcraft")).unwrap();
+    let outside = root.join("outside.lvector");
+    std::fs::rename(dir.join("Print.lvector"), &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, dir.join("Print.lvector")).unwrap();
 
     // file.new does not read it, so the listing says so, and Edit does not open it.
     assert_eq!(s.new_doc_profile_file("Print"), ProfileFile::NotPlain);
@@ -1348,7 +1348,7 @@ fn a_linked_profile_is_listed_as_unusable_and_reset_removes_the_link() {
     assert!(e.contains("not a plain file"), "{e}");
     // Reset removes the link and leaves the file it led to.
     assert_eq!(s.execute("file.newProfiles.reset", &json!({"name": "Print"})).unwrap()["reset"], true);
-    assert!(std::fs::symlink_metadata(dir.join("Print.vectorcraft")).is_err() && outside.is_file());
+    assert!(std::fs::symlink_metadata(dir.join("Print.lvector")).is_err() && outside.is_file());
     assert_eq!(s.new_doc_profile_file("Print"), ProfileFile::None);
 }
 
@@ -1357,8 +1357,8 @@ fn a_linked_profile_is_listed_as_unusable_and_reset_removes_the_link() {
 fn a_profile_link_to_nothing_is_listed_and_edit_does_not_write_through_it() {
     let (mut s, dir, root) = with_profiles("dangling");
     std::fs::create_dir_all(&dir).unwrap();
-    let outside = root.join("outside.vectorcraft");
-    std::os::unix::fs::symlink(&outside, dir.join("Web.vectorcraft")).unwrap();
+    let outside = root.join("outside.lvector");
+    std::os::unix::fs::symlink(&outside, dir.join("Web.lvector")).unwrap();
     let p = listed_profile(&mut s, "Web");
     assert_eq!((&p["customized"], &p["unusable"]), (&json!(true), &json!("not a plain file")), "{p}");
     assert!(s.execute("file.newProfiles.edit", &json!({"name": "Web"})).is_err());
@@ -1369,7 +1369,7 @@ fn a_profile_link_to_nothing_is_listed_and_edit_does_not_write_through_it() {
 #[test]
 fn a_folder_in_a_profiles_place_is_listed_as_unusable() {
     let (mut s, dir, _root) = with_profiles("folder");
-    std::fs::create_dir_all(dir.join("Mobile.vectorcraft")).unwrap();
+    std::fs::create_dir_all(dir.join("Mobile.lvector")).unwrap();
     let p = listed_profile(&mut s, "Mobile");
     assert_eq!((&p["customized"], &p["unusable"]), (&json!(true), &json!("not a plain file")), "{p}");
     let e = s.execute("file.newProfiles.edit", &json!({"name": "Mobile"})).unwrap_err().to_string();
@@ -1382,7 +1382,7 @@ fn a_folder_in_a_profiles_place_is_listed_as_unusable() {
     assert!(file.customized() && !file.resettable());
     let e = s.execute("file.newProfiles.reset", &json!({"name": "Mobile"})).unwrap_err().to_string();
     assert!(e.contains("a folder"), "{e}");
-    assert!(dir.join("Mobile.vectorcraft").is_dir());
+    assert!(dir.join("Mobile.lvector").is_dir());
 }
 
 #[test]

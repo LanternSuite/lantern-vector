@@ -878,7 +878,7 @@ fn a_saved_proof_setup_loads_back() {
     let _g = GLOBAL.lock().unwrap_or_else(|e| e.into_inner());
     let _v = DefaultView::new();
     let dir = lantern_vector_testkit::TempDir::new("proof-setup-file");
-    let path = dir.join("press.vcproof").to_string_lossy().to_string();
+    let path = dir.join("press.lvectorproof").to_string_lossy().to_string();
     let mut s = session();
     let device = format!("cmyk:{}", cms::GENERIC_CMYK);
     let r = s
@@ -911,7 +911,7 @@ fn a_saved_proof_setup_loads_back() {
     assert_eq!(v.setup, want);
     assert!(s.doc().unwrap().revision > rev, "the canvas redraws");
     // Saved from the current setup, the file holds that setup: the round trip keeps every field.
-    let again = dir.join("again.vcproof").to_string_lossy().to_string();
+    let again = dir.join("again.lvectorproof").to_string_lossy().to_string();
     s.execute("view.proofSetup.save", &json!({"path": again, "simulatePaper": true})).unwrap();
     s.execute("view.proofSetup", &json!({"target": "workingCmyk"})).unwrap();
     s.execute("view.proofSetup.load", &json!({"path": again})).unwrap();
@@ -929,7 +929,7 @@ fn proof_setup_files_refuse_what_they_cannot_use() {
     let dir = lantern_vector_testkit::TempDir::new("proof-setup-refused");
     let file = |n: &str| dir.join(n).to_string_lossy().to_string();
     let mut s = session();
-    let path = file("a.vcproof");
+    let path = file("a.lvectorproof");
     refused(&mut s, "view.proofSetup.save", json!({"path": path, "target": "protanopia"}), "`protanopia` is not a device to simulate");
     refused(&mut s, "view.proofSetup.save", json!({"path": path, "target": "rgb:Nope"}), "unknown RGB profile `Nope`");
     refused(&mut s, "view.proofSetup.save", json!({"path": path, "simulateBlack": "yes"}), "`simulateBlack` must be true or false");
@@ -958,25 +958,25 @@ fn proof_setup_files_refuse_what_they_cannot_use() {
     };
     let ok = r#"{"format": "lantern-vector-proof-setup", "version": 1, "target": "workingCmyk", "intent": "relative"}"#;
     let cases = [
-        (write("big.vcproof", &format!("{ok}{}", " ".repeat(64 << 10))), "larger than 65536 bytes"),
-        (write("junk.vcproof", "not json"), "not a proof setup file"),
-        (write("other.vcproof", r#"{"format": "other", "version": 1}"#), "not a Lantern Vector proof setup file"),
-        (write("newer.vcproof", &ok.replace("\"version\": 1", "\"version\": 2")), "made by a newer Lantern Vector"),
-        (write("missing.vcproof", &ok.replace("workingCmyk", "cmyk:Not Loaded")), "the CMYK profile `Not Loaded`, which is not loaded"),
-        (write("blind.vcproof", &ok.replace("workingCmyk", "deuteranopia")), "not a device to simulate"),
-        (write("intent.vcproof", &ok.replace("relative", "vivid")), "unknown intent `vivid`"),
-        (write("flag.vcproof", &ok.replace("}", r#", "simulatePaper": 1}"#)), "`simulatePaper` must be true or false"),
+        (write("big.lvectorproof", &format!("{ok}{}", " ".repeat(64 << 10))), "larger than 65536 bytes"),
+        (write("junk.lvectorproof", "not json"), "not a proof setup file"),
+        (write("other.lvectorproof", r#"{"format": "other", "version": 1}"#), "not a Lantern Vector proof setup file"),
+        (write("newer.lvectorproof", &ok.replace("\"version\": 1", "\"version\": 2")), "made by a newer Lantern Vector"),
+        (write("missing.lvectorproof", &ok.replace("workingCmyk", "cmyk:Not Loaded")), "the CMYK profile `Not Loaded`, which is not loaded"),
+        (write("blind.lvectorproof", &ok.replace("workingCmyk", "deuteranopia")), "not a device to simulate"),
+        (write("intent.lvectorproof", &ok.replace("relative", "vivid")), "unknown intent `vivid`"),
+        (write("flag.lvectorproof", &ok.replace("}", r#", "simulatePaper": 1}"#)), "`simulatePaper` must be true or false"),
     ];
     for (p, msg) in cases {
         for cmd in ["view.proofSetup.load", "view.proofSetup.read"] {
             refused(&mut s, cmd, json!({"path": p}), msg);
         }
     }
-    refused(&mut s, "view.proofSetup.load", json!({"path": file("gone.vcproof")}), "gone.vcproof");
+    refused(&mut s, "view.proofSetup.load", json!({"path": file("gone.lvectorproof")}), "gone.lvectorproof");
     assert_eq!(lantern_vector_render::proof::view(), before, "the proof view is unchanged");
     // A file of the limit's size is read.
     let padded = format!("{ok}{}", " ".repeat((64 << 10) - ok.len()));
-    s.execute("view.proofSetup.load", &json!({"path": write("limit.vcproof", &padded)})).unwrap();
+    s.execute("view.proofSetup.load", &json!({"path": write("limit.lvectorproof", &padded)})).unwrap();
 }
 
 /// Setups saved by name go in the Proof Setups folder, made on the first save, and are listed by
@@ -993,11 +993,11 @@ fn proof_setups_saved_by_name_are_listed() {
     let r = s.execute("view.proofSetup.list", &json!({})).unwrap();
     assert_eq!(r["setups"], json!([]), "no folder yet: none saved");
     let r = s.execute("view.proofSetup.save", &json!({"name": " Coated Press ", "target": format!("rgb:{}", cms::DISPLAY_P3)})).unwrap();
-    let saved = folder.join("Coated Press.vcproof");
+    let saved = folder.join("Coated Press.lvectorproof");
     assert_eq!(r["path"].as_str(), Some(saved.to_string_lossy().as_ref()));
     s.execute("view.proofSetup.save", &json!({"name": "Bright"})).unwrap();
     std::fs::write(folder.join("notes.txt"), "x").unwrap();
-    std::fs::create_dir(folder.join("Sub.vcproof")).unwrap();
+    std::fs::create_dir(folder.join("Sub.lvectorproof")).unwrap();
     let r = s.execute("view.proofSetup.list", &json!({})).unwrap();
     let names: Vec<&str> = r["setups"].as_array().unwrap().iter().filter_map(|e| e["name"].as_str()).collect();
     assert_eq!(names, ["Bright", "Coated Press"]);
@@ -1005,7 +1005,7 @@ fn proof_setups_saved_by_name_are_listed() {
     s.execute("view.proofSetup.load", &json!({"name": "Coated Press"})).unwrap();
     assert_eq!(lantern_vector_render::proof::view().setup.target, ProofTarget::Rgb(cms::DISPLAY_P3.into()));
     for i in 0..101 {
-        std::fs::write(folder.join(format!("z{i:03}.vcproof")), "x").unwrap();
+        std::fs::write(folder.join(format!("z{i:03}.lvectorproof")), "x").unwrap();
     }
     let r = s.execute("view.proofSetup.list", &json!({})).unwrap();
     assert_eq!((r["setups"].as_array().unwrap().len(), r["truncated"].as_bool()), (100, Some(true)));
@@ -1031,7 +1031,7 @@ fn proof_setups_are_listed_among_many_other_files() {
     assert_eq!(r["setups"][0]["name"], "Press");
 }
 
-/// The listing names only files that `name` loads (`<name>.vcproof`, a name `save` can give), in
+/// The listing names only files that `name` loads (`<name>.lvectorproof`, a name `save` can give), in
 /// the order of those names, and the limit keeps the first by name; a folder that can't be read is
 /// an error, not an empty listing.
 #[test]
@@ -1044,7 +1044,7 @@ fn proof_setups_are_listed_by_names_that_load_them() {
     std::fs::create_dir_all(&folder).unwrap();
     s.attach_proof_setups(folder.clone());
     let ok = r#"{"format": "lantern-vector-proof-setup", "version": 1, "target": "workingCmyk", "intent": "relative"}"#;
-    for file in ["Press.vcproof", "Press Matte.vcproof", "Loud.VCPROOF", " Lead.vcproof"] {
+    for file in ["Press.lvectorproof", "Press Matte.lvectorproof", "Loud.VCPROOF", " Lead.lvectorproof"] {
         std::fs::write(folder.join(file), ok).unwrap();
     }
     let names = |r: &Value| r["setups"].as_array().unwrap().iter().filter_map(|e| e["name"].as_str().map(str::to_string)).collect::<Vec<_>>();
@@ -1055,7 +1055,7 @@ fn proof_setups_are_listed_by_names_that_load_them() {
     }
     // `Press` and `Press Matte` compete for the last place: the first by name keeps it.
     for i in 0..99 {
-        std::fs::write(folder.join(format!("A{i:02}.vcproof")), "x").unwrap();
+        std::fs::write(folder.join(format!("A{i:02}.lvectorproof")), "x").unwrap();
     }
     let r = s.execute("view.proofSetup.list", &json!({})).unwrap();
     let listed = names(&r);
@@ -1080,18 +1080,18 @@ fn proof_setup_names_that_are_not_unicode_are_left_out() {
     #[cfg(unix)]
     let odd = {
         use std::os::unix::ffi::OsStringExt;
-        std::ffi::OsString::from_vec(b"Odd\xff.vcproof".to_vec())
+        std::ffi::OsString::from_vec(b"Odd\xff.lvectorproof".to_vec())
     };
     #[cfg(windows)]
     let odd = {
         use std::os::windows::ffi::OsStringExt;
-        std::ffi::OsString::from_wide(&"Odd?.vcproof".encode_utf16().map(|u| if u == u16::from(b'?') { 0xD800 } else { u }).collect::<Vec<_>>())
+        std::ffi::OsString::from_wide(&"Odd?.lvectorproof".encode_utf16().map(|u| if u == u16::from(b'?') { 0xD800 } else { u }).collect::<Vec<_>>())
     };
     // A file system that refuses such a name has nothing to leave out.
     if std::fs::write(folder.join(odd), "x").is_err() {
         return;
     }
-    std::fs::write(folder.join("Press.vcproof"), "x").unwrap();
+    std::fs::write(folder.join("Press.lvectorproof"), "x").unwrap();
     s.attach_proof_setups(folder);
     let r = s.execute("view.proofSetup.list", &json!({})).unwrap();
     assert_eq!(

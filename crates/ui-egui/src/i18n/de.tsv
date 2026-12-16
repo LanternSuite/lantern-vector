@@ -3661,7 +3661,7 @@ digits	Malayalam	Malayalam
 	Saves the current bars, toolbar and panel layout.	Speichert das aktuelle Layout von Leisten, Werkzeugleiste und Bedienfeldern.
 	Save…	Speichern…
 	Saving	Wird gespeichert
-	Saving Poster.vectorcraft	Poster.vectorcraft wird gespeichert
+	Saving Poster.lvector	Poster.lvector wird gespeichert
 	Saving recovery data for {}	Wiederherstellungsdaten für {} werden gespeichert
 	Saving {}	{} wird gespeichert
 	Scale	Skalieren
@@ -7201,7 +7201,7 @@ axis	Y Axis	Y-Achse
 @msg	run(input, params) returned no output object	run(input, params) hat kein Ausgabeobjekt zurückgegeben
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" braucht `script`: den Namen der .js-Datei des Plug-ins neben dem Manifest
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` muss der Name einer .js-Datei im Ordner des Manifests sein: 1-128 Byte, kein Ordner, kein `:`, nicht mit `.` beginnend
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` ist der Text des Skripts und steht nur in dem JSON, das dataBase64 von plugin.install übernimmt: eine .vcplugin-Datei nennt ihr Skript in `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` ist der Text des Skripts und steht nur in dem JSON, das dataBase64 von plugin.install übernimmt: eine .lvectorplugin-Datei nennt ihr Skript in `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	das Manifest eines JavaScript-Plug-ins gibt `runtime` "js" an
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" gilt für einen Objektfilter (`kind` "filter"), nicht für `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	ein JavaScript-Plug-in kann die Berechtigung `{name}` nicht aufführen: von den Berechtigungen des Hosts darf es `progress` aufführen
@@ -9179,7 +9179,7 @@ breakText	Glyphs	Glyphen
 @msg	`{id}` is no writable format (see document.formats)	`{id}` ist kein beschreibbares Format (siehe document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` ist keine geladene Bibliothek
 @msg	`{file}` has no swatches of its own	`{file}` hat keine eigenen Farbfelder
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` enthält Musterfelder, die eine .vcswatches-Datei nicht aufnehmen kann
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` enthält Musterfelder, die eine .lvectorswatches-Datei nicht aufnehmen kann
 @msg	`{key}` has no colours	`{key}` hat keine Farben
 @msg	`{key}` is a design name	`{key}` ist ein Designname
 @msg	`{key}` is a design name or a list of them	`{key}` ist ein Designname oder eine Liste davon
@@ -10233,7 +10233,7 @@ breakText	Glyphs	Glyphen
 @msg	unknown effect `{e}`	unbekannter Effekt `{e}`
 @msg	unknown end {e}	unbekanntes Ende {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	unbekanntes flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution oder eine gespeicherte: siehe flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	unbekanntes Format `{f}` (vcswatches, gpl, ase oder css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	unbekanntes Format `{f}` (lvectorswatches, gpl, ase oder css)
 @msg	unknown from {f}	unbekanntes from {f}
 @msg	unknown graph type `{t}`	unbekannter Diagrammtyp `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	unbekannte Rasterfarben `{name}` (eines von {_1})
@@ -10476,7 +10476,7 @@ breakText	Glyphs	Glyphen
 @msg	its objects are nested too deep ({e})	seine Objekte sind zu tief verschachtelt ({e})
 @msg	its tag table lists the `{_1}` tag more than once	seine Tag-Tabelle führt das Tag `{_1}` mehr als einmal auf
 @msg	not a graphic style library: {e}	keine Grafikstil-Bibliothek: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	keine Farbfeldbibliothek (.vcswatches oder .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	keine Farbfeldbibliothek (.lvectorswatches oder .gpl)
 @msg	not a swatch library (format `{_1}`)	keine Farbfeldbibliothek (Format `{_1}`)
 @msg	not a swatch library: {e}	keine Farbfeldbibliothek: {e}
 @msg	not an action set file ({e})	keine Aktionssatzdatei ({e})

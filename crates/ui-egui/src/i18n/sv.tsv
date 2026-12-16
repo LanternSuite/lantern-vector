@@ -3612,7 +3612,7 @@ digits	Malayalam	Malayalam
 	Saves the current bars, toolbar and panel layout.	Sparar aktuella fält, verktygsfält och panellayout.
 	Save…	Spara…
 	Saving	Sparar
-	Saving Poster.vectorcraft	Sparar Poster.vectorcraft
+	Saving Poster.lvector	Sparar Poster.lvector
 	Saving recovery data for {}	Sparar återställningsdata för {}
 	Saving {}	Sparar {}
 	Scale	Skala
@@ -6842,7 +6842,7 @@ arrowhead	Feather	Fjäder
 	Lantern Vector Generic CMYK (SWOP-like)	Lantern Vector allmän CMYK (SWOP-liknande)
 	Lantern Vector Coated CMYK (FOGRA51)	Lantern Vector bestruken CMYK (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	Lantern Vector obestruken CMYK (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-färgrutor (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-färgrutor (.lvectorswatches)
 	Vertical Align	Vertikal justering
 	Vertical Area Type	Vertikal områdestext
 	Vertical Type	Vertikal text
@@ -8907,7 +8907,7 @@ digits	Hindi	Hindi
 @msg	`{id}` is no writable format (see document.formats)	`{id}` är inget skrivbart format (se document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` är inte ett inläst bibliotek
 @msg	`{file}` has no swatches of its own	`{file}` har inga egna färgrutor
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` har mönsterprover, som en .vcswatches-fil inte kan innehålla
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` har mönsterprover, som en .lvectorswatches-fil inte kan innehålla
 @msg	`{k}.family` is required	`{k}.family` är obligatoriskt
 @msg	`{k}` is a number 0..1	`{k}` är ett tal 0..1
 @msg	`{k}` is true or false	`{k}` är true eller false
@@ -9807,7 +9807,7 @@ digits	Hindi	Hindi
 @msg	run(input, params) returned no output object	run(input, params) returnerade inget utdataobjekt
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" kräver `script`: namnet på pluginets .js-fil bredvid manifestet
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` måste vara namnet på en .js-fil i manifestets mapp: 1-128 byte, ingen mapp, inget `:`, får inte börja med `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` är skriptets text och anges bara i den JSON som dataBase64 i plugin.install tar: en .vcplugin-fil namnger sitt skript i `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` är skriptets text och anges bara i den JSON som dataBase64 i plugin.install tar: en .lvectorplugin-fil namnger sitt skript i `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	manifestet för ett JavaScript-plugin anger `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" är för ett objektfilter (`kind` "filter"), inte `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	ett JavaScript-plugin kan inte ange behörigheten `{name}`: av värdens behörigheter får det ange `progress`
@@ -10187,7 +10187,7 @@ digits	Hindi	Hindi
 @msg	unknown end {e}	okänd ände {e}
 @msg	unknown File Info field `{k}`	okänt fält i Filinformation `{k}`
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	okänd flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution eller en sparad: se flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	okänt format `{f}` (vcswatches, gpl, ase eller css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	okänt format `{f}` (lvectorswatches, gpl, ase eller css)
 @msg	unknown from {f}	okänt from-värde {f}
 @msg	unknown graph type `{t}`	okänd diagramtyp `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	okända rutnätsfärger `{name}` (en av {_1})
@@ -10983,7 +10983,7 @@ digits	Hindi	Hindi
 @msg	its objects are nested too deep ({e})	dess objekt är kapslade för djupt ({e})
 @msg	its tag table lists the `{_1}` tag more than once	dess taggtabell listar taggen `{_1}` mer än en gång
 @msg	not a graphic style library: {e}	inte ett bibliotek med grafiska stilar: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	inte ett färgrutebibliotek (.vcswatches eller .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	inte ett färgrutebibliotek (.lvectorswatches eller .gpl)
 @msg	not a swatch library (format `{_1}`)	inte ett färgrutebibliotek (format `{_1}`)
 @msg	not a swatch library: {e}	inte ett färgrutebibliotek: {e}
 @msg	not an action set file ({e})	inte en fil med åtgärdsuppsättning ({e})

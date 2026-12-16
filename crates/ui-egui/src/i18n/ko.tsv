@@ -7212,7 +7212,7 @@ axis	Y Axis	Y축
 @msg	run(input, params) returned no output object	run(input, params)이 출력 개체를 반환하지 않았습니다
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js"에는 `script`가 필요합니다: 매니페스트 옆에 있는 플러그인 .js 파일의 이름
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script`는 매니페스트 폴더에 있는 .js 파일의 이름이어야 합니다: 1-128바이트, 폴더 없음, `:` 없음, `.`으로 시작하지 않음
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source`는 스크립트의 텍스트이며 plugin.install의 dataBase64가 받는 JSON에서만 지정합니다: .vcplugin 파일은 스크립트를 `script`에 지정합니다
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source`는 스크립트의 텍스트이며 plugin.install의 dataBase64가 받는 JSON에서만 지정합니다: .lvectorplugin 파일은 스크립트를 `script`에 지정합니다
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript 플러그인의 매니페스트는 `runtime` "js"를 지정합니다
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js"는 개체 필터(`kind` "filter")용이며 `kind` "{kind}"용이 아닙니다
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript 플러그인은 권한 `{name}`을(를) 나열할 수 없습니다: 호스트 권한 중에서 `progress`를 나열할 수 있습니다
@@ -8661,7 +8661,7 @@ breakText	Glyphs	글리프
 @msg	its objects are nested too deep ({e})	개체가 너무 깊이 중첩되어 있습니다({e})
 @msg	its tag table lists the `{_1}` tag more than once	태그 표에 `{_1}` 태그가 두 번 이상 나열되어 있습니다
 @msg	not a graphic style library: {e}	그래픽 스타일 라이브러리가 아닙니다: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	견본 라이브러리가 아닙니다(.vcswatches 또는 .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	견본 라이브러리가 아닙니다(.lvectorswatches 또는 .gpl)
 @msg	not a swatch library (format `{_1}`)	견본 라이브러리가 아닙니다(형식 `{_1}`)
 @msg	not a swatch library: {e}	견본 라이브러리가 아닙니다: {e}
 @msg	not an action set file ({e})	액션 세트 파일이 아닙니다({e})
@@ -9028,7 +9028,7 @@ breakText	Glyphs	글리프
 @msg	`{id}` is no writable format (see document.formats)	`{id}`은(는) 기록할 수 있는 형식이 아닙니다(document.formats 참조)
 @msg	`{id}` isn't a loaded library	`{id}`은(는) 불러온 라이브러리가 아닙니다
 @msg	`{file}` has no swatches of its own	`{file}`에 자체 견본이 없습니다
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}`에 패턴 견본이 있어 .vcswatches 파일에 담을 수 없습니다
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}`에 패턴 견본이 있어 .lvectorswatches 파일에 담을 수 없습니다
 @msg	`{key}` has no colours	`{key}`에 색상이 없습니다
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}`에 단어가 {MAX_EDIT_WORDS}개보다 많습니다
 @msg	`{key}` is a design name	`{key}`은(는) 디자인 이름입니다
@@ -10358,7 +10358,7 @@ breakText	Glyphs	글리프
 @msg	unknown effect `{e}`	알 수 없는 효과 `{e}`
 @msg	unknown end {e}	알 수 없는 끝 {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	알 수 없는 flattenerPreset `{name}`(High Resolution, Medium Resolution, Low Resolution 또는 저장된 프리셋: flattener.presets.list 참조)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	알 수 없는 형식 `{f}`(vcswatches, gpl, ase 또는 css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	알 수 없는 형식 `{f}`(lvectorswatches, gpl, ase 또는 css)
 @msg	unknown from {f}	알 수 없는 from {f}
 @msg	unknown graph type `{t}`	알 수 없는 그래프 유형 `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	알 수 없는 격자 색상 `{name}`({_1} 중 하나)

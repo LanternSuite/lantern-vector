@@ -280,11 +280,12 @@ fn save_as_template_names_its_file_after_the_template_format() {
     let scratch = lantern_vector_testkit::TempDir::new("pdfedit");
     let mut s = rich();
     for (name, format, saved) in [
-        ("card.png", None, "card.vctemplate"),
-        ("card.vectorcraft", None, "card.vctemplate"),
-        ("card.ait", Some("template"), "card.vctemplate"),
+        ("old.vctemplate", None, "old.lvectortpl"),
+        ("card.png", None, "card.lvectortpl"),
+        ("card.lvector", None, "card.lvectortpl"),
+        ("card.ait", Some("template"), "card.lvectortpl"),
         ("card.pdf", Some("ait"), "card.ait"),
-        ("card v1.2", None, "card v1.2.vctemplate"),
+        ("card v1.2", None, "card v1.2.lvectortpl"),
     ] {
         let (typed, want) = (tmp(&scratch, &format!("named/{name}")), tmp(&scratch, &format!("named/{saved}")));
         let _ = std::fs::create_dir_all(std::path::Path::new(&typed).parent().unwrap());
@@ -370,7 +371,7 @@ fn standards_and_screens_leave_the_editing_data_out() {
 fn save_dialogs_offer_every_format_save_writes() {
     let labels = |name: &str| save_filters(name).into_iter().map(|(l, _)| l).collect::<Vec<_>>();
     assert_eq!(labels("a.ai")[0], "PDF-compatible .ai");
-    assert_eq!(labels("a.vectorcraft").len(), SAVE_FORMATS.len());
+    assert_eq!(labels("a.lvector").len(), SAVE_FORMATS.len());
     assert_eq!(labels("a.svg")[0], "SVG");
     assert!(labels("a.png").is_empty() && labels("noext").is_empty(), "exports pick their own name");
     assert_eq!(save_format(Some("ai"), None).unwrap().id, "ai");

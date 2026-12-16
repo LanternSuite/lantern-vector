@@ -5,7 +5,7 @@
 //! [`Session::attach_plugin_store`]); a session nobody attached a folder to keeps nothing, which
 //! is how the engine's own tests and embedders run.
 //!
-//! * **PDF presets**: one `.vcpdfpresets` file per preset (the format `pdf.preset.export` writes,
+//! * **PDF presets**: one `.lvectorpdfpresets` file per preset (the format `pdf.preset.export` writes,
 //!   so a file can also be imported by hand), named after the preset. A session that attaches the
 //!   folder replaces its saved presets with the ones in it; a folder that doesn't exist yet takes
 //!   the presets the session has (the ones an older version kept in the preferences file).

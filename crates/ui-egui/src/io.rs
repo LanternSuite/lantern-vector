@@ -529,7 +529,7 @@ mod tests {
         let lib = app.run("library.create", json!({"name": "Brand"})).unwrap()["id"].as_str().unwrap().to_string();
         let library = app.run("library.export", json!({ "library": lib })).unwrap()["data"].as_str().unwrap().to_string();
         let styles = app.run("graphicStyle.saveLibrary", json!({"name": "Kit"})).unwrap()["data"].as_str().unwrap().to_string();
-        for (file, text, name) in [("pack.vcexportpresets", presets, "Pack"), ("brand.vclibrary", library, "Brand"), ("kit.vcstyles", styles, "Kit")]
+        for (file, text, name) in [("pack.lvectorexportpresets", presets, "Pack"), ("brand.lvectorlibrary", library, "Brand"), ("kit.lvectorstyles", styles, "Kit")]
         {
             let mut bytes = text.as_bytes().to_vec();
             bytes.insert(text.find(name).unwrap() + 2, 0xFF);

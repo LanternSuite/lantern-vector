@@ -1,7 +1,7 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 //! Action set files: the Actions panel menu's Save Actions…, Load Actions… and Replace Actions….
 //!
-//! An action set file (`.vcactions`) is JSON: `{"format": "vcactions", "version": 1 to 7, "name",
+//! An action set file (`.lvectoractions`) is JSON: `{"format": "lvectoractions", "version": 1 to 7, "name",
 //! "actions": [{"name", "steps": [{"command", "params", "excluded"?}], "key"?, "color"?, "automaticAlignTo"?}]}`. Each step is a
 //! command id and its params, as `command.batch` takes them, or a stop: the command `action.stop`
 //! with `{"message", "allowContinue"}`. A Select Object step is the command `select.byNote` with
@@ -40,7 +40,8 @@ pub const LOAD_SET: &str = "ui.actionSet.load";
 pub const REPLACE_SET: &str = "ui.actionSet.replace";
 
 /// The extension of an action set file ([`write_set`]).
-pub const ACTIONS_EXT: &str = "vcactions";
+pub const ACTIONS_EXT: &str = "lvectoractions";
+const ACTIONS_EXTS: &[&str] = &[ACTIONS_EXT, "vcactions"];
 
 /// The largest action set file [`read_set`] reads.
 pub(super) const MAX_SET_FILE: usize = 8 << 20;
@@ -276,7 +277,7 @@ pub fn read_set(text: &str, name: &str) -> Result<(String, Vec<Action>), String>
         return Err("the action set file is larger than 8 MiB".into());
     }
     let f: SetFile = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| format!("not an action set file ({e})"))?;
-    if f.format != ACTIONS_EXT {
+    if !ACTIONS_EXTS.contains(&f.format.as_str()) {
         return Err("not an action set file".into());
     }
     if !matches!(f.version, 1..=7) {
@@ -616,7 +617,7 @@ fn read_file(
         let read = read_path(app, path)?;
         return then(app, read);
     }
-    let exts = [&[ACTIONS_EXT], lantern_vector_engine::cmd::actionset::EXTS].concat();
+    let exts = [ACTIONS_EXTS, lantern_vector_engine::cmd::actionset::EXTS].concat();
     let request = PickRequest::open("actions").filter("Action sets", &exts);
     Ok(file_asks::ask(app, request, Owner::Free, move |app, picked| {
         let read = match picked {

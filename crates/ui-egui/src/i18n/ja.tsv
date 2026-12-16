@@ -7315,7 +7315,7 @@ axis	Y Axis	Y 軸
 @msg	run(input, params) returned no output object	run(input, params) が出力オブジェクトを返しませんでした
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" には `script` が必要です: マニフェストと同じ場所にあるプラグインの .js ファイルの名前
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` はマニフェストのフォルダーにある .js ファイルの名前にしてください: 1-128 バイト、フォルダーなし、`:` なし、`.` で始まらないこと
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` はスクリプトのテキストで、plugin.install の dataBase64 が受け取る JSON でだけ指定します: .vcplugin ファイルはスクリプトを `script` で指定します
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` はスクリプトのテキストで、plugin.install の dataBase64 が受け取る JSON でだけ指定します: .lvectorplugin ファイルはスクリプトを `script` で指定します
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript プラグインのマニフェストは `runtime` "js" を指定します
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" はオブジェクトフィルター (`kind` "filter") 用で、`kind` "{kind}" 用ではありません
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript プラグインは権限 `{name}` を指定できません: ホストの権限のうち指定できるのは `progress` です
@@ -8025,7 +8025,7 @@ axis	Y Axis	Y 軸
 @msg	`{id}` is no writable format (see document.formats)	`{id}` は書き出せる形式ではありません (document.formats を参照)
 @msg	`{id}` isn't a loaded library	`{id}` は読み込まれているライブラリではありません
 @msg	`{file}` has no swatches of its own	`{file}` には独自のスウォッチがありません
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` にはパターンスウォッチがあり、.vcswatches ファイルには保存できません
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` にはパターンスウォッチがあり、.lvectorswatches ファイルには保存できません
 @msg	`{key}` has no colours	`{key}` にカラーがありません
 @msg	`{key}` is a design name	`{key}` にはデザイン名を指定してください
 @msg	`{key}` is a design name or a list of them	`{key}` にはデザイン名またはそのリストを指定してください
@@ -9078,7 +9078,7 @@ axis	Y Axis	Y 軸
 @msg	unknown effect `{e}`	`{e}` は不明な効果です
 @msg	unknown end {e}	{e} は不明な end の指定です
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	`{name}` は不明な flattenerPreset です (High Resolution、Medium Resolution、Low Resolution、または保存済みのプリセット: flattener.presets.list を参照)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	`{f}` は不明な形式です (vcswatches、gpl、ase、css のいずれか)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	`{f}` は不明な形式です (lvectorswatches、gpl、ase、css のいずれか)
 @msg	unknown from {f}	{f} は不明な from の指定です
 @msg	unknown graph type `{t}`	`{t}` は不明なグラフの種類です
 @msg	unknown grid colours `{name}` (one of {_1})	`{name}` は不明なグリッドカラーです ({_1} のいずれか)
@@ -10581,7 +10581,7 @@ breakText	Glyphs	字形
 @msg	its objects are nested too deep ({e})	オブジェクトの入れ子が深すぎます ({e})
 @msg	its tag table lists the `{_1}` tag more than once	タグテーブルに `{_1}` タグが複数回記載されています
 @msg	not a graphic style library: {e}	グラフィックスタイルライブラリではありません: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	スウォッチライブラリではありません (.vcswatches または .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	スウォッチライブラリではありません (.lvectorswatches または .gpl)
 @msg	not a swatch library (format `{_1}`)	スウォッチライブラリではありません (形式: `{_1}`)
 @msg	not a swatch library: {e}	スウォッチライブラリではありません: {e}
 @msg	not an action set file ({e})	アクションセットファイルではありません ({e})

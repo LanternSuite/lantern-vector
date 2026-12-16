@@ -50,8 +50,10 @@ fn registration_names_the_dll_and_the_handler_of_every_extension() {
         RegistryValue { key: class, name: None, data: DESCRIPTION.into() },
         RegistryValue { key: server.clone(), name: None, data: "C:\\Program Files\\Lantern Vector\\lantern_vector_thumbnail_handler.dll".into() },
         RegistryValue { key: server, name: Some("ThreadingModel"), data: "Apartment".into() },
+        RegistryValue { key: format!(".lvector\\ShellEx\\{THUMBNAIL_SHELL_EX}"), name: None, data: CLSID.into() },
         RegistryValue { key: format!(".vectorcraft\\ShellEx\\{THUMBNAIL_SHELL_EX}"), name: None, data: CLSID.into() },
         RegistryValue { key: format!(".drawcraft\\ShellEx\\{THUMBNAIL_SHELL_EX}"), name: None, data: CLSID.into() },
+        RegistryValue { key: format!(".lvectortpl\\ShellEx\\{THUMBNAIL_SHELL_EX}"), name: None, data: CLSID.into() },
         RegistryValue { key: format!(".vctemplate\\ShellEx\\{THUMBNAIL_SHELL_EX}"), name: None, data: CLSID.into() },
     ];
     assert_eq!(values, want);
@@ -64,7 +66,7 @@ fn the_extensions_are_the_globs_of_the_document_and_template_types() {
     let mut in_type = false;
     for line in MIME.lines().map(str::trim) {
         if let Some(rest) = line.strip_prefix("<mime-type type=\"") {
-            in_type = matches!(rest.split('"').next(), Some("application/x-vectorcraft" | "application/x-vectorcraft-template"));
+            in_type = matches!(rest.split('"').next(), Some("application/x-lantern-vector" | "application/x-lantern-vector-template"));
         } else if in_type && let Some(rest) = line.strip_prefix("<glob pattern=\"*") {
             globs.push(rest.split('"').next().unwrap().to_owned());
         }
@@ -157,7 +159,7 @@ fn render_runs_the_command_and_removes_its_files() {
     let writes = script(
         "writes",
         &format!(
-            "[ \"$1 $2 $3\" = \"thumbnail --size 64\" ] || exit 4\ncase \"$4\" in *.vectorcraft) ;; *) exit 5 ;; esac\n\
+            "[ \"$1 $2 $3\" = \"thumbnail --size 64\" ] || exit 4\ncase \"$4\" in *.lvector) ;; *) exit 5 ;; esac\n\
              cmp -s \"$4\" '{d}/document' || exit 3\ncp '{d}/picture.png' \"$5\""
         ),
     );

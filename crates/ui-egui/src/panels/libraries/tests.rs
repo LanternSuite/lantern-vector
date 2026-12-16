@@ -644,7 +644,7 @@ fn a_highlighted_library_becomes_current_only_once_it_is_chosen() {
 #[test]
 fn libraries_are_exported_and_imported_from_the_panel_menu() {
     let dir = lantern_vector_testkit::temp_dir("libraries-panel");
-    let path = dir.join("Brand.vclibrary").to_string_lossy().to_string();
+    let path = dir.join("Brand.lvectorlibrary").to_string_lossy().to_string();
     let mut app = app();
     app.run("library.create", json!({"name": "Brand"})).unwrap();
     app.run("library.add", json!({"kind": "fillColor", "color": "#0044aa", "name": "Blue"})).unwrap();
@@ -652,7 +652,7 @@ fn libraries_are_exported_and_imported_from_the_panel_menu() {
     let picker = scripted(&mut app);
     app.run(EXPORT, json!({})).unwrap();
     let asked: Vec<_> = picker.requests().into_iter().map(|r| r.file_name).collect();
-    assert_eq!(asked, [Some("Brand.vclibrary".to_string())], "the library's name suggested");
+    assert_eq!(asked, [Some("Brand.lvectorlibrary".to_string())], "the library's name suggested");
     picker.answer_saved(&path, None);
     poll(&mut app, &ctx);
     assert_eq!(picker.written(), std::slice::from_ref(&path));

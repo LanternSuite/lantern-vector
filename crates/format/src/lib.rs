@@ -1,10 +1,10 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! The native `.vectorcraft` format.
+//! The native `.lvector` format.
 //!
-//! A `.vectorcraft` file is UTF-8 JSON, gzip-compressed when saved with Use Compression (told apart
+//! A `.lvector` file is UTF-8 JSON, gzip-compressed when saved with Use Compression (told apart
 //! by its magic bytes on open, whatever the version):
 //! ```json
-//! { "format": "vectorcraft", "version": 3, "generator": "Lantern Vector 0.1.0",
+//! { "format": "lvector", "version": 4, "generator": "Lantern Vector 0.1.0",
 //!   "preview": { "mime": "image/png", "data": "<base64>" },
 //!   "profiles": { "<profile name>": { "mime": "application/vnd.iccprofile", "data": "<base64>" } },
 //!   "pdf": { "mime": "application/pdf", "data": "<base64>" },
@@ -27,9 +27,9 @@
 //! compressed; v4 may keep large data (images, placed documents, the PDF, profiles of at least
 //! [`INLINE_MAX`] bytes) after the JSON instead of in it: the JSON is followed by [`BLOB_MAGIC`] and
 //! the bytes, and such an entry says where they are (`"blob": [offset, length]`) instead of giving
-//! `data`. Every version loads, and [`save_with`] writes any of them for older apps (under the
-//! format name `drawcraft`, which every version reads). Readers reject files whose `version` is
-//! newer than they support.
+//! `data`. Every version loads, including files with the `vectorcraft` or `drawcraft` header.
+//! [`save_with`] writes the requested layout version with the `lvector` header. Readers reject
+//! versions newer than they support.
 //!
 //! The document has a version of its own (`document.version`, [`lantern_vector_doc::FORMAT_VERSION`]),
 //! which readers do not check. A version 2 document's Twist effects turn clockwise for a positive
@@ -42,6 +42,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 mod atomic;
+mod envelope;
 mod legacy;
 mod stream;
 mod unpack;
@@ -51,7 +52,8 @@ use std::fmt;
 use std::io::Write;
 use std::sync::Arc;
 
-use lantern_lantern_vector_format::{Contents, Head, Image, ReadError, Tail};
+use lantern_lantern_vector_format::{Head, Image, ReadError, Tail};
+use envelope::Contents;
 use serde::de::{DeserializeSeed, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::{Deserializer, Serialize};
 use lantern_vector_brush::stored_art::StoredArt;
@@ -63,12 +65,17 @@ pub use atomic::sync_parent;
 pub use atomic::{keep_permissions, read_only_location, sync_file, write_atomic, write_atomic_checked, write_atomic_with, write_new_with};
 use lantern_gzip::Gz;
 pub use lantern_lantern_vector_format::base64::{decode as base64_decode, decoded_len as base64_decoded_len, encode as base64_encode};
-use lantern_lantern_vector_format::stream::{FileHeader, Indent, KeyScan, write_file_json};
+use lantern_lantern_vector_format::stream::{Envelope, Indent, KeyScan};
 pub use lantern_lantern_vector_format::{
-    BLOB_MAGIC, COMPRESSED_SINCE, EXTENSION, ICC_MIME, INLINE_MAX, LEGACY_EXTENSION, LIVE_STAR_SINCE, MIN_VERSION, PREVIEW_MAX, VERSION,
-    is_compressed, json_part, sniff,
+    BLOB_MAGIC, COMPRESSED_SINCE, ICC_MIME, INLINE_MAX, LEGACY_EXTENSION, LIVE_STAR_SINCE, MIN_VERSION, PREVIEW_MAX, VERSION,
+    is_compressed, json_part,
 };
 use stream::Out;
+
+pub const EXTENSION: &str = "lvector";
+pub const PREVIOUS_EXTENSION: &str = "vectorcraft";
+pub const DOCUMENT_EXTENSIONS: &[&str] = &[EXTENSION, PREVIOUS_EXTENSION, LEGACY_EXTENSION];
+pub const TEMPLATE_EXTENSIONS: &[&str] = &["lvectortpl", "vctemplate"];
 
 /// The first version whose files keep placed documents, Color Halftone's Max Radius in pixels and
 /// Twist angles as they are. A save for an older version writes placed documents as the art they
@@ -94,7 +101,50 @@ const MAX_UNPACKED: u64 = 512 << 20;
 
 /// Is `ext` (without the dot, any case) a native document extension?
 pub fn is_native_ext(ext: &str) -> bool {
-    ext.eq_ignore_ascii_case(EXTENSION) || ext.eq_ignore_ascii_case(LEGACY_EXTENSION)
+    DOCUMENT_EXTENSIONS.iter().any(|candidate| ext.eq_ignore_ascii_case(candidate))
+}
+
+/// Detect a native document by the JSON header, including a gzip prefix.
+pub fn sniff(bytes: &[u8]) -> bool {
+    use std::io::Read;
+
+    struct Header(bool);
+    impl<'de> Visitor<'de> for &mut Header {
+        type Value = ();
+
+        fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+            f.write_str("a native document header")
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<(), A::Error> {
+            while let Some(key) = map.next_key::<String>()? {
+                if key == "format" {
+                    self.0 = DOCUMENT_EXTENSIONS.contains(&map.next_value::<String>()?.as_str());
+                    break;
+                }
+                map.next_value::<IgnoredAny>()?;
+            }
+            Ok(())
+        }
+
+        fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<(), A::Error> {
+            self.0 = seq.next_element::<String>()?.is_some_and(|format| DOCUMENT_EXTENSIONS.contains(&format.as_str()));
+            Ok(())
+        }
+    }
+
+    const HEAD: usize = 256;
+    let mut unpacked = Vec::new();
+    let head = if is_compressed(bytes) {
+        let _ = flate2::read::GzDecoder::new(bytes).take(HEAD as u64).read_to_end(&mut unpacked);
+        &unpacked
+    } else {
+        &bytes[..bytes.len().min(HEAD)]
+    };
+    let mut header = Header(false);
+    // The rest of the object may extend past the prefix. Only the successfully read header counts.
+    let _ = serde_json::Deserializer::from_slice(head).deserialize_any(&mut header);
+    header.0
 }
 
 /// Does the file name or path end in a native document extension?
@@ -150,7 +200,7 @@ pub struct SaveOptions {
     pub pretty: bool,
     /// gzip the file (Use Compression), for version [`COMPRESSED_SINCE`] and later.
     pub compress: bool,
-    /// The version to write ([`MIN_VERSION`]`..=`[`VERSION`]): older ones for older apps.
+    /// The document layout version to write ([`MIN_VERSION`]`..=`[`VERSION`]).
     pub version: u32,
     /// A PNG preview to embed (at most [`PREVIEW_MAX`] pixels on its longer side).
     pub preview: Option<Vec<u8>>,
@@ -384,42 +434,32 @@ pub fn save_to(doc: &Document, o: &SaveOptions, w: impl Write) -> Result<(), For
     let mut out = if o.compress { Out::Gz(Box::new(Gz::new(w).map_err(encode_err)?)) } else { Out::Plain(w) };
     let generator = format!("Lantern Vector {}", env!("CARGO_PKG_VERSION"));
     let preview = o.preview.as_deref().map(|png| Image::inline("image/png", png));
-    let header = FileHeader {
-        version: o.version,
-        generator: &generator,
-        pdf_compatible: o.pdf_compatible,
-        preview: preview.as_ref(),
-        profiles: &profiles,
-        pdf: pdf.as_ref(),
-    };
-    write_file_json(&mut out, &header, pretty, |document| {
-        let mut scan = KeyScan::new(document);
-        // Without blobs no key matters.
-        scan.active = images.is_none() && !blobs.is_empty();
-        let mut buffered = std::io::BufWriter::with_capacity(JSON_CHUNK, &mut scan);
-        match v1.as_ref() {
-            Some(v) => {
-                if pretty {
-                    serde_json::to_writer_pretty(&mut buffered, v)
-                } else {
-                    serde_json::to_writer(&mut buffered, v)
-                }
-            }
-            None => {
-                if pretty {
-                    serde_json::to_writer_pretty(&mut buffered, &d)
-                } else {
-                    serde_json::to_writer(&mut buffered, &d)
-                }
-            }
-        }
-        .map_err(std::io::Error::other)?;
-        buffered.flush()?;
-        drop(buffered);
-        let used = std::mem::take(&mut scan.keys);
-        Ok(images.unwrap_or_else(|| entries.images(&used, &mut out_blobs)))
-    })
-    .map_err(encode_err)?;
+    let mut envelope = Envelope::new(pretty);
+    envelope.field(&mut out, "format", &EXTENSION).map_err(encode_err)?;
+    envelope.field(&mut out, "version", &o.version).map_err(encode_err)?;
+    envelope.field(&mut out, "generator", &generator).map_err(encode_err)?;
+    if let Some(compatible) = o.pdf_compatible {
+        envelope.field(&mut out, "pdfCompatible", &compatible).map_err(encode_err)?;
+    }
+    if let Some(preview) = preview.as_ref() {
+        envelope.field(&mut out, "preview", preview).map_err(encode_err)?;
+    }
+    if !profiles.is_empty() {
+        envelope.field(&mut out, "profiles", &profiles).map_err(encode_err)?;
+    }
+    if let Some(pdf) = pdf.as_ref() {
+        envelope.field(&mut out, "pdf", pdf).map_err(encode_err)?;
+    }
+    envelope.key(&mut out, "document").map_err(encode_err)?;
+    let mut scan = KeyScan::new(Indent { inner: &mut out, on: pretty });
+    scan.active = images.is_none() && !blobs.is_empty();
+    let mut buffered = std::io::BufWriter::with_capacity(JSON_CHUNK, &mut scan);
+    write_body(&mut buffered, v1.as_ref(), &d, pretty)?;
+    buffered.flush().map_err(encode_err)?;
+    drop(buffered);
+    let images = images.unwrap_or_else(|| entries.images(&scan.keys, &mut out_blobs));
+    envelope.field(&mut out, "images", &images).map_err(encode_err)?;
+    envelope.finish(&mut out).map_err(encode_err)?;
     if o.compress {
         let json = out.written().unwrap_or(0);
         let tail: Vec<u64> = out_blobs.parts().iter().map(|p| p.bytes.len() as u64).collect();
@@ -564,14 +604,14 @@ fn load_unpacked(file: unpack::Unpacked<'_>, max_nodes: usize, max_values: usize
         e => FormatError::NotLanternVector(e.to_string()),
     };
     // The document and the saved PDF preference come from one pass over the JSON.
-    let (mut f, pdf_compatible) = match within_budgets(max_nodes, max_values, || Contents::<Document>::read_with_pdf_preference(file.json())) {
+    let (mut f, pdf_compatible) = match within_budgets(max_nodes, max_values, || Contents::read(file.json(), true)) {
         Ok(read) => read,
         // That pass refuses a `pdfCompatible` that is not a boolean, and any other data error.
         // When it stopped at the preference, the file is read again without it, and only then is
         // its JSON scanned for the preference a second time, so such a file opens as before. Any
         // other error, such as a document past a budget, is returned without a second read.
         Err(ReadError::Json(e)) if e.is_data() && refused_preference_at(file.json(), &e) => {
-            let f = within_budgets(max_nodes, max_values, || Contents::<Document>::read(file.json())).map_err(read_error)?;
+            let (f, _) = within_budgets(max_nodes, max_values, || Contents::read(file.json(), false)).map_err(read_error)?;
             let pdf_compatible = pdf_member(file.json()).map_err(|e| FormatError::NotLanternVector(e.to_string()))?;
             (f, pdf_compatible)
         }
@@ -883,11 +923,11 @@ mod tests {
     #[test]
     fn files_from_before_the_rename_still_open() {
         let d = Document::new(100.0, 50.0);
-        let legacy = String::from_utf8(save(&d, false)).unwrap().replacen("\"format\":\"vectorcraft\"", "\"format\":\"drawcraft\"", 1);
+        let legacy = String::from_utf8(save(&d, false)).unwrap().replacen("\"format\":\"lvector\"", "\"format\":\"drawcraft\"", 1);
         assert!(legacy.contains("\"drawcraft\""));
         assert!(sniff(legacy.as_bytes()));
         assert_eq!(load(legacy.as_bytes()).unwrap().artboards[0].rect, d.artboards[0].rect);
-        assert!(is_native_name("old/Poster.DrawCraft") && is_native_name("new.vectorcraft") && !is_native_name("x.svg"));
+        assert!(is_native_name("old/Poster.DrawCraft") && is_native_name("old.vectorcraft") && is_native_name("new.lvector") && !is_native_name("x.svg"));
         assert!(load(br#"{"format":"other","version":1,"document":{}}"#).is_err());
     }
 
@@ -1001,7 +1041,7 @@ mod tests {
         assert_eq!(load_info(&current).unwrap().1, FileInfo { version: VERSION, legacy: false, pdf_compatible: false });
         assert!(!load_info(&current).unwrap().1.is_old());
         let text = String::from_utf8(current).unwrap();
-        let legacy = text.replacen("\"format\":\"vectorcraft\"", "\"format\":\"drawcraft\"", 1);
+        let legacy = text.replacen("\"format\":\"lvector\"", "\"format\":\"drawcraft\"", 1);
         assert!(load_info(legacy.as_bytes()).unwrap().1.is_old());
         let v1 = text.replacen(&format!("\"version\":{VERSION}"), "\"version\":1", 1);
         assert_eq!(load_info(v1.as_bytes()).unwrap().1, FileInfo { version: 1, legacy: false, pdf_compatible: false });
@@ -1106,7 +1146,7 @@ mod tests {
                     let o = SaveOptions { version, pretty, ..members.clone() };
                     let b = body(&d, &o).unwrap();
                     let mut file = lantern_lantern_vector_format::File::new(Written(&b));
-                    file.format = if version < 3 { LEGACY_EXTENSION } else { EXTENSION }.into();
+                    file.format = EXTENSION.into();
                     file.version = version;
                     file.generator = Some(format!("Lantern Vector {}", env!("CARGO_PKG_VERSION")));
                     file.preview = o.preview.as_deref().map(|p| Image::inline("image/png", p));

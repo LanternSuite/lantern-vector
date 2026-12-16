@@ -72,6 +72,7 @@ fn opens_every_readable_format() {
     let svgz = lantern_vector_svg::compress(&svg);
 
     for (name, bytes, format) in [
+        ("a.lvector", native.clone(), "vectorcraft"),
         ("a.vectorcraft", native.clone(), "vectorcraft"),
         ("a.drawcraft", native, "vectorcraft"),
         ("a.svg", svg.into_bytes(), "svg"),
@@ -475,7 +476,7 @@ fn open_exts_cover_every_readable_format() {
          presets, composite fonts, shortcut sets, scripts, plug-ins"
     );
     let at = |label: &str| filters.iter().position(|f| f.0 == label).unwrap_or_else(|| panic!("File › Open has no {label} filter"));
-    let styles: &[&str] = &[lantern_vector_doc::style_libs::STYLES_EXT];
+    let styles: &[&str] = lantern_vector_doc::style_libs::STYLES_EXTS;
     assert_eq!(filters[at("Graphic Style Libraries")].1, styles, "File › Open opens graphic style libraries");
     assert_eq!(at("Graphic Style Libraries"), at("Swatch libraries") + 1, "next to the swatch libraries");
     assert_eq!(filters[at("Perspective grid presets")].1, crate::cmd::perspgrid::PRESET_EXTS, "File › Open imports perspective grid presets");
@@ -507,7 +508,7 @@ fn library_open_filters_list_library_formats_first() {
 #[test]
 fn the_swatch_library_filter_lists_ai_and_eps_files() {
     let filters: Vec<_> = library_open_filters("Swatch libraries", crate::cmd::swatchlib::LIBRARY_PICK_EXTS).collect();
-    for ext in ["ai", "ait", "eps", "epsf", "ase", "gpl", "acb", "vcswatches"] {
+    for ext in ["ai", "ait", "eps", "epsf", "ase", "gpl", "acb", "lvectorswatches"] {
         assert!(filters[0].1.contains(&ext), "{ext}: {:?}", filters[0]);
     }
     assert_eq!(filters.iter().filter(|f| f.0 == "Swatch libraries").count(), 1, "{filters:?}");
@@ -523,7 +524,7 @@ fn export_extensions_name_every_writable_format() {
     assert_eq!(
         exts,
         [
-            "vectorcraft",
+            "lvector",
             "svg",
             "svgz",
             "pdf",
@@ -534,7 +535,7 @@ fn export_extensions_name_every_writable_format() {
             "webp",
             "tif",
             "bmp",
-            "vctemplate",
+            "lvectortpl",
             "txt",
             "dxf",
             "eps",
@@ -561,7 +562,7 @@ fn formats_query_lists_readers_writers_and_options() {
     assert_eq!(
         ids("writable"),
         [
-            "vectorcraft",
+            "lvector",
             "svg",
             "svgz",
             "pdf",
@@ -746,7 +747,7 @@ fn export_for_screens_one_page_per_pdf_unique_names() {
     assert_eq!(image::load_from_memory(&b64(&r["files"][0])).unwrap().width(), 50);
     // A native row: each artboard as a document of its own to edit.
     let r = s.execute("document.exportForScreens", &json!({"range": "1", "formats": [{"format": "vectorcraft"}]})).unwrap();
-    assert!(r["files"][0]["name"].as_str().unwrap().ends_with(".vectorcraft"), "{r}");
+    assert!(r["files"][0]["name"].as_str().unwrap().ends_with(".lvector"), "{r}");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -817,7 +818,7 @@ fn a_native_save_streams_the_bytes_the_encoder_makes() {
     let d = tmp_dir("stream");
     let mut s = session(200.0, 100.0, 1);
     s.execute("shape.rectangle", &json!({"x": 10, "y": 10, "width": 50, "height": 20})).unwrap();
-    for (name, compress) in [("a.vectorcraft", false), ("b.vectorcraft", true), ("c.vctemplate", true)] {
+    for (name, compress) in [("a.vectorcraft", false), ("b.vectorcraft", true), ("c.lvectortpl", true)] {
         let path = d.join(name).to_string_lossy().to_string();
         // A PDF-compatible file's PDF is dated to the second it is written, so the byte comparison
         // uses files without one.
@@ -829,7 +830,7 @@ fn a_native_save_streams_the_bytes_the_encoder_makes() {
         let job = save_job(&mut s, plan).unwrap();
         assert!(job.streams());
         assert_eq!(written, job.encode().unwrap().files[0].1, "{name}");
-        assert_eq!(lantern_vector_format::load(&written).unwrap().template, name.ends_with("vctemplate"));
+        assert_eq!(lantern_vector_format::load(&written).unwrap().template, name.ends_with("lvectortpl"));
     }
     // A save with the default options streams a file that carries its PDF.
     let path = d.join("d.vectorcraft").to_string_lossy().to_string();

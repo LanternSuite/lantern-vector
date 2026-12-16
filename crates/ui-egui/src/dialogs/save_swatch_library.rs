@@ -3,7 +3,7 @@
 //! under Window → Swatch Libraries → User Defined) or a file picked in a save dialog (a download
 //! on the web). OK runs `swatch.library.save`.
 //!
-//! Fields: those of [`super::save_library`] and `format` (`vcswatches`, `gpl`, `ase` or `css`).
+//! Fields: those of [`super::save_library`] and `format` (`lvectorswatches`, `gpl`, `ase` or `css`).
 
 use lantern::ui::patterns::form_dialogs::{DialogFields, Param, ParamKind};
 use serde_json::Value;

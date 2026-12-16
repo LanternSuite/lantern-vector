@@ -1052,7 +1052,7 @@ fn kept_settings_leave_out_a_folder_outside_the_read_root() {
     let r = ask(&mut s, &confined, "document.exportPresets.export", json!({"names": ["Kept"]}));
     let data = r["data"].as_str().unwrap();
     assert!(!data.contains(&folder) && data.contains("svg"), "{data}");
-    let file = inside.join("kept.vcexportpresets");
+    let file = inside.join("kept.lvectorexportpresets");
     let path = file.to_string_lossy().replace('\\', "/");
     ask(&mut s, &confined, "document.exportPresets.export", json!({"names": ["Kept"], "path": path}));
     assert!(!std::fs::read_to_string(&file).unwrap().contains(&folder));

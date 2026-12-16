@@ -116,7 +116,7 @@ fn a_bad_preferences_file_is_refused_and_nothing_changes() {
         (json!({"data": "{\"format\": "}), "not a preferences file"),
         (json!({"data": "[]"}), "not a preferences file: no JSON object"),
         (json!({"data": "{\"version\": 1, \"prefs\": {}}"}), "no `format`"),
-        (json!({"data": "{\"format\": \"vcprintpresets\", \"version\": 1, \"prefs\": {}}"}), "(format `vcprintpresets`)"),
+        (json!({"data": "{\"format\": \"lvectorprintpresets\", \"version\": 1, \"prefs\": {}}"}), "(format `lvectorprintpresets`)"),
         (json!({"data": "{\"format\": \"lantern-vector-preferences\", \"prefs\": {\"uiAccent\": \"blue\"}}"}), "no `version`"),
         (json!({"data": "{\"format\": \"lantern-vector-preferences\", \"version\": 0, \"prefs\": {\"uiAccent\": \"blue\"}}"}), "no `version`"),
         (json!({"data": file(json!({"uiAccent": "blue"})).replace("\"version\":1", "\"version\":2")}), "newer version of Lantern Vector (version 2)"),

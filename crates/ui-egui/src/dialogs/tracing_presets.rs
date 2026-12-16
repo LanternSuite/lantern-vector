@@ -10,7 +10,7 @@
 //!
 //! Fields: `selected` (a preset's name). The editor's: `name`, `params` (the tracing settings, as
 //! `imageTrace.presets.save` takes them) and `editing` (the saved preset it edits; empty for a new
-//! one). The question's: `choice`. Opening a `.vctracepresets` file (File › Open, a drop, the
+//! one). The question's: `choice`. Opening a `.lvectortracepresets` file (File › Open, a drop, the
 //! Import… pick) imports it the same way.
 
 use std::borrow::Cow;

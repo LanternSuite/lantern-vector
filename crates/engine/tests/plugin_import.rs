@@ -249,9 +249,9 @@ fn built_in_formats_keep_their_files() {
 #[test]
 fn file_open_lists_only_the_extensions_it_opens_with_an_importer() {
     let mut s = Session::new();
-    install(&mut s, &tpl::returning(&tpl::importer("test.claimed", r#"["tcl","ase","wasm","kys","jsx","vcstyles","svg"]"#, "{}"), RECT));
+    install(&mut s, &tpl::returning(&tpl::importer("test.claimed", r#"["tcl","ase","wasm","kys","jsx","lvectorstyles","svg"]"#, "{}"), RECT));
     install(&mut s, &tpl::returning(&tpl::importer("test.claimedonly", r#"["ase","gpl"]"#, "{}"), RECT));
-    for ext in ["ase", "gpl", "wasm", "kys", "jsx", "vcstyles"] {
+    for ext in ["ase", "gpl", "wasm", "kys", "jsx", "lvectorstyles"] {
         assert!(fileio::opens_as_other(ext), "{ext}");
         assert!(!fileio::open_extensions().contains(&ext), "All readable files: {ext}");
     }

@@ -10,7 +10,7 @@ use wl_clipboard_rs::copy::{self, MimeSource, Options, Source};
 use wl_clipboard_rs::paste::{self, ClipboardType, Seat};
 
 /// The type that marks an offer as a Copy made by this process; [`mark`] adds the write's own id.
-const MARK: &str = "application/x-vectorcraft-copy";
+const MARK: &str = "application/x-lantern-vector-copy";
 /// The most types of another app's offer that are kept (untrusted data).
 const MAX_TYPES: usize = 256;
 

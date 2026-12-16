@@ -111,7 +111,7 @@ fn presets_round_trip_through_export_and_import() {
     for bad in [json!({"data": "{}"}), json!({"data": "not json"}), json!({"data": "{\"format\": \"other\", \"presets\": []}"}), json!({})] {
         assert!(s.execute("flattener.presets.import", &bad).is_err(), "{bad}");
     }
-    let wild = json!({"format": "vcflattener", "presets": [{"name": "Wild", "options": {"lineArtPpi": 99999}}]}).to_string();
+    let wild = json!({"format": "lvectorflattener", "presets": [{"name": "Wild", "options": {"lineArtPpi": 99999}}]}).to_string();
     assert!(s.execute("flattener.presets.import", &json!({ "data": wild })).is_err(), "out-of-range values are rejected");
 }
 

@@ -3426,7 +3426,7 @@ antiAlias	Sharp	Ostré
 	A File…	Soubor…
 	GPL palettes keep solid colours only, as RGB.	Palety GPL uchovávají pouze plné barvy, a to jako RGB.
 	Save Swatch Library	Uložit knihovnu vzorníku
-	Lantern Vector Swatches (.vcswatches)	Vzorník Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Vzorník Lantern Vector (.lvectorswatches)
 	Save To:	Uložit do:
 	Saved to User Defined: {}	Uloženo do uživatelských knihoven: {}
 	Selected Swatches Only	Pouze vybrané položky vzorníku
@@ -4734,7 +4734,7 @@ axis	Both	Obě
 	Width	Šířka
 	:	:
 effect	Regular	Pravidelný
-	Saving Poster.vectorcraft	Ukládání Poster.vectorcraft
+	Saving Poster.lvector	Ukládání Poster.lvector
 	Community	Komunita
 	Hide Bar	Skrýt panel
 	More Options	Další možnosti
@@ -7620,7 +7620,7 @@ axis	Y Axis	osa Y
 @msg	run(input, params) returned no output object	run(input, params) nevrátila žádný výstupní objekt
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" vyžaduje `script`: název souboru .js zásuvného modulu vedle manifestu
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` musí být název souboru .js ve složce manifestu: 1-128 bajtů, bez složky, bez `:`, nesmí začínat `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` je text skriptu a uvádí se jen v JSON, které přijímá dataBase64 příkazu plugin.install: soubor .vcplugin uvádí svůj skript v `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` je text skriptu a uvádí se jen v JSON, které přijímá dataBase64 příkazu plugin.install: soubor .lvectorplugin uvádí svůj skript v `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	manifest zásuvného modulu v JavaScriptu uvádí `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" je pro filtr objektů (`kind` "filter"), ne pro `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	zásuvný modul v JavaScriptu nemůže uvést oprávnění `{name}`: z oprávnění hostitele smí uvést `progress`
@@ -8950,7 +8950,7 @@ breakText	Glyphs	Glyfy
 @msg	its objects are nested too deep ({e})	jeho objekty jsou vnořené příliš hluboko ({e})
 @msg	its tag table lists the `{_1}` tag more than once	jeho tabulka značek uvádí značku `{_1}` více než jednou
 @msg	not a graphic style library: {e}	nejde o knihovnu grafických stylů: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	nejde o knihovnu vzorníku (.vcswatches nebo .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	nejde o knihovnu vzorníku (.lvectorswatches nebo .gpl)
 @msg	not a swatch library (format `{_1}`)	nejde o knihovnu vzorníku (formát `{_1}`)
 @msg	not a swatch library: {e}	nejde o knihovnu vzorníku: {e}
 @msg	not an action set file ({e})	nejde o soubor sady akcí ({e})
@@ -9391,7 +9391,7 @@ breakText	Glyphs	Glyfy
 @msg	`{id}` is no writable format (see document.formats)	`{id}` není formát, který lze zapisovat (viz document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` není načtená knihovna
 @msg	`{file}` has no swatches of its own	`{file}` nemá žádné vlastní vzorky
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` obsahuje vzorkové položky vzorníku, které soubor .vcswatches nepojme
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` obsahuje vzorkové položky vzorníku, které soubor .lvectorswatches nepojme
 @msg	`{key}` has no colours	`{key}` neobsahuje žádné barvy
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` obsahuje více než {MAX_EDIT_WORDS} slov
 @msg	`{key}` is a design name	`{key}` je název návrhu
@@ -10713,7 +10713,7 @@ breakText	Glyphs	Glyfy
 @msg	unknown effect `{e}`	neznámý efekt `{e}`
 @msg	unknown end {e}	neznámý konec {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	neznámé flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution nebo uložené přednastavení: viz flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	neznámý formát `{f}` (vcswatches, gpl, ase nebo css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	neznámý formát `{f}` (lvectorswatches, gpl, ase nebo css)
 @msg	unknown from {f}	neznámé from {f}
 @msg	unknown graph type `{t}`	neznámý typ grafu `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	neznámé barvy mřížky `{name}` (jedna z hodnot {_1})

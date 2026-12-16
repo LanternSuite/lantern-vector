@@ -37,7 +37,7 @@ fn saved_presets_come_back_in_the_next_session_and_renames_and_deletes_follow() 
     assert_eq!(press.settings, b.pdf_presets().into_iter().find(|p| p.name == "Press Quality").unwrap().settings);
     // The file of a name that is gone is gone.
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2);
-    assert!(!dir.join(format!("{}.vcpdfpresets", file_stem("Old"))).exists());
+    assert!(!dir.join(format!("{}.lvectorpdfpresets", file_stem("Old"))).exists());
 }
 
 #[test]
@@ -48,14 +48,14 @@ fn a_rename_that_cannot_be_written_keeps_the_preset_under_its_old_name() {
     a.attach_pdf_preset_store(dir.clone());
     a.execute("pdf.preset.save", &json!({"name": "Web", "description": "for screens"})).unwrap();
     // The test puts a folder where the new name's file goes, so the write fails as it would on a full disk.
-    std::fs::create_dir(dir.join(format!("{}.vcpdfpresets", file_stem("Screen")))).unwrap();
+    std::fs::create_dir(dir.join(format!("{}.lvectorpdfpresets", file_stem("Screen")))).unwrap();
     a.execute("pdf.preset.save", &json!({"name": "Web", "newName": "Screen"})).unwrap();
 
     let mut b = Session::new();
     b.attach_pdf_preset_store(dir.clone());
     assert_eq!(saved_names(&mut b), ["Web"]);
     assert_eq!(b.prefs.pdf_presets[0].description, "for screens");
-    assert!(dir.join(format!("{}.vcpdfpresets", file_stem("Web"))).is_file());
+    assert!(dir.join(format!("{}.lvectorpdfpresets", file_stem("Web"))).is_file());
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn a_rename_that_only_changes_case_keeps_one_file() {
     b.attach_pdf_preset_store(dir.clone());
     assert_eq!(saved_names(&mut b), ["WEB"]);
     assert_eq!(b.prefs.pdf_presets[0].description, "renamed");
-    assert_eq!(file_names(&dir), [format!("{}.vcpdfpresets", file_stem("WEB"))]);
+    assert_eq!(file_names(&dir), [format!("{}.lvectorpdfpresets", file_stem("WEB"))]);
 }
 
 fn file_names(dir: &std::path::Path) -> Vec<String> {
@@ -88,7 +88,7 @@ fn a_rename_that_only_changes_case_and_cannot_be_written_keeps_the_old_file() {
     let mut a = Session::new();
     a.attach_pdf_preset_store(dir.clone());
     a.execute("pdf.preset.save", &json!({"name": "Web", "description": "for screens"})).unwrap();
-    let old = dir.join(format!("{}.vcpdfpresets", file_stem("Web")));
+    let old = dir.join(format!("{}.lvectorpdfpresets", file_stem("Web")));
     let writable = std::fs::metadata(&old).unwrap().permissions();
     let mut read_only = writable.clone();
     read_only.set_readonly(true);
@@ -100,7 +100,7 @@ fn a_rename_that_only_changes_case_and_cannot_be_written_keeps_the_old_file() {
     b.attach_pdf_preset_store(dir.clone());
     assert_eq!(saved_names(&mut b), ["Web"]);
     assert_eq!(b.prefs.pdf_presets[0].description, "for screens");
-    assert_eq!(file_names(&dir), [format!("{}.vcpdfpresets", file_stem("Web"))]);
+    assert_eq!(file_names(&dir), [format!("{}.lvectorpdfpresets", file_stem("Web"))]);
 }
 
 /// Where file names keep case apart, a folder named like the new file makes the rename fail.
@@ -112,7 +112,7 @@ fn a_rename_that_only_changes_case_and_cannot_be_moved_keeps_the_old_preset() {
     let mut a = Session::new();
     a.attach_pdf_preset_store(dir.clone());
     a.execute("pdf.preset.save", &json!({"name": "Web", "description": "for screens"})).unwrap();
-    std::fs::create_dir(dir.join(format!("{}.vcpdfpresets", file_stem("WEB")))).unwrap();
+    std::fs::create_dir(dir.join(format!("{}.lvectorpdfpresets", file_stem("WEB")))).unwrap();
     a.execute("pdf.preset.save", &json!({"name": "Web", "newName": "WEB", "description": "renamed"})).unwrap();
 
     let mut b = Session::new();
@@ -184,7 +184,7 @@ fn a_saved_preset_replaces_an_oversized_file_in_its_place() {
     let mut a = Session::new();
     a.attach_pdf_preset_store(dir.clone());
     a.execute("pdf.preset.save", &json!({"name": "Web"})).unwrap();
-    let file = dir.join(format!("{}.vcpdfpresets", file_stem("Web")));
+    let file = dir.join(format!("{}.lvectorpdfpresets", file_stem("Web")));
     let saved = std::fs::read(&file).unwrap();
     let mut oversized = saved.clone();
     oversized.resize(usize::try_from(MAX_PRESET_FILE).unwrap() * 2, b' ');
@@ -202,12 +202,12 @@ fn damaged_unsafe_and_oversized_preset_files_are_skipped() {
     a.attach_pdf_preset_store(dir.clone());
     a.execute("pdf.preset.save", &json!({"name": "Good"})).unwrap();
     let write = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).unwrap();
-    write("a-not-json.vcpdfpresets", b"{ not json");
-    write("b-other-format.vcpdfpresets", br#"{"format": "something else", "presets": []}"#);
+    write("a-not-json.lvectorpdfpresets", b"{ not json");
+    write("b-other-format.lvectorpdfpresets", br#"{"format": "something else", "presets": []}"#);
     let huge = vec![b' '; MAX_PRESET_FILE as usize + 1];
-    write("c-huge.vcpdfpresets", &huge);
+    write("c-huge.lvectorpdfpresets", &huge);
     write("d-readme.txt", b"ignored");
-    let good = std::fs::read_to_string(dir.join(format!("{}.vcpdfpresets", file_stem("Good")))).unwrap();
+    let good = std::fs::read_to_string(dir.join(format!("{}.lvectorpdfpresets", file_stem("Good")))).unwrap();
     // A built-in name, an empty name, a second "good" in another case, and values no export accepts.
     let mut file: Value = serde_json::from_str(&good).unwrap();
     let mut preset = file["presets"][0].clone();
@@ -218,7 +218,7 @@ fn damaged_unsafe_and_oversized_preset_files_are_skipped() {
     preset["name"] = json!("Bad Values");
     preset["settings"]["advanced"]["fontSubsetPercent"] = json!(500);
     file["presets"].as_array_mut().unwrap().push(preset);
-    write("e-mixed.vcpdfpresets", file.to_string().as_bytes());
+    write("e-mixed.lvectorpdfpresets", file.to_string().as_bytes());
 
     let mut b = Session::new();
     b.attach_pdf_preset_store(dir);

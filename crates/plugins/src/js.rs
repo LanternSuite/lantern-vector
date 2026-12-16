@@ -2,7 +2,7 @@
 //! JavaScript plug-ins: an object filter whose manifest gives `"runtime": "js"`, with its code in a
 //! JavaScript file instead of a WebAssembly module, run on `lantern-vector-js`.
 //!
-//! On disk the plug-in is a manifest file (`.vcplugin`, JSON) with `"runtime": "js"` and `script`,
+//! On disk the plug-in is a manifest file (`.lvectorplugin`, JSON) with `"runtime": "js"` and `script`,
 //! the name of its `.js` file in the same folder ([`crate::registry::read_js_package`]). The host
 //! loads it as one JSON object, the manifest with the script's text in `source`
 //! ([`read_bundle`]): that object is what `plugin.install {dataBase64}` takes, what the plug-in
@@ -37,7 +37,8 @@ use crate::runtime::SELECTION_TOO_LARGE;
 use crate::{Error, Limits, Result};
 
 /// The extension of a JavaScript plug-in's manifest file.
-pub const PACKAGE_EXT: &str = "vcplugin";
+pub const PACKAGE_EXT: &str = "lvectorplugin";
+pub const LEGACY_PACKAGE_EXT: &str = "vcplugin";
 
 /// Largest script, in bytes.
 pub const MAX_SCRIPT_BYTES: usize = 8 << 20;
@@ -60,7 +61,7 @@ const SCRIPT_NAME_RULE: &str =
 
 /// Where the script's text may be given.
 pub const SOURCE_RULE: &str =
-    "`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`";
+    "`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`";
 
 /// The error of a plug-in's JSON without `"runtime": "js"`.
 pub(crate) const NOT_JS: &str = "a JavaScript plug-in's manifest gives `runtime` \"js\"";

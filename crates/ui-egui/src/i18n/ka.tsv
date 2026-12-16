@@ -444,7 +444,7 @@
 @msg	`{id}` is no writable format (see document.formats)	`{id}` ჩაწერადი ფორმატი არ არის (იხ. document.formats)
 @msg	`{id}` isn't a loaded library	`{id}` ჩატვირთული ბიბლიოთეკა არ არის
 @msg	`{file}` has no swatches of its own	`{file}`-ს საკუთარი ფერის ნიმუშები არ აქვს
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}`-ს აქვს პატერნის ნიმუშები, რომლებსაც .vcswatches ფაილი ვერ შეინახავს
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}`-ს აქვს პატერნის ნიმუშები, რომლებსაც .lvectorswatches ფაილი ვერ შეინახავს
 @msg	`{key}` has no colours	`{key}`: ფერები არ არის
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` {MAX_EDIT_WORDS}-ზე მეტ სიტყვას შეიცავს
 @msg	`{key}` is a design name	`{key}` არის დიზაინის სახელი
@@ -1278,7 +1278,7 @@
 @msg	not a print presets file: {e}	ეს არ არის ბეჭდვის პრესეტების ფაილი: {e}
 @msg	not a regular expression	ეს არ არის რეგულარული გამოსახულება
 @msg	not a stored or deflated central record	ეს არ არის შეუკუმშავი (stored) ან deflate-ით შეკუმშული ცენტრალური ჩანაწერი
-@msg	not a swatch library (.vcswatches or .gpl)	ეს არ არის ფერის ნიმუშების ბიბლიოთეკა (.vcswatches ან .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	ეს არ არის ფერის ნიმუშების ბიბლიოთეკა (.lvectorswatches ან .gpl)
 @msg	not a swatch library (format `{_1}`)	ეს არ არის ფერის ნიმუშების ბიბლიოთეკა (ფორმატი `{_1}`)
 @msg	not a swatch library: {e}	ეს არ არის ფერის ნიმუშების ბიბლიოთეკა: {e}
 @msg	not a valid SVGZ file: {e}	ეს არ არის სწორი SVGZ ფაილი: {e}
@@ -1820,7 +1820,7 @@
 @msg	unknown effect `{e}`	უცნობი ეფექტი `{e}`
 @msg	unknown end {e}	უცნობი ბოლო {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	უცნობი flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution ან შენახული: იხ. flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	უცნობი ფორმატი `{f}` (vcswatches, gpl, ase ან css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	უცნობი ფორმატი `{f}` (lvectorswatches, gpl, ase ან css)
 @msg	unknown from {f}	უცნობი from {f}
 @msg	unknown graph type `{t}`	დიაგრამის უცნობი ტიპი `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	ბადის უცნობი ფერები `{name}` (ერთ-ერთი: {_1})
@@ -6471,7 +6471,7 @@ axis	Both	ორივე
 	Width	სიგანე
 	:	:
 effect	Regular	ჩვეულებრივი
-	Saving Poster.vectorcraft	Poster.lantern-vector-ის შენახვა
+	Saving Poster.lvector	Poster.lvector-ის შენახვა
 	Community	საზოგადოება
 	Hide Bar	ზოლის დამალვა
 	More Options	მეტი პარამეტრი
@@ -8446,7 +8446,7 @@ mark-style	Japanese	იაპონური
 	Lantern Vector Generic CMYK (SWOP-like)	Lantern Vector-ის ზოგადი CMYK (SWOP-ის მსგავსი)
 	Lantern Vector Coated CMYK (FOGRA51)	Lantern Vector-ის ცარციანი ქაღალდის CMYK (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	Lantern Vector-ის უცარცო ქაღალდის CMYK (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-ის ფერის ნიმუშები (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-ის ფერის ნიმუშები (.lvectorswatches)
 	Vertical Area Type	ვერტიკალური არის ტექსტი
 	Vertical Type	ვერტიკალური ტექსტი
 	Vertical Type on a Path	ვერტიკალური ტექსტი ტრაექტორიაზე
@@ -9757,7 +9757,7 @@ axis	Y Axis	Y ღერძი
 @msg	run(input, params) returned no output object	run(input, params)-მა გამოტანის ობიექტი არ დააბრუნა
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" საჭიროებს `script`-ს: პლაგინის .js ფაილის სახელს მანიფესტის გვერდით
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` უნდა იყოს მანიფესტის საქაღალდეში მყოფი .js ფაილის სახელი: 1-128 ბაიტი, საქაღალდის გარეშე, `:` სიმბოლოს გარეშე, `.` სიმბოლოთი არ უნდა იწყებოდეს
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` სკრიპტის ტექსტია და მიეთითება მხოლოდ JSON-ში, რომელსაც plugin.install-ის dataBase64 იღებს: .vcplugin ფაილი თავის სკრიპტს `script` გასაღებში ასახელებს
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` სკრიპტის ტექსტია და მიეთითება მხოლოდ JSON-ში, რომელსაც plugin.install-ის dataBase64 იღებს: .lvectorplugin ფაილი თავის სკრიპტს `script` გასაღებში ასახელებს
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript პლაგინის მანიფესტი მიუთითებს `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" ობიექტების ფილტრისთვისაა (`kind` "filter"), არა `kind` "{kind}" მნიშვნელობისთვის
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript პლაგინს არ შეუძლია ნებართვის `{name}` ჩამოთვლა: ჰოსტის ნებართვებიდან მას შეუძლია ჩამოთვალოს `progress`

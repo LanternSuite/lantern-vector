@@ -4437,7 +4437,7 @@ digits	Malayalam	Μαλαγιάλαμ
 	Saved {path}	Αποθηκεύτηκε το {path}
 	Saves the current bars, toolbar and panel layout.	Αποθηκεύει την τρέχουσα διάταξη γραμμών, γραμμής εργαλείων και πινάκων.
 	Saving	Αποθήκευση σε εξέλιξη
-	Saving Poster.vectorcraft	Αποθήκευση Poster.vectorcraft
+	Saving Poster.lvector	Αποθήκευση Poster.lvector
 	Saving recovery data for {}	Αποθήκευση δεδομένων ανάκτησης για {}
 	Saving {}	Αποθήκευση {}
 	Scale Corners	Κλιμάκωση γωνιών
@@ -5542,7 +5542,7 @@ digits	Malayalam	Μαλαγιάλαμ
 @msg	no threaded text selected	δεν έχει επιλεγεί συνδεδεμένο κείμενο
 @msg	no user library folder here	δεν υπάρχει φάκελος βιβλιοθήκης χρήστη εδώ
 @msg	`{file}` has no swatches of its own	το `{file}` δεν έχει δικά του δείγματα χρωμάτων
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	το `{_1}` έχει δείγματα μοτίβου, που ένα αρχείο .vcswatches δεν μπορεί να περιέχει
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	το `{_1}` έχει δείγματα μοτίβου, που ένα αρχείο .lvectorswatches δεν μπορεί να περιέχει
 @msg	no user workspace `{from}`	δεν υπάρχει χώρος εργασίας χρήστη `{from}`
 @msg	node {_1} is not text	ο κόμβος {_1} δεν είναι κείμενο
 @msg	node {_1} is on a locked artboard	ο κόμβος {_1} βρίσκεται σε κλειδωμένο πίνακα σχεδίασης
@@ -6650,7 +6650,7 @@ arrowhead	Feather	Φτερό
 	Lantern Vector Generic CMYK (SWOP-like)	Γενικό CMYK του Lantern Vector (τύπου SWOP)
 	Lantern Vector Coated CMYK (FOGRA51)	CMYK επιχρισμένου χαρτιού του Lantern Vector (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	CMYK μη επιχρισμένου χαρτιού του Lantern Vector (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Δείγματα χρωμάτων Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Δείγματα χρωμάτων Lantern Vector (.lvectorswatches)
 	Vertical Align	Κατακόρυφη στοίχιση
 	Vertical Area Type	Κατακόρυφο κείμενο περιοχής
 	Vertical Type	Κατακόρυφο κείμενο
@@ -7614,7 +7614,7 @@ axis	Y Axis	Άξονας Y
 @msg	run(input, params) returned no output object	η run(input, params) δεν επέστρεψε αντικείμενο εξόδου
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	το `runtime` "js" χρειάζεται `script`: το όνομα του αρχείου .js του προσθέτου, δίπλα στο αρχείο δηλώσεων
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	το `script` πρέπει να είναι το όνομα ενός αρχείου .js στον φάκελο του αρχείου δηλώσεων: 1-128 byte, χωρίς φάκελο, χωρίς `:`, χωρίς να αρχίζει με `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	το `source` είναι το κείμενο του σεναρίου και δίνεται μόνο στο JSON που δέχεται το dataBase64 της plugin.install: ένα αρχείο .vcplugin ονομάζει το σενάριό του στο `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	το `source` είναι το κείμενο του σεναρίου και δίνεται μόνο στο JSON που δέχεται το dataBase64 της plugin.install: ένα αρχείο .lvectorplugin ονομάζει το σενάριό του στο `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	το αρχείο δηλώσεων ενός προσθέτου JavaScript δίνει `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	το `runtime` "js" είναι για φίλτρο αντικειμένων (`kind` "filter"), όχι για `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	ένα πρόσθετο JavaScript δεν μπορεί να δηλώσει την άδεια `{name}`: από τις άδειες του κεντρικού υπολογιστή μπορεί να δηλώσει την `progress`
@@ -9047,7 +9047,7 @@ breakText	Glyphs	Γλύφοι
 @msg	its tag table lists the `{_1}` tag more than once	ο πίνακας ετικετών του περιέχει την ετικέτα `{_1}` περισσότερες από μία φορές
 @msg	knockout groups with too many overlapping translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	οι ομάδες διάτρησης με πάρα πολλά επικαλυπτόμενα ημιδιαφανή στοιχεία γράφονται ως ομάδες διάτρησης PDF: τα ημιδιαφανή στοιχεία τους διατρυπούν πλήρως ό,τι καλύπτουν
 @msg	not a graphic style library: {e}	δεν είναι βιβλιοθήκη στυλ γραφικών: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	δεν είναι βιβλιοθήκη δειγμάτων (.vcswatches ή .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	δεν είναι βιβλιοθήκη δειγμάτων (.lvectorswatches ή .gpl)
 @msg	not a swatch library (format `{_1}`)	δεν είναι βιβλιοθήκη δειγμάτων (μορφή `{_1}`)
 @msg	not a swatch library: {e}	δεν είναι βιβλιοθήκη δειγμάτων: {e}
 @msg	not an action set file ({e})	δεν είναι αρχείο συνόλου ενεργειών ({e})

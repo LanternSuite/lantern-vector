@@ -83,7 +83,7 @@ fn a_library_spot_colour_joins_the_document_and_stays_spot() {
     s.execute("swatch.new", &json!({"name": "Ink Red", "color": "#e01020", "spot": true})).unwrap();
     let data = s.execute("swatch.library.save", &json!({"names": ["Ink Red"]})).unwrap()["data"].as_str().unwrap().to_string();
     s.execute("swatch.delete", &json!({"names": ["Ink Red"]})).unwrap();
-    let lib = s.execute("swatch.library.load", &json!({"data": data, "name": "Book.vcswatches"})).unwrap()["library"].as_str().unwrap().to_string();
+    let lib = s.execute("swatch.library.load", &json!({"data": data, "name": "Book.lvectorswatches"})).unwrap()["library"].as_str().unwrap().to_string();
     s.execute("select.set", &json!({"ids": [id.0]})).unwrap();
     let undo = s.doc().unwrap().history.undo.len();
     let v = s.execute(APPLY, &json!({"library": lib})).unwrap();

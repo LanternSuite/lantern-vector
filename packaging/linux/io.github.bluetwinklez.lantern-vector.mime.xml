@@ -3,17 +3,21 @@
      MimeType line. The desktop entry lists these types with the shared ones; a test in
      apps/lantern-vector/src/main.rs checks both files. -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-vectorcraft">
+  <mime-type type="application/x-lantern-vector">
     <comment>Lantern Vector document</comment>
     <comment xml:lang="ru">Документ Lantern Vector</comment>
     <icon name="io.github.bluetwinklez.lantern-vector"/>
+    <alias type="application/x-vectorcraft"/>
+    <glob pattern="*.lvector"/>
     <glob pattern="*.vectorcraft"/>
     <glob pattern="*.drawcraft"/>
   </mime-type>
-  <mime-type type="application/x-vectorcraft-template">
+  <mime-type type="application/x-lantern-vector-template">
     <comment>Lantern Vector template</comment>
     <comment xml:lang="ru">Шаблон Lantern Vector</comment>
-    <sub-class-of type="application/x-vectorcraft"/>
+    <sub-class-of type="application/x-lantern-vector"/>
+    <alias type="application/x-vectorcraft-template"/>
+    <glob pattern="*.lvectortpl"/>
     <glob pattern="*.vctemplate"/>
   </mime-type>
   <mime-type type="application/x-ai-template">

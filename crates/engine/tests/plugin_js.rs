@@ -1,5 +1,5 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
-//! JavaScript filter plug-ins through the engine: a `.vcplugin` manifest and the `.js` file it
+//! JavaScript filter plug-ins through the engine: a `.lvectorplugin` manifest and the `.js` file it
 //! names install with `plugin.install {path}`, run with `plugin.run` as one undo step, and a run
 //! that fails or exhausts its budget leaves the document as it was.
 // Integration tests: unwrapping and panicking on failure is fine here, unlike in shipped code (AGENTS.md › Robustness).
@@ -34,7 +34,7 @@ fn package(dir: &Path, id: &str, extra: Value, script: Option<&str>) -> String {
     if let (Some(m), Value::Object(extra)) = (m.as_object_mut(), extra) {
         m.extend(extra);
     }
-    let path = dir.join(format!("{id}.vcplugin"));
+    let path = dir.join(format!("{id}.lvectorplugin"));
     std::fs::write(&path, serde_json::to_vec(&m).unwrap()).unwrap();
     if let Some(script) = script {
         std::fs::write(dir.join("tint.js"), script).unwrap();

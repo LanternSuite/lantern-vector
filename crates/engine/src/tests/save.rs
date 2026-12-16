@@ -80,7 +80,7 @@ fn a_confined_save_leaves_out_paths_outside_the_read_root() {
     assert_eq!(run(&mut s, &write_only, "document.save", json!({"path": own}))["path"], json!(own));
     // A save without a path known suggests the document's folder.
     let r = run(&mut s, &write_only, "file.saveCopy", json!({}));
-    assert!(r.get("folder").is_none() && r["name"] == "doc copy.vectorcraft" && r.get("dataBase64").is_some(), "{r}");
+    assert!(r.get("folder").is_none() && r["name"] == "doc copy.lvector" && r.get("dataBase64").is_some(), "{r}");
     assert_eq!(run(&mut s, &both, "file.saveCopy", json!({}))["folder"], json!(hidden));
     let _ = std::fs::remove_dir_all(d);
 }
@@ -345,7 +345,7 @@ fn save_a_copy_keeps_the_path_title_and_modified_state() {
     s.execute("document.save", &json!({"path": native})).unwrap();
     rect(&mut s);
     let r = s.execute("file.saveCopy", &json!({})).unwrap();
-    assert_eq!((r["name"].as_str(), r["folder"].as_str()), (Some("poster copy.vectorcraft"), Some(d.to_string_lossy().as_ref())));
+    assert_eq!((r["name"].as_str(), r["folder"].as_str()), (Some("poster copy.lvector"), Some(d.to_string_lossy().as_ref())));
     let copy = path(&d, "poster copy.svg");
     s.execute("file.saveCopy", &json!({"path": copy})).unwrap();
     assert!(std::fs::read_to_string(&copy).unwrap().starts_with("<?xml"));
@@ -426,7 +426,7 @@ fn templates_suggest_a_name_in_the_templates_folder_and_open_untitled() {
 fn old_file(legacy: bool) -> Vec<u8> {
     let text = String::from_utf8(lantern_vector_format::save(&lantern_vector_doc::Document::new(50.0, 50.0), false)).unwrap();
     let text = if legacy {
-        text.replacen("\"format\":\"vectorcraft\"", "\"format\":\"drawcraft\"", 1)
+        text.replacen("\"format\":\"lvector\"", "\"format\":\"drawcraft\"", 1)
     } else {
         text.replacen(&format!("\"version\":{}", lantern_vector_format::VERSION), "\"version\":1", 1)
     };
@@ -445,7 +445,7 @@ fn older_native_files_open_converted_and_save_under_a_new_name() {
     assert_eq!(s.doc().unwrap().title(), "logo [Converted]");
     // Save doesn't overwrite the old file: it asks for a .vectorcraft name.
     let r = s.execute("document.save", &json!({})).unwrap();
-    assert_eq!((r["name"].as_str(), r.get("path")), (Some("logo.vectorcraft"), None));
+    assert_eq!((r["name"].as_str(), r.get("path")), (Some("logo.lvector"), None));
     assert_eq!(std::fs::read(&legacy).unwrap(), old_file(true));
     let r = s.execute("document.open", &json!({"path": v1})).unwrap();
     assert_eq!(r["title"], "badge [Converted]");
@@ -522,7 +522,7 @@ fn save_plans_suggest_names_and_folders() {
     s.execute("file.info", &json!({"title": "Map"})).unwrap();
     let plan = |s: &Session, mode, p: Value| save_plan(s, mode, &p).unwrap();
     let p = plan(&s, SaveMode::Save, json!({}));
-    assert_eq!((p.path, p.name.as_str(), p.format.id, p.folder), (None, "Map.vectorcraft", "vectorcraft", None));
+    assert_eq!((p.path, p.name.as_str(), p.format.id, p.folder), (None, "Map.lvector", "vectorcraft", None));
     assert_eq!(plan(&s, SaveMode::Copy, json!({"format": "pdf"})).name, "Map copy.pdf");
     assert_eq!(plan(&s, SaveMode::Template, json!({"format": "svg"})).format.id, "template", "a template is native or .ait");
     // A native template by default; .ait when the format, else the path, names it.

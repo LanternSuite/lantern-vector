@@ -387,8 +387,8 @@ pub const FORMATS: &[Format] = &[
     Format {
         id: "vectorcraft",
         label: "Lantern Vector",
-        extensions: &[lantern_vector_format::EXTENSION, lantern_vector_format::LEGACY_EXTENSION],
-        mime: "application/json",
+        extensions: lantern_vector_format::DOCUMENT_EXTENSIONS,
+        mime: "application/x-lantern-vector",
         read: true,
         write: true,
         raster: false,
@@ -506,8 +506,8 @@ pub const FORMATS: &[Format] = &[
     Format {
         id: "template",
         label: "Lantern Vector Template",
-        extensions: &["vctemplate"],
-        mime: "application/json",
+        extensions: lantern_vector_format::TEMPLATE_EXTENSIONS,
+        mime: "application/x-lantern-vector-template",
         read: true,
         write: true,
         raster: false,
@@ -620,6 +620,7 @@ pub fn reads_as_dwg(id: &str) -> bool {
 
 /// Every extension `document.open` reads (the "All readable files" filter of open dialogs).
 pub const OPEN_EXTS: &[&str] = &[
+    "lvector",
     "vectorcraft",
     "drawcraft",
     "svg",
@@ -657,6 +658,7 @@ pub const OPEN_EXTS: &[&str] = &[
     "pdd",
     "psb",
     "jxl",
+    "lvectortpl",
     "vctemplate",
     "dxf",
     "emf",
@@ -737,6 +739,7 @@ fn text_document_filters() -> impl Iterator<Item = (&'static str, &'static [&'st
 /// Every extension File → Place reads: [`OPEN_EXTS`], [`TEXT_EXTS`], [`RTF_EXTS`],
 /// [`DOCX_EXTS`] and [`DOC_EXTS`].
 pub const PLACE_EXTS: &[&str] = &[
+    "lvector",
     "vectorcraft",
     "drawcraft",
     "svg",
@@ -774,6 +777,7 @@ pub const PLACE_EXTS: &[&str] = &[
     "pdd",
     "psb",
     "jxl",
+    "lvectortpl",
     "vctemplate",
     "dxf",
     "emf",
@@ -922,7 +926,7 @@ pub fn opens_as_other(ext: &str) -> bool {
         crate::cmd::compositefonts::EXTS,
         crate::cmd::library::LIBRARY_EXTS,
         crate::cmd::swatchlib::LIBRARY_EXTS,
-        std::slice::from_ref(&lantern_vector_doc::style_libs::STYLES_EXT),
+        lantern_vector_doc::style_libs::STYLES_EXTS,
     ]
     .iter()
     .any(|exts| exts.contains(&ext))
@@ -1007,7 +1011,7 @@ pub fn builtin_open_filters() -> impl Iterator<Item = (&'static str, &'static [&
 /// shortcut sets, scripts and plug-ins.
 fn other_open_filters() -> impl Iterator<Item = (&'static str, &'static [&'static str])> {
     std::iter::once(("Swatch libraries", crate::cmd::swatchlib::LIBRARY_EXTS))
-        .chain(std::iter::once(("Graphic Style Libraries", std::slice::from_ref(&lantern_vector_doc::style_libs::STYLES_EXT))))
+        .chain(std::iter::once(("Graphic Style Libraries", lantern_vector_doc::style_libs::STYLES_EXTS)))
         .chain(std::iter::once(("Libraries", crate::cmd::library::LIBRARY_EXTS)))
         .chain(std::iter::once(("Flattener presets", crate::cmd::flatten::PRESET_EXTS)))
         .chain(std::iter::once(("PDF presets", crate::cmd::pdfcmds::PRESET_EXTS)))

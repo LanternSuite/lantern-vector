@@ -1,4 +1,4 @@
 [Thumbnailer Entry]
 TryExec=lantern-vector-cli
 Exec=lantern-vector-cli thumbnail --size %s %i %o
-MimeType=application/x-vectorcraft;application/x-vectorcraft-template;
+MimeType=application/x-lantern-vector;application/x-lantern-vector-template;

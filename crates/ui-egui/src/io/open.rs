@@ -13,7 +13,7 @@ use crate::file_asks::{self, Owner};
 use crate::i18n::LangExt as _;
 
 /// Template extensions New from Template's open dialog lists first.
-const TEMPLATE_EXTS: &[&str] = &["vctemplate", "ait", "vectorcraft", "drawcraft"];
+const TEMPLATE_EXTS: &[&str] = &["lvectortpl", "vctemplate", "ait", "lvector", "vectorcraft", "drawcraft"];
 
 /// Open bytes of any readable format as a new document (templates open untitled); swatch and
 /// graphic style library files open in the library panel, Libraries panel files are added to it,
@@ -143,7 +143,7 @@ pub fn opens_as(name: &str) -> Option<OpensAs> {
         Some(OpensAs::Library)
     } else if lantern_vector_engine::cmd::swatchlib::LIBRARY_EXTS.contains(&ext.as_str()) {
         Some(OpensAs::SwatchLibrary)
-    } else if ext == lantern_vector_doc::style_libs::STYLES_EXT {
+    } else if lantern_vector_doc::style_libs::STYLES_EXTS.contains(&ext.as_str()) {
         Some(OpensAs::StyleLibrary)
     } else {
         None

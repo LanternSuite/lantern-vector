@@ -372,7 +372,7 @@ fn the_presets_manager_exports_to_a_file_named_after_the_preset() {
     app.run("perspective.presets.save", json!({"name": "Street"})).unwrap();
     app.run("ui.perspectivePresetsDialog", json!({"selected": "Street"})).unwrap();
     frame(&mut app);
-    for (preset, file) in [("Street", "Street.vcperspective"), ("[2P-High View]", "2P-High View.vcperspective")] {
+    for (preset, file) in [("Street", "Street.lvectorperspective"), ("[2P-High View]", "2P-High View.lvectorperspective")] {
         perspective_presets::run(&mut app, Action::Export, preset).unwrap();
         assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some(file), "{preset}");
         picker.cancel();
@@ -393,13 +393,13 @@ fn the_presets_manager_imports_browser_contents_and_desktop_paths() {
     let default = "[1P-Normal View]";
 
     perspective_presets::run(&mut app, Action::Import, default).unwrap();
-    picker.answer_contents(&[("Browser.vcperspective", fixture("Browser").as_bytes())]);
+    picker.answer_contents(&[("Browser.lvectorperspective", fixture("Browser").as_bytes())]);
     crate::tests_picks::poll(&mut app, &ctx);
     assert!(app.session.perspective_preset("Browser").is_some(), "the selected browser file adds its preset");
     assert_eq!(field(&app, "selected"), json!("Browser"));
 
     let dir = lantern_vector_testkit::TempDir::new("perspective-presets-picker");
-    let file = dir.join("Desktop.vcperspective");
+    let file = dir.join("Desktop.lvectorperspective");
     std::fs::write(&file, fixture("Desktop")).unwrap();
     perspective_presets::run(&mut app, Action::Import, "Browser").unwrap();
     picker.answer(&[file.to_str().unwrap()]);
@@ -429,13 +429,13 @@ fn a_late_perspective_import_leaves_the_reopened_managers_selection_alone() {
     assert!(host(&app, |h| h.cancel_by_id(&ctx, dialog_id(KIND))));
     let selected = "[2P-Normal View]";
     app.run("ui.perspectivePresetsDialog", json!({"selected": selected})).unwrap();
-    picker.answer_contents(&[("First.vcperspective", preset("First").as_bytes())]);
+    picker.answer_contents(&[("First.lvectorperspective", preset("First").as_bytes())]);
     crate::tests_picks::poll(&mut app, &ctx);
     assert!(app.session.perspective_preset("First").is_some(), "the file still imports into saved presets");
     assert_eq!(field(&app, "selected"), json!(selected), "the reopened manager keeps its choice");
 
     perspective_presets::run(&mut app, Action::Import, selected).unwrap();
-    picker.answer_contents(&[("Second.vcperspective", preset("Second").as_bytes())]);
+    picker.answer_contents(&[("Second.lvectorperspective", preset("Second").as_bytes())]);
     crate::tests_picks::poll(&mut app, &ctx);
     assert!(app.session.perspective_preset("Second").is_some());
     assert_eq!(field(&app, "selected"), json!("Second"), "the current manager selects its own import");

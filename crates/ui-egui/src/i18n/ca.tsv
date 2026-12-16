@@ -4498,7 +4498,7 @@ digits	Malayalam	Malaiàlam
 	Saves the current bars, toolbar and panel layout.	Desa la disposició actual de barres, barra d’eines i panells.
 	Save…	Desa…
 	Saving	Desant
-	Saving Poster.vectorcraft	Desant Poster.vectorcraft
+	Saving Poster.lvector	Desant Poster.lvector
 	Saving recovery data for {}	Desant les dades de recuperació de {}
 	Saving {}	Desant {}
 	Scale	Escala
@@ -5985,7 +5985,7 @@ digits	Malayalam	Malaiàlam
 	Lantern Vector on github.com/Bluetwinklez/lantern	Lantern Vector a github.com/Bluetwinklez/lantern
 	Lantern Vector on GitHub	Lantern Vector al GitHub
 	Lantern Vector read this script without running it.	Lantern Vector ha llegit aquest script sense executar-lo.
-	Lantern Vector Swatches (.vcswatches)	Mostres de Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Mostres de Lantern Vector (.lvectorswatches)
 	Vectors	Vectors
 	Version	Versió
 	Version {version} — open-source vector illustration in pure Rust.	Versió {version} — il·lustració vectorial de codi obert en Rust pur.
@@ -7046,7 +7046,7 @@ liquify-list-end	{0}, {1}	{0} i {1}
 @msg	no threaded text selected	no hi ha cap text encadenat seleccionat
 @msg	no user library folder here	aquí no hi ha cap carpeta de biblioteca d’usuari
 @msg	`{file}` has no swatches of its own	`{file}` no té mostres pròpies
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` té mostres de motius, que un fitxer .vcswatches no pot contenir
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` té mostres de motius, que un fitxer .lvectorswatches no pot contenir
 @msg	no user workspace `{from}`	no hi ha l’espai de treball d’usuari `{from}`
 @msg	node {_1} is not text	el node {_1} no és text
 @msg	node {_1} is on a locked artboard	el node {_1} és en un tauler bloquejat
@@ -8011,7 +8011,7 @@ variable-list-end	{0}, {1}	{0} i {1}
 @msg	run(input, params) returned no output object	run(input, params) no ha retornat cap objecte de sortida
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" necessita `script`: el nom del fitxer .js del complement, al costat del manifest
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` ha de ser el nom d’un fitxer .js a la carpeta del manifest: 1-128 bytes, sense carpeta, sense `:`, sense començar per `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` és el text de l’script i només es dona en el JSON que pren el dataBase64 de plugin.install: un fitxer .vcplugin anomena el seu script a `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` és el text de l’script i només es dona en el JSON que pren el dataBase64 de plugin.install: un fitxer .lvectorplugin anomena el seu script a `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	el manifest d’un complement de JavaScript indica `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" és per a un filtre d’objectes (`kind` "filter"), no per a `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	un complement de JavaScript no pot incloure el permís `{name}`: dels permisos de l’amfitrió pot incloure `progress`
@@ -9074,7 +9074,7 @@ breakText	Glyphs	Glifs
 @msg	its objects are nested too deep ({e})	els seus objectes estan imbricats massa profundament ({e})
 @msg	its tag table lists the `{_1}` tag more than once	la seva taula d’etiquetes inclou l’etiqueta `{_1}` més d’una vegada
 @msg	not a graphic style library: {e}	no és una biblioteca d’estils gràfics: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	no és una biblioteca de mostres (.vcswatches o .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	no és una biblioteca de mostres (.lvectorswatches o .gpl)
 @msg	not a swatch library (format `{_1}`)	no és una biblioteca de mostres (format `{_1}`)
 @msg	not a swatch library: {e}	no és una biblioteca de mostres: {e}
 @msg	not an action set file ({e})	no és un fitxer de conjunt d’accions ({e})

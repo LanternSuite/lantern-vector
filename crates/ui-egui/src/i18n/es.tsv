@@ -3692,7 +3692,7 @@ digits	Malayalam	Malayálam
 	Saves the current bars, toolbar and panel layout.	Guarda la disposición actual de barras, barra de herramientas y paneles.
 	Save…	Guardar…
 	Saving	Guardando
-	Saving Poster.vectorcraft	Guardando Poster.vectorcraft
+	Saving Poster.lvector	Guardando Poster.lvector
 	Saving recovery data for {}	Guardando datos de recuperación de {}
 	Saving {}	Guardando {}
 	Scale	Escalar
@@ -5593,7 +5593,7 @@ liquify-list-end	{0}, {1}	{0}, {1}
 @msg	no threaded text selected	no hay texto enlazado seleccionado
 @msg	no user library folder here	aquí no hay ninguna carpeta de bibliotecas de usuario
 @msg	`{file}` has no swatches of its own	`{file}` no tiene muestras propias
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` tiene muestras de motivo, que un archivo .vcswatches no puede contener
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` tiene muestras de motivo, que un archivo .lvectorswatches no puede contener
 @msg	no user workspace `{from}`	no existe el espacio de trabajo de usuario `{from}`
 @msg	node {_1} is not text	el nodo {_1} no es texto
 @msg	node {_1} is on a locked artboard	el nodo {_1} está en una mesa de trabajo bloqueada
@@ -6821,7 +6821,7 @@ mark-style	Japanese	Japonesas
 	Lantern Vector Generic CMYK (SWOP-like)	CMYK genérico de Lantern Vector (similar a SWOP)
 	Lantern Vector Coated CMYK (FOGRA51)	CMYK estucado de Lantern Vector (FOGRA51)
 	Lantern Vector Uncoated CMYK (FOGRA52)	CMYK no estucado de Lantern Vector (FOGRA52)
-	Lantern Vector Swatches (.vcswatches)	Muestras de Lantern Vector (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Muestras de Lantern Vector (.lvectorswatches)
 	Vertical Area Type	Texto de área vertical
 	Vertical Type	Texto vertical
 	Vertical Type on a Path	Texto vertical en trazado
@@ -7600,7 +7600,7 @@ axis	Y Axis	Eje Y
 @msg	run(input, params) returned no output object	run(input, params) no devolvió ningún objeto de salida
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" necesita `script`: el nombre del archivo .js del plugin, junto al manifiesto
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` debe ser el nombre de un archivo .js en la carpeta del manifiesto: 1-128 bytes, sin carpeta, sin `:`, sin empezar por `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` es el texto del script y solo se da en el JSON que toma el dataBase64 de plugin.install: un archivo .vcplugin nombra su script en `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` es el texto del script y solo se da en el JSON que toma el dataBase64 de plugin.install: un archivo .lvectorplugin nombra su script en `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	el manifiesto de un plugin de JavaScript indica `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" es para un filtro de objetos (`kind` "filter"), no para `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	un plugin de JavaScript no puede incluir el permiso `{name}`: de los permisos del host puede incluir `progress`
@@ -8874,7 +8874,7 @@ breakText	Glyphs	Glifos
 @msg	its objects are nested too deep ({e})	sus objetos están anidados a demasiada profundidad ({e})
 @msg	its tag table lists the `{_1}` tag more than once	su tabla de etiquetas incluye la etiqueta `{_1}` más de una vez
 @msg	not a graphic style library: {e}	no es una biblioteca de estilos gráficos: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	no es una biblioteca de muestras (.vcswatches o .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	no es una biblioteca de muestras (.lvectorswatches o .gpl)
 @msg	not a swatch library (format `{_1}`)	no es una biblioteca de muestras (formato `{_1}`)
 @msg	not a swatch library: {e}	no es una biblioteca de muestras: {e}
 @msg	not an action set file ({e})	no es un archivo de conjunto de acciones ({e})
@@ -10661,7 +10661,7 @@ breakText	Glyphs	Glifos
 @msg	unknown effect `{e}`	efecto desconocido `{e}`
 @msg	unknown end {e}	extremo desconocido {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	flattenerPreset desconocido `{name}` (High Resolution, Medium Resolution, Low Resolution o uno guardado: consulta flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	formato desconocido `{f}` (vcswatches, gpl, ase o css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	formato desconocido `{f}` (lvectorswatches, gpl, ase o css)
 @msg	unknown from {f}	from desconocido {f}
 @msg	unknown graph type `{t}`	tipo de gráfico desconocido `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	colores de cuadrícula desconocidos `{name}` (uno de {_1})

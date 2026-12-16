@@ -186,7 +186,7 @@ fn rich_document_roundtrips() {
     let bytes = save(&d, true);
     assert!(sniff(&bytes));
     let v: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(v["format"], "vectorcraft");
+    assert_eq!(v["format"], "lvector");
     assert_eq!(v["version"], lantern_vector_format::VERSION);
 }
 

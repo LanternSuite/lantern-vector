@@ -4314,7 +4314,7 @@ mark-style	Japanese	Japán
 	Saves the current bars, toolbar and panel layout.	Menti a sávok, az eszköztár és a panelek aktuális elrendezését.
 	Save…	Mentés…
 	Saving	Mentés
-	Saving Poster.vectorcraft	Mentés: Poster.vectorcraft
+	Saving Poster.lvector	Mentés: Poster.lvector
 	Saving recovery data for {}	Helyreállítási adatok mentése: {}
 	Saving {}	Mentés: {}
 	Scale	Méretezés
@@ -5358,7 +5358,7 @@ mark-style	Japanese	Japán
 	Lantern Vector Help…	Lantern Vector súgó…
 	Lantern Vector on github.com/Bluetwinklez/lantern	A Lantern Vector a github.com/Bluetwinklez/lantern oldalon
 	Lantern Vector on GitHub	A Lantern Vector a GitHubon
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-színminták (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-színminták (.lvectorswatches)
 	Vectors	Vektorok
 	Version	Verzió
 	Version {version} — open-source vector illustration in pure Rust.	Verzió: {version} – nyílt forráskódú vektoros illusztráció, tisztán Rustban.
@@ -7605,7 +7605,7 @@ axis	Y Axis	Y tengely
 @msg	run(input, params) returned no output object	a run(input, params) nem adott vissza kimeneti objektumot
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	a `runtime` "js" értékhez `script` kell: a bővítmény .js fájljának neve a leíró mellett
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	a `script` a leíró mappájában lévő .js fájl neve legyen: 1-128 bájt, mappa nélkül, `:` nélkül, és nem kezdődhet `.` karakterrel
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	a `source` a parancsfájl szövege, és csak abban a JSON-ban adható meg, amelyet a plugin.install dataBase64 paramétere fogad: a .vcplugin fájl a `script` kulcsban nevezi meg a parancsfájlját
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	a `source` a parancsfájl szövege, és csak abban a JSON-ban adható meg, amelyet a plugin.install dataBase64 paramétere fogad: a .lvectorplugin fájl a `script` kulcsban nevezi meg a parancsfájlját
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	egy JavaScript-bővítmény leírója `runtime` "js" értéket ad meg
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	a `runtime` "js" objektumszűrőhöz való (`kind` "filter"), nem `kind` "{kind}" értékhez
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	egy JavaScript-bővítmény nem sorolhatja fel a(z) `{name}` engedélyt: a gazdagép engedélyei közül a `progress` engedélyt sorolhatja fel
@@ -9262,7 +9262,7 @@ breakText	Glyphs	Glifák
 @msg	`{id}` is no writable format (see document.formats)	nem írható formátum: `{id}` (lásd: document.formats)
 @msg	`{id}` isn't a loaded library	nem betöltött könyvtár: `{id}`
 @msg	`{file}` has no swatches of its own	nincsenek saját színminták: `{file}`
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	mintázatszínmintákat tartalmaz, amelyeket egy .vcswatches fájl nem tud tárolni: `{_1}`
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	mintázatszínmintákat tartalmaz, amelyeket egy .lvectorswatches fájl nem tud tárolni: `{_1}`
 @msg	`{key}` has no colours	`{key}`: nincsenek benne színek
 @msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}`: több mint {MAX_EDIT_WORDS} szót tartalmaz
 @msg	`{key}` is a design name	`{key}`: diagramminta neve
@@ -10583,7 +10583,7 @@ breakText	Glyphs	Glifák
 @msg	unknown effect `{e}`	ismeretlen effektus: `{e}`
 @msg	unknown end {e}	ismeretlen end: {e}
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	ismeretlen flattenerPreset: `{name}` (High Resolution, Medium Resolution, Low Resolution vagy egy mentett előbeállítás: lásd: flattener.presets.list)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	ismeretlen formátum: `{f}` (vcswatches, gpl, ase vagy css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	ismeretlen formátum: `{f}` (lvectorswatches, gpl, ase vagy css)
 @msg	unknown from {f}	ismeretlen from: {f}
 @msg	unknown graph type `{t}`	ismeretlen diagramtípus: `{t}`
 @msg	unknown grid colours `{name}` (one of {_1})	ismeretlen rácsszínek: `{name}` (ezek egyike kell: {_1})
@@ -10845,7 +10845,7 @@ breakText	Glyphs	Glifák
 @msg	its tag table lists the `{_1}` tag more than once	a címketáblája többször is felsorolja ezt a címkét: `{_1}`
 @msg	knockout groups with too many overlapping translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	a túl sok egymást átfedő áttetsző elemet tartalmazó kiütő csoportok PDF-kiütőcsoportként íródnak: az áttetsző elemeik teljesen kiütik azt, amit takarnak
 @msg	not a graphic style library: {e}	nem grafikaistílus-könyvtár: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	nem színminta-könyvtár (.vcswatches vagy .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	nem színminta-könyvtár (.lvectorswatches vagy .gpl)
 @msg	not a swatch library (format `{_1}`)	nem színminta-könyvtár (formátum: `{_1}`)
 @msg	not a swatch library: {e}	nem színminta-könyvtár: {e}
 @msg	not an action set file ({e})	nem műveletkészlet-fájl ({e})

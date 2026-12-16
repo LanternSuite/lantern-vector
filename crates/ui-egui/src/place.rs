@@ -495,7 +495,6 @@ fn is_lantern_vector_file(app: &LanternVectorApp, file: &Value) -> bool {
         return false;
     }
     let Some(path) = file.get("path").and_then(Value::as_str) else { return false };
-    let native = ["vectorcraft", lantern_vector_format::LEGACY_EXTENSION, "vctemplate"];
     // The file's start, and the file's length when that is all of it.
     let bytes = || match (&app.services.read_head, &app.services.read) {
         (Some(read_head), _) => read_head(path, DCS_HEAD_BYTES + 1).ok().map(|mut b| {
@@ -515,7 +514,7 @@ fn is_lantern_vector_file(app: &LanternVectorApp, file: &Value) -> bool {
         lantern_vector_pdf::is_postscript(head) && head_is_dcs(head, *size).unwrap_or(false)
     };
     match fileio::extension(path).as_str() {
-        e if native.contains(&e) => true,
+        e if lantern_vector_format::is_native_ext(e) || lantern_vector_format::TEMPLATE_EXTENSIONS.contains(&e) => true,
         "pdf" | "ai" | "ait" => bytes().is_none_or(|b| !dcs(&b)),
         "eps" | "epsf" | "ps" => bytes().is_some_and(|b| lantern_vector_pdf::is_postscript(&b.0) && !dcs(&b)),
         _ => false,

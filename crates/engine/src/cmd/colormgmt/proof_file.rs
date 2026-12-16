@@ -17,7 +17,9 @@ use super::super::{EngineError, fileio};
 use super::{Result, Session, bad, setup_params, store_view, text_param, view_json};
 
 /// The extension of a proof setup file.
-pub const EXT: &str = "vcproof";
+pub const EXT: &str = "lvectorproof";
+const LEGACY_EXT: &str = "vcproof";
+pub const EXTS: &[&str] = &[EXT, LEGACY_EXT];
 /// The `format` a proof setup file names.
 pub const FORMAT: &str = "lantern-vector-proof-setup";
 /// The format version this build writes and reads.
@@ -192,7 +194,15 @@ fn encode_options(p: &Value, file: &str) -> Result<(ProofSetup, Vec<u8>)> {
 
 /// The file `p` names for `cmd` and the usable proof setup in it.
 fn read_setup(s: &Session, p: &Value, cmd: &str) -> Result<(String, ProofSetup)> {
-    let (path, _) = file_path(s, p, cmd)?;
+    let (mut path, named) = file_path(s, p, cmd)?;
+    if named {
+        let current = std::path::Path::new(&path);
+        if crate::file_access::check_read(&path).is_ok()
+            && std::fs::symlink_metadata(current).is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
+        {
+            path = current.with_extension(LEGACY_EXT).to_string_lossy().into_owned();
+        }
+    }
     // One byte past the limit shows a file over it, which is not read further.
     let bytes = fileio::read_file_head(&path, MAX_FILE + 1)?;
     let setup = checked_setup(&bytes, &path, cmd)?;
@@ -267,10 +277,10 @@ pub fn listed(dir: &std::path::Path) -> Result<Option<Value>> {
     };
     // The setups' names, the first MAX_LISTED by name; other entries are passed over before the
     // limit applies. A link is not followed. A file is listed only when it is named
-    // `<name>.vcproof` and `name` takes that name unchanged, so each listed name loads its own
+    // `<name>.lvectorproof` and `name` takes that name unchanged, so each listed name loads its own
     // file. An entry that can't be read, or whose file name is not valid Unicode, leaves the
     // listing incomplete.
-    let (mut names, mut truncated) = (Vec::<String>::new(), false);
+    let (mut names, mut truncated) = (std::collections::BTreeMap::<String, String>::new(), false);
     for (i, e) in entries.enumerate() {
         if i == MAX_SCANNED {
             truncated = true;
@@ -284,7 +294,7 @@ pub fn listed(dir: &std::path::Path) -> Result<Option<Value>> {
             truncated = true;
             continue;
         };
-        let Some(name) = file.strip_suffix(EXT).and_then(|s| s.strip_suffix('.')) else { continue };
+        let Some(name) = EXTS.iter().find_map(|ext| file.strip_suffix(*ext).and_then(|stem| stem.strip_suffix('.'))) else { continue };
         if setup_name(name, C).ok() != Some(name) {
             continue;
         }
@@ -296,16 +306,19 @@ pub fn listed(dir: &std::path::Path) -> Result<Option<Value>> {
                 continue;
             }
         }
-        names.push(name.to_string());
-        if names.len() > 2 * MAX_LISTED {
-            names.sort();
-            names.truncate(MAX_LISTED);
+        let current = file.ends_with(EXT);
+        let entry = names.entry(name.to_string()).or_default();
+        if current || entry.is_empty() {
+            *entry = file;
+        }
+        if names.len() > MAX_LISTED {
+            let _ = names.pop_last();
             truncated = true;
         }
     }
-    names.sort();
-    truncated |= names.len() > MAX_LISTED;
-    names.truncate(MAX_LISTED);
-    let setups: Vec<Value> = names.iter().map(|name| json!({"name": name, "path": dir.join(format!("{name}.{EXT}")).to_string_lossy()})).collect();
+    let setups: Vec<Value> = names
+        .iter()
+        .map(|(name, file)| json!({"name": name, "path": dir.join(file).to_string_lossy()}))
+        .collect();
     Ok(Some(json!({"folder": folder, "setups": setups, "truncated": truncated})))
 }

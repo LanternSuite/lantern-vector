@@ -37,7 +37,7 @@ use lantern::ui::tile_grid::TileZoom;
 use egui::{Rect, Ui};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use lantern_vector_doc::style_libs::STYLES_EXT;
+use lantern_vector_doc::style_libs::STYLES_EXTS;
 use lantern_vector_engine::cmd::fileio;
 use lantern_vector_engine::cmd::swatchlib::{self, LibraryInfo};
 
@@ -556,7 +556,7 @@ fn set(app: &mut LanternVectorApp, panel: &str, mut params: Value) {
 pub(crate) fn library_pick_filters(kind: &str) -> Vec<(&'static str, &'static [&'static str])> {
     match kind {
         super::swatches::SwatchLibraries::KIND => fileio::library_open_filters("Swatch libraries", swatchlib::LIBRARY_PICK_EXTS).collect(),
-        super::graphic_styles::GraphicStyleLibraries::KIND => fileio::library_open_filters("Graphic Style Libraries", &[STYLES_EXT]).collect(),
+        super::graphic_styles::GraphicStyleLibraries::KIND => fileio::library_open_filters("Graphic Style Libraries", STYLES_EXTS).collect(),
         _ => fileio::builtin_open_filters().collect(),
     }
 }

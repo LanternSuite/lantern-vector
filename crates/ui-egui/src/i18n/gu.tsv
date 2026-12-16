@@ -6930,7 +6930,7 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 @msg	`smoothness` must be from 0 to 100	`smoothness` 0 થી 100 સુધી હોવું જોઈએ
 @msg	`source` and `target` are the same object	`source` અને `target` એક જ ઑબ્જેક્ટ છે
 @msg	`source` is the only path, line or label that graph group `target` stands for	`source` એ એકમાત્ર પાથ, લાઇન અથવા લેબલ છે જેને ગ્રાફ ગ્રુપ `target` દર્શાવે છે
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` સ્ક્રિપ્ટનો ટેક્સ્ટ છે, જે ફક્ત plugin.install ના dataBase64 દ્વારા લેવાતા JSON માં અપાય છે: .vcplugin ફાઇલ તેની સ્ક્રિપ્ટનું નામ `script` માં આપે છે
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` સ્ક્રિપ્ટનો ટેક્સ્ટ છે, જે ફક્ત plugin.install ના dataBase64 દ્વારા લેવાતા JSON માં અપાય છે: .lvectorplugin ફાઇલ તેની સ્ક્રિપ્ટનું નામ `script` માં આપે છે
 @msg	`source` must be `folder` or `datasets`	`source` `folder` અથવા `datasets` હોવું જોઈએ
 @msg	`spacing` makes more than {MAX_COUNT} lines across the box	`spacing` બૉક્સમાં {MAX_COUNT} થી વધુ લાઇનો બનાવે છે
 @msg	`spacing` must be a number	`spacing` સંખ્યા હોવી જોઈએ
@@ -7060,7 +7060,7 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 @msg	`{_1}` can't name a composite font	`{_1}` કમ્પોઝિટ ફોન્ટનું નામ ન હોઈ શકે
 @msg	`{_1}` has no brushes to apply	`{_1}` પાસે લાગુ કરવા માટે કોઈ બ્રશ નથી
 @msg	`{_1}` has no symbols to place	`{_1}` પાસે મૂકવા માટે કોઈ સિમ્બોલ નથી
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	`{_1}` માં પેટર્ન સ્વેચ છે, જે .vcswatches ફાઇલ રાખી શકતી નથી
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	`{_1}` માં પેટર્ન સ્વેચ છે, જે .lvectorswatches ફાઇલ રાખી શકતી નથી
 @msg	`{_1}` is a generator: draw its art with plugin.generate {{"id": "{_2}"}}	`{_1}` જનરેટર છે: તેની આર્ટ plugin.generate {{"id": "{_2}"}} વડે દોરો
 @msg	`{_1}` is a live effect: apply it with effect.apply {{"effect": "{_2}"}}	`{_1}` લાઇવ ઇફેક્ટ છે: તેને effect.apply {{"effect": "{_2}"}} વડે લાગુ કરો
 @msg	`{_1}` is a plug-in of kind `{_2}`, not a generator	`{_1}` એ `{_2}` પ્રકારનું પ્લગ-ઇન છે, જનરેટર નથી
@@ -8975,7 +8975,7 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 @msg	not a shortcut set: the text doesn't start with a slash name and an opening brace	શોર્ટકટ સેટ નથી: ટેક્સ્ટ સ્લૅશ નામ અને ખુલતા કૌંસથી શરૂ થતું નથી
 @msg	not a stored or deflated central record	સંગ્રહિત (stored) કે ડિફ્લેટેડ સેન્ટ્રલ રેકોર્ડ નથી
 @msg	not a supported palette (.gpl, .ase, or .acb)	સપોર્ટેડ પૅલેટ નથી (.gpl, .ase, અથવા .acb)
-@msg	not a swatch library (.vcswatches or .gpl)	સ્વેચ લાઇબ્રેરી નથી (.vcswatches અથવા .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	સ્વેચ લાઇબ્રેરી નથી (.lvectorswatches અથવા .gpl)
 @msg	not a swatch library (format `{_1}`)	સ્વેચ લાઇબ્રેરી નથી (ફોર્મેટ `{_1}`)
 @msg	not a swatch library: {e}	સ્વેચ લાઇબ્રેરી નથી: {e}
 @msg	not a tracing presets file: {why}	ટ્રેસિંગ પ્રીસેટ્સ ફાઇલ નથી: {why}
@@ -10335,7 +10335,7 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 @msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	અજાણ્યો flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution અથવા સાચવેલો એક: flattener.presets.list જુઓ)
 @msg	unknown format	અજાણ્યું ફોર્મેટ
 @msg	unknown format `{f}` (Save writes {_1})	અજાણ્યું ફોર્મેટ `{f}` (સાચવો {_1} લખે છે)
-@msg	unknown format `{f}` (vcswatches, gpl, ase or css)	અજાણ્યું ફોર્મેટ `{f}` (vcswatches, gpl, ase અથવા css)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	અજાણ્યું ફોર્મેટ `{f}` (lvectorswatches, gpl, ase અથવા css)
 @msg	unknown freeform mode `{m}` (points, lines)	અજાણ્યો ફ્રીફોર્મ મોડ `{m}` (points, lines)
 @msg	unknown from {f}	અજાણ્યું from {f}
 @msg	unknown glyph form `{wanted}`	અજાણ્યું ગ્લિફ સ્વરૂપ `{wanted}`

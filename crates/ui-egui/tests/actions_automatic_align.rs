@@ -276,10 +276,10 @@ fn automatic_align_files_preserve_enabled_and_raw_recorded_excluded_semantics() 
     let recording = record_center(true);
     let mut app = playback_app(&recording, false, false);
     let files = host_files(&mut app);
-    let enabled = save_file(&mut app, &files, "enabled.vcactions");
+    let enabled = save_file(&mut app, &files, "enabled.lvectoractions");
     assert_eq!(enabled["version"], 7);
     assert_eq!(enabled["actions"][0]["automaticAlignTo"], true);
-    load_only_file(&mut app, "enabled.vcactions");
+    load_only_file(&mut app, "enabled.lvectoractions");
     assert!(automatic_flag(&app), "public file loading retains the enabled choice");
     assert_eq!(raw_steps(&app), recording.raw_steps);
 
@@ -296,10 +296,10 @@ fn automatic_align_files_preserve_enabled_and_raw_recorded_excluded_semantics() 
     assert!(nested.iter().all(|s| s["command"] == "object.align" && s["params"]["to"] == "auto"));
     let raw = serde_json::to_value(&destination.steps).unwrap();
     one_set(&mut app, "Recorded Default-false", vec![destination]);
-    let recorded = save_file(&mut app, &files, "recorded.vcactions");
+    let recorded = save_file(&mut app, &files, "recorded.lvectoractions");
     assert_eq!(recorded["version"], 7, "raw automatic batches require version 7 even when no action flag is true");
     assert_ne!(recorded["actions"][0]["automaticAlignTo"], true);
-    load_only_file(&mut app, "recorded.vcactions");
+    load_only_file(&mut app, "recorded.lvectoractions");
     assert!(!automatic_flag(&app));
     assert_eq!(raw_steps(&app), raw);
     let imported = action(&app, 0).clone();
@@ -311,9 +311,9 @@ fn automatic_align_files_preserve_enabled_and_raw_recorded_excluded_semantics() 
 
     let i = index(&app, 0);
     app.ui.actions.set_step(i, 0, false).unwrap();
-    let excluded = save_file(&mut app, &files, "excluded.vcactions");
+    let excluded = save_file(&mut app, &files, "excluded.lvectoractions");
     assert_eq!(excluded["version"], 7, "excluding a raw automatic batch does not make its stored semantics compatible with older readers");
-    load_only_file(&mut app, "excluded.vcactions");
+    load_only_file(&mut app, "excluded.lvectoractions");
     assert!(!automatic_flag(&app));
     assert_eq!(raw_steps(&app), raw);
     assert!(action(&app, 0).disabled.contains(&0));
@@ -325,14 +325,14 @@ fn automatic_align_files_preserve_enabled_and_raw_recorded_excluded_semantics() 
     let i = index(&app, 0);
     app.ui.actions.set_step(i, 0, false).unwrap();
     let deeper = raw_steps(&app);
-    assert_eq!(save_file(&mut app, &files, "nested-excluded.vcactions")["version"], 7);
-    load_only_file(&mut app, "nested-excluded.vcactions");
+    assert_eq!(save_file(&mut app, &files, "nested-excluded.lvectoractions")["version"], 7);
+    load_only_file(&mut app, "nested-excluded.lvectoractions");
     assert_eq!(raw_steps(&app), deeper);
     assert!(action(&app, 0).disabled.contains(&0));
 }
 
 const LEGACY_V1: &str = r#"{
-  "format": "vcactions",
+  "format": "lvectoractions",
   "version": 1,
   "name": "Legacy Align",
   "actions": [
@@ -352,7 +352,7 @@ const LEGACY_V1: &str = r#"{
 }"#;
 
 const LEGACY_V6: &str = r#"{
-  "format": "vcactions",
+  "format": "lvectoractions",
   "version": 6,
   "name": "Legacy View",
   "actions": [
@@ -373,13 +373,13 @@ fn automatic_align_legacy_files_keep_their_old_bytes_and_versions() {
     let _case = CASE.lock().unwrap_or_else(|e| e.into_inner());
     let mut app = LanternVectorApp::new(Session::new(), Default::default());
     let files = host_files(&mut app);
-    for (path, wire, version) in [("legacy-v1.vcactions", LEGACY_V1, 1), ("legacy-v6.vcactions", LEGACY_V6, 6)] {
+    for (path, wire, version) in [("legacy-v1.lvectoractions", LEGACY_V1, 1), ("legacy-v6.lvectoractions", LEGACY_V6, 6)] {
         files.borrow_mut().insert(path.into(), wire.as_bytes().to_vec());
         load_only_file(&mut app, path);
         assert!(!automatic_flag(&app));
-        let saved = save_file(&mut app, &files, "legacy-resaved.vcactions");
+        let saved = save_file(&mut app, &files, "legacy-resaved.lvectoractions");
         assert_eq!(saved["version"], version);
-        assert_eq!(files.borrow().get("legacy-resaved.vcactions").unwrap(), wire.as_bytes(), "false-only legacy serialization is byte-equivalent");
+        assert_eq!(files.borrow().get("legacy-resaved.lvectoractions").unwrap(), wire.as_bytes(), "false-only legacy serialization is byte-equivalent");
     }
     let future = LEGACY_V6.replace("\"version\": 6", "\"version\": 8");
     assert!(app.run(actions::LOAD_SET, json!({"data": future})).unwrap_err().contains("later version"));
@@ -420,9 +420,9 @@ fn automatic_align_inside_a_recorded_batch_run_needs_version_7() {
     let align = json!({"command": "object.align", "params": {"horizontal": "center", "to": "auto"}});
     let batch = json!({"commands": [align], "label": "Center", "source": "datasets", "destination": "none"});
     one_set(&mut app, "Recorded Batch", vec![Action::new("Batch Center", vec![ActionStep::new("action.batch", batch.clone())])]);
-    let saved = save_file(&mut app, &files, "batch.vcactions");
+    let saved = save_file(&mut app, &files, "batch.lvectoractions");
     assert_eq!(saved["version"], 7, "a Batch run's automatic Align step needs a reader that knows `to: \"auto\"`");
     assert_ne!(saved["actions"][0]["automaticAlignTo"], true);
-    load_only_file(&mut app, "batch.vcactions");
+    load_only_file(&mut app, "batch.lvectoractions");
     assert_eq!(action(&app, 0).steps[0].params, batch);
 }

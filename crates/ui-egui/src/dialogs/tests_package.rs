@@ -155,7 +155,7 @@ fn saved(dir: &Folder) -> LanternVectorApp {
     .unwrap();
     std::fs::write(dir.path("pic.png"), &png).unwrap();
     app.run("file.place", json!({"path": dir.path("pic.png")})).unwrap();
-    app.run("document.save", json!({"path": dir.path("card.vectorcraft")})).unwrap();
+    app.run("document.save", json!({"path": dir.path("card.lvector")})).unwrap();
     app
 }
 
@@ -189,7 +189,7 @@ fn package_writes_the_folder_then_offers_to_show_it() {
     assert!(press_ok(&mut app), "the accepted OK closes the dialog");
     assert!(!app.session.active().unwrap().is_dirty());
     let root = std::path::Path::new(&out).join("card Folder");
-    assert!(root.join("card.vectorcraft").is_file() && root.join("Links/pic.png").is_file());
+    assert!(root.join("card.lvector").is_file() && root.join("Links/pic.png").is_file());
     // The offer to show the folder stays open after the Package dialog closes.
     let (_, detail, command) = confirm::open_question(&app).unwrap();
     assert_eq!(command, "file.showPackage");
@@ -232,7 +232,7 @@ fn package_opening_drawing_is_required_before_saving_or_packaging() {
     let source = app.session.active().unwrap().uid;
     app.run("file.new", json!({"width": 300, "height": 300})).unwrap();
     let destination = app.session.active().unwrap().uid;
-    let destination_path = dir.path("destination.vectorcraft");
+    let destination_path = dir.path("destination.lvector");
     app.run("document.save", json!({"path": destination_path})).unwrap();
     let saved_destination = std::fs::read(&destination_path).unwrap();
     app.run("shape.rectangle", json!({"x": 0, "y": 0, "width": 30, "height": 30})).unwrap();
@@ -252,8 +252,8 @@ fn package_opening_drawing_is_required_before_saving_or_packaging() {
 
     app.run("document.activate", json!({"index": 0})).unwrap();
     assert!(press_ok(&mut app));
-    assert!(package.join("card.vectorcraft").is_file());
-    assert!(!package.join("destination.vectorcraft").exists());
+    assert!(package.join("card.lvector").is_file());
+    assert!(!package.join("destination.lvector").exists());
 }
 
 #[test]
@@ -311,7 +311,7 @@ fn edits_after_ok_do_not_reach_the_package() {
     assert!(with_package(&app, |_| ()).is_some(), "the dialog opened meanwhile stays");
     assert!(app.ui.status.starts_with("Packaged 3 files in "), "{}", app.ui.status);
     let files = files.lock().unwrap();
-    let (_, bytes) = files.iter().find(|(p, _)| p.ends_with("card.vectorcraft")).unwrap();
+    let (_, bytes) = files.iter().find(|(p, _)| p.ends_with("card.lvector")).unwrap();
     assert_eq!(lantern_vector_format::load(bytes).unwrap().node_count(), nodes, "the document as it was at OK");
     assert!(files.iter().any(|(p, _)| p.ends_with("pic.png")), "its linked file");
 }
@@ -321,7 +321,7 @@ fn a_dirty_documents_save_is_written_before_its_package() {
     let dir = Folder::new("dirty");
     let gate = Gate::default();
     let (mut app, files) = saved_with_worker(&dir, &gate);
-    let (doc, out) = (dir.path("card.vectorcraft"), dir.path("out"));
+    let (doc, out) = (dir.path("card.lvector"), dir.path("out"));
     // With Background Export on, the save and the package both run in the background, and the
     // package starts once the save is written.
     app.run("shape.rectangle", json!({"x": 0, "y": 0, "width": 10, "height": 10})).unwrap();
@@ -358,7 +358,7 @@ fn a_dirty_documents_save_is_written_before_its_package() {
 #[test]
 fn a_failed_save_before_packaging_writes_no_package() {
     let dir = Folder::new("failed-save");
-    let (doc, out) = (dir.path("card.vectorcraft"), dir.path("out"));
+    let (doc, out) = (dir.path("card.lvector"), dir.path("out"));
     let root = std::path::Path::new(&out).join("card Folder");
     for background_export in [true, false] {
         let mut app = saved(&dir);
@@ -413,7 +413,7 @@ fn a_canceled_save_before_packaging_writes_no_package() {
 #[test]
 fn a_package_started_after_its_save_keeps_the_automation_roots() {
     let (dir, elsewhere) = (Folder::new("scope"), Folder::new("scope-elsewhere"));
-    let (doc, out) = (dir.path("card.vectorcraft"), elsewhere.path("out"));
+    let (doc, out) = (dir.path("card.lvector"), elsewhere.path("out"));
     let root = std::path::Path::new(&out).join("card Folder");
     let mut app = saved(&dir);
     let files = Files::default();
@@ -453,7 +453,7 @@ fn a_package_made_at_once_waits_for_one_in_the_background() {
     assert!(waited.get(), "the package made at once waited for the one in the background");
     assert!(app.background.jobs.is_empty(), "the package in the background was written first");
     assert_eq!(written(&files).len(), 3);
-    assert!(std::path::Path::new(&out).join("card Folder/card.vectorcraft").is_file());
+    assert!(std::path::Path::new(&out).join("card Folder/card.lvector").is_file());
 }
 
 #[test]
@@ -606,7 +606,7 @@ fn a_refused_file_is_named_once() {
     let (out, elsewhere, other) = (dir.path("out"), dir.path("elsewhere"), dir.path("other"));
     std::fs::create_dir_all(&elsewhere).unwrap();
     std::fs::create_dir_all(&other).unwrap();
-    let doc = std::path::Path::new(&out).join("card Folder").join("card.vectorcraft").to_string_lossy().into_owned();
+    let doc = std::path::Path::new(&out).join("card Folder").join("card.lvector").to_string_lossy().into_owned();
     let (elsewhere, other) = (std::path::Path::new(&elsewhere), std::path::Path::new(&other));
     for write_roots in [vec![elsewhere], vec![elsewhere, other]] {
         let roots = AutomationRoots::new(&[], &write_roots).unwrap().unwrap();
@@ -665,7 +665,7 @@ fn held_package_approval_does_not_write_output_after_revert() {
     let mut app = saved(&dir);
     app.services.read = Some(Box::new(|path| std::fs::read(path).map_err(|e| e.to_string())));
     app.session.execute("prefs.set", &json!({"values": {"backgroundExport": false, "backgroundSave": false}})).unwrap();
-    let before = std::fs::read(dir.path("card.vectorcraft")).unwrap();
+    let before = std::fs::read(dir.path("card.lvector")).unwrap();
     let out = dir.path("out");
     let output = std::path::Path::new(&out).join("card Folder");
     app.run("shape.rectangle", json!({"x": 0, "y": 0, "width": 30, "height": 30})).unwrap();
@@ -678,11 +678,11 @@ fn held_package_approval_does_not_write_output_after_revert() {
     app.run("file.revert", json!({"confirmed": true})).unwrap();
     crate::dialogs::host::pump(&mut app, &ctx);
     assert!(!output.exists(), "the old approval writes no output");
-    assert_eq!(std::fs::read(dir.path("card.vectorcraft")).unwrap(), before);
+    assert_eq!(std::fs::read(dir.path("card.lvector")).unwrap(), before);
     assert!(matches!(held_state(&app), Some(HeldOk::Refused(_))));
 
     close_all(&app);
     package_dialog(&mut app, &out);
     assert!(press_ok(&mut app));
-    assert!(output.join("card.vectorcraft").exists());
+    assert!(output.join("card.lvector").exists());
 }

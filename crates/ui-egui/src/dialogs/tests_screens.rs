@@ -1380,7 +1380,7 @@ fn a_preset_with_empty_folders_exports_into_the_folder() {
 fn export_preset_and_import_preset_go_through_files() {
     let dir = temp_folder("preset-files");
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("pack.vcexportpresets").to_string_lossy().to_string();
+    let file = dir.join("pack.lvectorexportpresets").to_string_lossy().to_string();
     let services = Services { write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))), ..Default::default() };
     let mut app = LanternVectorApp::new(Session::new(), services);
     let picker = crate::tests_picks::scripted(&mut app);
@@ -1396,7 +1396,7 @@ fn export_preset_and_import_preset_go_through_files() {
     let to = exported.clone();
     screen_formats::export_preset(&mut app, "Pack", move |_, r| *to.borrow_mut() = Some(r));
     // The save panel suggests the preset's name, not the document's.
-    assert_eq!(picker.requests().last().and_then(|p| p.file_name.clone()).as_deref(), Some("Pack.vcexportpresets"));
+    assert_eq!(picker.requests().last().and_then(|p| p.file_name.clone()).as_deref(), Some("Pack.lvectorexportpresets"));
     picker.answer_saved(&file, None);
     crate::tests_picks::poll(&mut app, &ctx);
     assert!(std::fs::metadata(&file).is_ok(), "{:?}", exported.borrow());
@@ -1427,10 +1427,10 @@ fn export_preset_and_import_preset_go_through_files() {
 #[test]
 fn an_exported_preset_file_is_named_after_the_preset() {
     let name = screen_formats::preset_file_name;
-    assert_eq!(name("Logo Package 2"), "Logo Package 2.vcexportpresets");
-    assert_eq!(name("Print-Ready PDF"), "Print-Ready PDF.vcexportpresets");
-    assert_eq!(name("Web/App: v1.2"), "Web-App- v1-2.vcexportpresets");
-    assert_eq!(name("CON"), "CON-.vcexportpresets");
+    assert_eq!(name("Logo Package 2"), "Logo Package 2.lvectorexportpresets");
+    assert_eq!(name("Print-Ready PDF"), "Print-Ready PDF.lvectorexportpresets");
+    assert_eq!(name("Web/App: v1.2"), "Web-App- v1-2.lvectorexportpresets");
+    assert_eq!(name("CON"), "CON-.lvectorexportpresets");
 }
 
 /// `ui.dialog.set` of `exportPreset` applies the preset it names, as a pick in the ☰ menu does, so
@@ -1484,7 +1484,7 @@ fn preset_files_ask_off_the_ui_thread() {
     app.run("document.exportPresets.save", json!({"name": "Pack", "settings": {"formats": [{"format": "svg"}]}})).unwrap();
     let dir = temp_folder("preset-sheets");
     std::fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("pack.vcexportpresets");
+    let file = dir.join("pack.lvectorexportpresets");
     std::fs::write(&file, app.run("document.exportPresets.export", json!({"names": ["Pack"]})).unwrap()["data"].as_str().unwrap()).unwrap();
     let file = file.to_string_lossy().to_string();
     app.services.read = Some(Box::new(|p: &str| std::fs::read(p).map_err(|e| e.to_string())));
@@ -1492,11 +1492,11 @@ fn preset_files_ask_off_the_ui_thread() {
     let doc = app.session.active().unwrap().uid;
     asset_export::preset(&mut app, doc, PresetPick::Export("Pack".into()));
     let asked = picker.requests();
-    assert!(matches!(asked.as_slice(), [p] if p.kind == PickKind::Save && p.file_name.as_deref() == Some("Pack.vcexportpresets")), "{asked:?}");
+    assert!(matches!(asked.as_slice(), [p] if p.kind == PickKind::Save && p.file_name.as_deref() == Some("Pack.lvectorexportpresets")), "{asked:?}");
     assert!(picker.written().is_empty() && app.ui.status.is_empty(), "{}", app.ui.status);
-    picker.answer_saved("/presets/pack.vcexportpresets", None);
+    picker.answer_saved("/presets/pack.lvectorexportpresets", None);
     crate::tests_picks::poll(&mut app, &ctx);
-    assert_eq!(picker.written(), ["/presets/pack.vcexportpresets"], "{}", app.ui.status);
+    assert_eq!(picker.written(), ["/presets/pack.lvectorexportpresets"], "{}", app.ui.status);
     asset_export::preset(&mut app, doc, PresetPick::Import);
     assert!(picker.requests().last().is_some_and(|p| p.kind == PickKind::Open), "{:?}", picker.requests());
     assert_eq!(names(&app), ["Pack"]);

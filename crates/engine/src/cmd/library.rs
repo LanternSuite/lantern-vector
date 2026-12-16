@@ -1,12 +1,12 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 //! Libraries (Window › Libraries): local libraries of graphics, colours and text styles that every
-//! document can use. A library is one `.vclibrary` file (JSON) in the library folder next to the
+//! document can use. Each library is stored as JSON in the library folder next to the
 //! preferences, which the desktop app sets; without a folder (the web, headless sessions) libraries
 //! live for the session only. A graphic is kept as a native document with a PNG thumbnail: adding
 //! one copies the selection as Copy does, and placing it pastes a copy as Paste does (its images,
 //! symbols, patterns and swatches come along; a swatch name the document gives another colour is
 //! merged into the document's). Items can be put in user-named groups, and a library can be
-//! exported to a `.vclibrary` file and imported from one (#926). Items and groups are kept in the
+//! exported to a `.lvectorlibrary` file and imported from one (#926). Items and groups are kept in the
 //! order the Libraries panel shows them, which dragging them there changes.
 //!
 //! A gradient is kept without the placement it had on its art, and fits each object it paints. A
@@ -26,9 +26,11 @@ use super::{CommandSpec, EngineError, Result, Session, always, bad, cmd, color_v
 use crate::Clipboard;
 
 /// The extension of a library file.
-pub const LIBRARY_EXT: &str = "vclibrary";
+pub const LIBRARY_EXT: &str = "lvectorlibrary";
 /// The extensions of library files (open dialogs).
-pub const LIBRARY_EXTS: &[&str] = &[LIBRARY_EXT];
+pub const LIBRARY_EXTS: &[&str] = &[LIBRARY_EXT, STORE_EXT];
+// The backing store keeps its existing file names so edit/delete address the same records.
+const STORE_EXT: &str = "vclibrary";
 /// Bytes a library file may have when read (graphics with large images included).
 const MAX_FILE: u64 = 512 << 20;
 /// Items of one kind a library may hold.
@@ -279,7 +281,7 @@ impl Libraries {
 
     fn path(&self, id: &str) -> Option<String> {
         let dir = self.dir.as_deref()?;
-        Some(std::path::Path::new(dir).join(format!("{id}.{LIBRARY_EXT}")).to_string_lossy().into_owned())
+        Some(std::path::Path::new(dir).join(format!("{id}.{STORE_EXT}")).to_string_lossy().into_owned())
     }
 
     /// Write library `id` to its file (nothing to do without a folder). The folder is the app's
@@ -594,7 +596,7 @@ fn library_paths(dir: &str) -> Vec<String> {
     let Ok(rd) = std::fs::read_dir(dir) else { return vec![] };
     let mut v: Vec<String> = rd
         .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case(LIBRARY_EXT)))
+        .filter(|p| p.extension().is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case(STORE_EXT)))
         .map(|p| p.to_string_lossy().into_owned())
         .collect();
     v.sort();
@@ -839,7 +841,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Export Library",
             [],
             None,
-            "{library?: id or name (default: the current library), path?} write a library (its colours, gradients, patterns, styles, graphics with their art and thumbnails, and groups) as a .vclibrary file (JSON, as libraries are kept) → {path, name}; without path → {data: the file's text, name}",
+            "{library?: id or name (default: the current library), path?} write a library (its colours, gradients, patterns, styles, graphics with their art and thumbnails, and groups) as a .lvectorlibrary file (JSON, as libraries are kept) → {path, name}; without path → {data: the file's text, name}",
             always,
             export
         ),
@@ -848,7 +850,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Import Library",
             [],
             None,
-            "{path? | data?: file text | dataBase64?, name?: the library's name (default: the file's)} add the library of a .vclibrary file (as library.export writes) as a new library, made the current one; a name another library has gets a number (`Brand (2)`) → {id, name, graphics, colors, gradients, patterns, charStyles, paraStyles, groups (counts)}",
+            "{path? | data?: file text | dataBase64?, name?: the library's name (default: the file's)} add the library of a .lvectorlibrary file (as library.export writes) as a new library, made the current one; a name another library has gets a number (`Brand (2)`) → {id, name, graphics, colors, gradients, patterns, charStyles, paraStyles, groups (counts)}",
             always,
             import
         ),
@@ -1733,7 +1735,7 @@ fn import(s: &mut Session, p: &Value) -> Result<Value> {
     let v: Value = serde_json::from_slice(&bytes).map_err(|e| not_library(e.to_string()))?;
     drop(bytes);
     // A library names itself; another file of ours (swatches, styles) says what it is.
-    if !v.get("name").is_some_and(Value::is_string) || v.get("format").is_some_and(|f| f.as_str() != Some(LIBRARY_EXT)) {
+    if !v.get("name").is_some_and(Value::is_string) || v.get("format").is_some_and(|f| !f.as_str().is_some_and(|format| LIBRARY_EXTS.contains(&format))) {
         return Err(not_library("it has no library name".into()));
     }
     let mut lib: Library = serde_json::from_value(v).map_err(|e| not_library(e.to_string()))?;

@@ -1,7 +1,7 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 //! Headless frames of graphic style libraries in the library panel: clicking a style adds and
 //! applies it, the Window menu and the Graphic Styles panel open libraries, and Save Graphic Style
-//! Library writes `.vcstyles` files that open as libraries.
+//! Library writes `.lvectorstyles` files that open as libraries.
 
 use egui::{Event, Modifiers, Pos2, Rect, vec2};
 use serde_json::{Value, json};
@@ -155,8 +155,8 @@ fn save_dialog_writes_user_libraries_that_the_window_menu_lists() {
     confirm_save(&mut app, &[("name", json!("Warm")), ("selectedOnly", json!(true))]);
     assert_eq!(user_items(&app), [("Warm".to_string(), "window.userGraphicStyleLibrary1".to_string())]);
     app.run("window.userGraphicStyleLibrary1", json!({})).unwrap();
-    assert_eq!(last_open(&app.ui).map(|p| p.id.as_str()), Some("user/Warm.vcstyles"));
-    let (name, lib) = GraphicStyleLibraries::get(&app, "user/Warm.vcstyles").unwrap();
+    assert_eq!(last_open(&app.ui).map(|p| p.id.as_str()), Some("user/Warm.lvectorstyles"));
+    let (name, lib) = GraphicStyleLibraries::get(&app, "user/Warm.lvectorstyles").unwrap();
     assert_eq!((name.as_str(), lib.len()), ("Warm", 1), "only the selected style");
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -178,9 +178,9 @@ fn saving_to_a_file_and_opening_a_vcstyles_file() {
     confirm_save(&mut app, &[]);
     save_to_tmp(&mut app, &picker);
     let (path, bytes) = written.borrow()[0].clone();
-    assert!(path.ends_with(".vcstyles"), "{path}");
+    assert!(path.ends_with(".lvectorstyles"), "{path}");
     // Opening it opens it in the library panel, not as a document.
-    crate::io::open_bytes(&mut app, "Saved.vcstyles", &bytes, None).unwrap();
+    crate::io::open_bytes(&mut app, "Saved.lvectorstyles", &bytes, None).unwrap();
     let open = last_open(&app.ui).cloned().unwrap();
     assert_eq!(open.kind, GraphicStyleLibraries::KIND);
     assert_eq!(app.session.documents().len(), 1);

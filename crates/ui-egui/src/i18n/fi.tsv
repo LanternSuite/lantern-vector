@@ -3368,7 +3368,7 @@ antiAlias	Sharp	Terävä
 	A File…	Tiedosto…
 	GPL palettes keep solid colours only, as RGB.	GPL-paletit säilyttävät vain tasavärit RGB-muodossa.
 	Save Swatch Library	Tallenna värimallikirjasto
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector-värimallit (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector-värimallit (.lvectorswatches)
 	Save To:	Tallenna kohteeseen:
 	Saved to User Defined: {}	Tallennettu käyttäjän määrittämiin: {}
 	Selected Swatches Only	Vain valitut värimallit
@@ -4644,7 +4644,7 @@ axis	Both	Molemmat
 	Width	Leveys
 	:	:
 effect	Regular	Normaali
-	Saving Poster.vectorcraft	Tallennetaan Poster.vectorcraft
+	Saving Poster.lvector	Tallennetaan Poster.lvector
 	Community	Yhteisö
 	Hide Bar	Piilota palkki
 	More Options	Lisää asetuksia
@@ -5825,7 +5825,7 @@ liquify-list-end	{0}, {1}	{0} ja {1}
 @msg	no threaded text selected	ketjutettua tekstiä ei ole valittu
 @msg	no user library folder here	täällä ei ole käyttäjäkirjastokansiota
 @msg	`{file}` has no swatches of its own	tiedostossa `{file}` ei ole omia värimalleja
-@msg	`{_1}` has pattern swatches, which a .vcswatches file can't hold	kirjastossa `{_1}` on kuviomalleja, joita .vcswatches-tiedosto ei voi sisältää
+@msg	`{_1}` has pattern swatches, which a .lvectorswatches file can't hold	kirjastossa `{_1}` on kuviomalleja, joita .lvectorswatches-tiedosto ei voi sisältää
 @msg	no user workspace `{from}`	ei käyttäjän työtilaa `{from}`
 @msg	node {_1} is not text	solmu {_1} ei ole tekstiä
 @msg	node {_1} is on a locked artboard	solmu {_1} on lukitulla piirtoalustalla
@@ -7691,7 +7691,7 @@ axis	Y Axis	Y-akseli
 @msg	run(input, params) returned no output object	run(input, params) ei palauttanut tulosobjektia
 @msg	`runtime` "js" needs `script`: the name of the plug-in's .js file, next to the manifest	`runtime` "js" tarvitsee avaimen `script`: laajennuksen .js-tiedoston nimen manifestin vieressä
 @msg	`script` must be the name of a .js file in the manifest's folder: 1-128 bytes, no folder, no `:`, not starting with `.`	`script` on oltava manifestin kansiossa olevan .js-tiedoston nimi: 1-128 tavua, ei kansiota, ei merkkiä `:`, ei alussa merkkiä `.`
-@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .vcplugin file names its script in `script`	`source` on komentosarjan teksti, ja se annetaan vain JSONissa, jonka plugin.install-komennon dataBase64 ottaa: .vcplugin-tiedosto nimeää komentosarjansa avaimessa `script`
+@msg	`source` is the script's text, given only in the JSON that plugin.install's dataBase64 takes: a .lvectorplugin file names its script in `script`	`source` on komentosarjan teksti, ja se annetaan vain JSONissa, jonka plugin.install-komennon dataBase64 ottaa: .lvectorplugin-tiedosto nimeää komentosarjansa avaimessa `script`
 @msg	a JavaScript plug-in's manifest gives `runtime` "js"	JavaScript-laajennuksen manifesti antaa `runtime` "js"
 @msg	`runtime` "js" is for an object filter (`kind` "filter"), not `kind` "{kind}"	`runtime` "js" on objektisuodattimelle (`kind` "filter"), ei arvolle `kind` "{kind}"
 @msg	a JavaScript plug-in can't list the permission `{name}`: of the host's permissions it may list `progress`	JavaScript-laajennus ei voi luetella lupaa `{name}`: isännän luvista se voi luetella luvan `progress`
@@ -9130,7 +9130,7 @@ breakText	Glyphs	Merkit
 @msg	knockout groups with too many overlapping translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	poistoryhmät, joissa on liian monta päällekkäistä läpikuultavaa elementtiä, kirjoitetaan PDF-poistoryhminä: niiden läpikuultavat elementit poistavat peittämänsä alueen kokonaan
 @msg	knockout groups with brushed strokes over other translucent elements are written as PDF knockout groups: their translucent elements knock out what they cover fully	poistoryhmät, joissa on sivellinviivoja muiden läpikuultavien elementtien päällä, kirjoitetaan PDF-poistoryhminä: niiden läpikuultavat elementit poistavat peittämänsä alueen kokonaan
 @msg	not a graphic style library: {e}	ei grafiikkatyylikirjasto: {e}
-@msg	not a swatch library (.vcswatches or .gpl)	ei värimallikirjasto (.vcswatches tai .gpl)
+@msg	not a swatch library (.lvectorswatches or .gpl)	ei värimallikirjasto (.lvectorswatches tai .gpl)
 @msg	not a swatch library (format `{_1}`)	ei värimallikirjasto (muoto `{_1}`)
 @msg	not a swatch library: {e}	ei värimallikirjasto: {e}
 @msg	not an action set file ({e})	ei toimintosarjatiedosto ({e})

@@ -23,10 +23,10 @@ struct PresetFile {
 }
 
 /// The `format` of a presets file, also its extension.
-pub const PRESET_FORMAT: &str = "vcflattener";
+pub const PRESET_FORMAT: &str = "lvectorflattener";
 
 /// The extensions of presets files (opening one imports it).
-pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT];
+pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT, "vcflattener"];
 
 pub(super) fn saved_preset<'a>(saved: &'a [FlattenerPreset], name: &str) -> Option<&'a FlattenerPreset> {
     saved.iter().find(|p| p.name.eq_ignore_ascii_case(name.trim()))
@@ -154,7 +154,7 @@ pub(super) fn presets_import(s: &mut Session, p: &Value) -> Result<Value> {
         _ => return Err(bad(C, "give `path`, `data` or `dataBase64`")),
     };
     let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| bad(C, format!("not a flattener presets file: {e}")))?;
-    if file.format != PRESET_FORMAT {
+    if file.format != PRESET_FORMAT && file.format != "vcflattener" {
         return Err(bad(C, format!("not a flattener presets file (format `{}`)", file.format)));
     }
     // Values a hand-edited file may carry are rejected as the commands reject them.

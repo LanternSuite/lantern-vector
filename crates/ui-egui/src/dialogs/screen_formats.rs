@@ -223,7 +223,7 @@ pub(crate) fn export_preset(app: &mut LanternVectorApp, name: &str, then: impl F
 }
 
 /// The file name Export Preset… suggests for preset `name`: the name made safe as a file name, as
-/// Export Library… makes a library's (`library::file_stem_for`), with the `.vcexportpresets`
+/// Export Library… makes a library's (`library::file_stem_for`), with the `.lvectorexportpresets`
 /// extension.
 pub(crate) fn preset_file_name(name: &str) -> String {
     format!("{}.{}", lantern_vector_engine::cmd::library::file_stem_for(name), fileio::SCREEN_EXPORT_PRESET_FORMAT)

@@ -205,7 +205,7 @@ mod tests {
     fn import_and_export_go_through_files() {
         let dir = std::env::temp_dir().join(format!("vc-flattener-ui-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("mine.vcflattener").to_string_lossy().to_string();
+        let file = dir.join("mine.lvectorflattener").to_string_lossy().to_string();
         let services =
             crate::Services { write: Some(Box::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string()))), ..Default::default() };
         let mut app = LanternVectorApp::new(Session::new(), services);
@@ -215,7 +215,7 @@ mod tests {
         open(&mut app, Some("Mine"));
         press(&mut app, ManagerAction::Export);
         // The save panel suggests the preset's name.
-        assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.vcflattener"));
+        assert_eq!(picker.requests().last().and_then(|r| r.file_name.clone()).as_deref(), Some("Mine.lvectorflattener"));
         // The answered save panel writes the file in the next frame.
         picker.answer_saved(&file, None);
         frame(&mut app);

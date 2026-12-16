@@ -3343,7 +3343,7 @@ antiAlias	Sharp	Oštro
 	A File…	Datoteka…
 	GPL palettes keep solid colours only, as RGB.	GPL palete zadržavaju samo pune boje, kao RGB.
 	Save Swatch Library	Sačuvaj biblioteku uzoraka boja
-	Lantern Vector Swatches (.vcswatches)	Lantern Vector uzorci boja (.vcswatches)
+	Lantern Vector Swatches (.lvectorswatches)	Lantern Vector uzorci boja (.lvectorswatches)
 	Save To:	Sačuvaj u:
 	Saved to User Defined: {}	Sačuvano u korisnički definisano: {}
 	Selected Swatches Only	Samo odabrani uzorci boja
@@ -4625,7 +4625,7 @@ axis	Both	Obje
 	Width	Širina
 	:	:
 effect	Regular	Obično
-	Saving Poster.vectorcraft	Čuvanje Poster.vectorcraft
+	Saving Poster.lvector	Čuvanje Poster.lvector
 	Community	Zajednica
 	Hide Bar	Sakrij traku
 	More Options	Više opcija

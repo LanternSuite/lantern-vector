@@ -79,7 +79,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Export Perspective Grid Presets",
             [],
             None,
-            "{names?: [preset names, built-in ones too] (default: every saved preset), path?} write the presets as a .vcperspective file (JSON) → {path, count}; without path → {data: the file's text, count}",
+            "{names?: [preset names, built-in ones too] (default: every saved preset), path?} write the presets as a .lvectorperspective file (JSON) → {path, count}; without path → {data: the file's text, count}",
             always,
             presets_export
         ),
@@ -88,7 +88,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Import Perspective Grid Presets",
             [],
             None,
-            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .vcperspective file (as perspective.presets.export writes) to the saved ones → {imported: [names]}",
+            "{path? | data?: file text | dataBase64?, replace?: false (replace saved presets of the same names; else imported ones whose name is taken get a number)} add the presets of a .lvectorperspective file (as perspective.presets.export writes) to the saved ones → {imported: [names]}",
             always,
             presets_import
         ),
@@ -150,10 +150,10 @@ pub fn specs() -> Vec<CommandSpec> {
 }
 
 /// The `format` of a perspective grid presets file, also its extension.
-pub const PRESET_FORMAT: &str = "vcperspective";
+pub const PRESET_FORMAT: &str = "lvectorperspective";
 
 /// The extensions of perspective grid presets files (opening one imports it).
-pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT];
+pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT, "vcperspective"];
 
 /// The most presets one file imports.
 const MAX_IMPORT: usize = 1000;
@@ -398,7 +398,7 @@ fn presets_import(s: &mut Session, p: &Value) -> Result<Value> {
         _ => return Err(bad(C, "give `path`, `data` or `dataBase64`")),
     };
     let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| bad(C, format!("not a perspective grid presets file: {e}")))?;
-    if file.format != PRESET_FORMAT {
+    if file.format != PRESET_FORMAT && file.format != "vcperspective" {
         return Err(bad(C, format!("not a perspective grid presets file (format `{}`)", file.format)));
     }
     if file.presets.len() > MAX_IMPORT {

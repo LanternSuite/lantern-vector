@@ -820,7 +820,7 @@ fn ui_inspect_leaves_out_paths_outside_the_read_root() {
 fn ui_inspect_leaves_out_an_insert_menu_item_path_outside_the_read_root() {
     let (mut app, tx, base) = confined("inspect-insert-menu-item");
     let load = crate::dialogs::proof_setup::LOAD;
-    let (inside, outside) = (s(base.join("in/Press.vcproof")), s(base.join("outside/Press.vcproof")));
+    let (inside, outside) = (s(base.join("in/Press.lvectorproof")), s(base.join("outside/Press.lvectorproof")));
     crate::dialogs::action_insert_menu_item::open(&mut app, None, None);
     let pick = |app: &mut LanternVectorApp, path: &str| {
         set_top_fields(app, &[("command", json!(load)), ("params", json!({"path": path}))]);

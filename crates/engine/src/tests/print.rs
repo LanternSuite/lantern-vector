@@ -276,7 +276,7 @@ fn print_presets_keep_copies_per_sheet_and_older_presets_leave_it_off() {
     t.execute("print.presets.import", &json!({"data": text})).unwrap();
     assert_eq!((t.prefs.print_presets[0].settings.copies_per_sheet, t.prefs.print_presets[0].settings.gutter), (true, 18.0));
     // A presets file written without the option imports with it off and no gutter.
-    let old = r#"{"format": "vcprintpresets", "presets": [{"name": "Old", "settings": {"copies": 2}}]}"#;
+    let old = r#"{"format": "lvectorprintpresets", "presets": [{"name": "Old", "settings": {"copies": 2}}]}"#;
     t.execute("print.presets.import", &json!({"data": old})).unwrap();
     let q = &t.prefs.print_presets[1].settings;
     assert_eq!((q.copies, q.copies_per_sheet, q.gutter), (2, false, 0.0));

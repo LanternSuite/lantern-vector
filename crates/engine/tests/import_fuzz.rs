@@ -1,7 +1,7 @@
 // Modified from upstream by Bluetwinklez (renamed for Lantern); see NOTICE.
 //! Untrusted files never crash the app: garbage, truncated, mutated and hostile SVG, PDF, DXF and HP-GL input,
-//! mutated raster images (Photoshop documents and JPEG XL images among them) placed with File → Place, Photoshop documents' slices (damaged or cut short) opened and placed, and swatch (`.vcswatches`, `.gpl`, `.ase`), graphic style (`.vcstyles`), flattener preset
-//! (`.vcflattener`) and export preset (`.vcexportpresets`) libraries, shortcut sets and action sets other apps save as text (`.kys`, `.aia`), and native files (compressed, damaged, saved for older versions),
+//! mutated raster images (Photoshop documents and JPEG XL images among them) placed with File → Place, Photoshop documents' slices (damaged or cut short) opened and placed, and swatch (`.lvectorswatches`, `.gpl`, `.ase`), graphic style (`.lvectorstyles`), flattener preset
+//! (`.lvectorflattener`) and export preset (`.lvectorexportpresets`) libraries, shortcut sets and action sets other apps save as text (`.kys`, `.aia`), and native files (compressed, damaged, saved for older versions),
 //! must load as an error or as a document that then renders and exports, without a panic; nor may
 //! bitmaps, PDF and text pasted from other apps, nor EMF and WMF pictures (damaged files, records
 //! of every kind with random contents) opened, placed or pasted, nor PICT pictures (damaged files,
@@ -1784,7 +1784,7 @@ proptest! {
     #![proptest_config(config())]
 
     #[test]
-    fn library_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "GIMP Palette\n","{\"format\": \"vcswatches\", ", "{\"format\": \"vcstyles\", ", "{\"format\": \"vcflattener\", ", "{\"format\": \"vcexportpresets\", ", "{\"name\": \"L\", "])) {
+    fn library_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "GIMP Palette\n","{\"format\": \"lvectorswatches\", ", "{\"format\": \"lvectorstyles\", ", "{\"format\": \"lvectorflattener\", ", "{\"format\": \"lvectorexportpresets\", ", "{\"name\": \"L\", "])) {
         let data = format!("{head}{s}");
         swatches("swatch library garbage", &data)?;
         styles("style library garbage", &data)?;
@@ -1795,7 +1795,7 @@ proptest! {
 
     #[test]
     fn mutated_swatch_libraries_never_panic(cut in 0usize..20_000, edits in prop::collection::vec(arb_edit(), 0..10), gpl in any::<bool>()) {
-        let text = saved("swatch.library.save", json!({"format": if gpl { "gpl" } else { "vcswatches" }}));
+        let text = saved("swatch.library.save", json!({"format": if gpl { "gpl" } else { "lvectorswatches" }}));
         swatches("mutated swatch library", &mutate_text(&text, cut, &edits))?;
     }
 
@@ -3040,7 +3040,7 @@ proptest! {
     #![proptest_config(config())]
 
     #[test]
-    fn pdf_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"vcpdfpresets\", ", "{\"format\": \"vcpdfpresets\", \"presets\": [{\"name\": \"x\", \"settings\": "])) {
+    fn pdf_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"lvectorpdfpresets\", ", "{\"format\": \"lvectorpdfpresets\", \"presets\": [{\"name\": \"x\", \"settings\": "])) {
         pdf_presets("pdf presets garbage", &format!("{head}{s}"))?;
     }
 
@@ -4405,7 +4405,7 @@ proptest! {
     #![proptest_config(config())]
 
     #[test]
-    fn print_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"vcprintpresets\", ", "{\"format\": \"vcprintpresets\", \"presets\": [{\"name\": \"x\", \"settings\": "])) {
+    fn print_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"lvectorprintpresets\", ", "{\"format\": \"lvectorprintpresets\", \"presets\": [{\"name\": \"x\", \"settings\": "])) {
         print_presets("print presets garbage", &format!("{head}{s}"))?;
     }
 
@@ -4438,7 +4438,7 @@ proptest! {
     #![proptest_config(config())]
 
     #[test]
-    fn perspective_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"vcperspective\", ", "{\"format\": \"vcperspective\", \"presets\": [{\"name\": \"x\", \"kind\": 3, \"scale\": "])) {
+    fn perspective_presets_garbage_never_panics(s in ".{0,300}", head in prop::sample::select(vec!["", "{\"format\": \"lvectorperspective\", ", "{\"format\": \"lvectorperspective\", \"presets\": [{\"name\": \"x\", \"kind\": 3, \"scale\": "])) {
         perspective_presets("perspective presets garbage", &format!("{head}{s}"))?;
     }
 

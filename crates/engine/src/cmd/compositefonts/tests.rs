@@ -816,7 +816,7 @@ fn unusable_composite_fonts_in_a_file_are_left_out() {
 #[test]
 fn composite_fonts_export_and_import() {
     let dir = folder("io");
-    let path = dir.join("Mixed fonts (日本).vccomposite");
+    let path = dir.join("Mixed fonts (日本).lvectorcomposite");
     let path = path.to_str().unwrap();
     let mut s = session();
     assert!(s.execute("type.compositeFonts.export", &json!({"path": path})).is_err(), "nothing to export");
@@ -848,10 +848,10 @@ fn composite_fonts_export_and_import() {
 
     // Files that aren't composite fonts, or are too large, are refused.
     for (file, bytes) in [
-        ("bad.vccomposite", b"not json".to_vec()),
-        ("empty.vccomposite", br#"{"compositeFonts": []}"#.to_vec()),
-        ("twice.vccomposite", format!(r#"{{"compositeFonts": [{}, {}]}}"#, font("CF Dup"), font("cf dup")).into_bytes()),
-        ("large.vccomposite", vec![b' '; (4 << 20) + 1]),
+        ("bad.lvectorcomposite", b"not json".to_vec()),
+        ("empty.lvectorcomposite", br#"{"compositeFonts": []}"#.to_vec()),
+        ("twice.lvectorcomposite", format!(r#"{{"compositeFonts": [{}, {}]}}"#, font("CF Dup"), font("cf dup")).into_bytes()),
+        ("large.lvectorcomposite", vec![b' '; (4 << 20) + 1]),
     ] {
         let p = dir.join(file);
         std::fs::write(&p, bytes).unwrap();

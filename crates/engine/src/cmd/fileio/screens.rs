@@ -966,10 +966,10 @@ struct PresetFile {
 }
 
 /// The `format` of an export presets file, also its extension.
-pub const PRESET_FILE_FORMAT: &str = "vcexportpresets";
+pub const PRESET_FILE_FORMAT: &str = "lvectorexportpresets";
 
 /// The extensions of export presets files (opening one imports it).
-pub const PRESET_FILE_EXTS: &[&str] = &[PRESET_FILE_FORMAT];
+pub const PRESET_FILE_EXTS: &[&str] = &[PRESET_FILE_FORMAT, "vcexportpresets"];
 
 /// The most presets one file imports.
 const MAX_IMPORT: usize = 1000;
@@ -1037,7 +1037,7 @@ pub(super) fn presets_import(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(IMPORT, format!("export presets file is larger than {MAX_PRESET_FILE_BYTES} bytes")));
     }
     let file: PresetFile = serde_json::from_slice(&bytes).map_err(|e| bad(IMPORT, format!("not an export presets file: {e}")))?;
-    if file.format != PRESET_FILE_FORMAT {
+    if file.format != PRESET_FILE_FORMAT && file.format != "vcexportpresets" {
         return Err(bad(IMPORT, format!("not an export presets file (format `{}`)", file.format)));
     }
     if file.presets.len() > MAX_IMPORT {

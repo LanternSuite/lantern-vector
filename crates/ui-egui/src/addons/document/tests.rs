@@ -46,11 +46,11 @@ fn files(dir: &PathBuf) -> Vec<String> {
 fn save_a_timestamped_copy_writes_beside_the_document() {
     let dir = folder("beside");
     let mut app = app();
-    app.run("document.save", json!({"path": dir.join("card.vectorcraft")})).unwrap();
+    app.run("document.save", json!({"path": dir.join("card.lvector")})).unwrap();
     click(&mut app, "Save a Timestamped Copy");
     let names = files(&dir);
     assert_eq!(names.len(), 2, "{names:?}");
-    assert!(names.iter().any(|n| n.starts_with("card_20") && n.ends_with(".vectorcraft")), "{names:?}");
+    assert!(names.iter().any(|n| n.starts_with("card_20") && n.ends_with(".lvector")), "{names:?}");
     assert!(app.ui.status.starts_with("Saved "), "{}", app.ui.status);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -164,7 +164,7 @@ fn export_all_open_documents_writes_each_to_the_folder_picked() {
     let dir = folder("export-all");
     let mut app = app();
     app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 50, "height": 40})).unwrap();
-    app.run("document.save", json!({"path": dir.join("card.vectorcraft")})).unwrap();
+    app.run("document.save", json!({"path": dir.join("card.lvector")})).unwrap();
     app.run("file.new", json!({"width": 200, "height": 100, "name": "card"})).unwrap();
     app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
     let untitled = app.session.doc().unwrap().doc.title.clone();
@@ -187,7 +187,7 @@ fn export_all_open_documents_writes_each_to_the_folder_picked() {
     assert!(std::fs::read(out.join("card.pdf")).unwrap().starts_with(b"%PDF"));
     assert_eq!(app.session.active_index(), active, "the active document stays active");
     assert!(
-        app.session.documents().iter().all(|d| d.path.as_ref().is_none_or(|p| p.ends_with("card.vectorcraft"))),
+        app.session.documents().iter().all(|d| d.path.as_ref().is_none_or(|p| p.ends_with("card.lvector"))),
         "no document takes a copy's path"
     );
     assert!(app.ui.status.starts_with("Exported 3 documents"), "{}", app.ui.status);
@@ -228,8 +228,8 @@ fn batch_trace_folder_asks_for_both_folders() {
     assert!(asked_for_folder(&picker));
     picker.answer(&[out.to_str().unwrap()]);
     poll(&mut app, &ctx);
-    assert!(out.join("a.vectorcraft").exists(), "{}", app.ui.status);
-    assert!(!out.join("b.vectorcraft").exists());
+    assert!(out.join("a.lvector").exists(), "{}", app.ui.status);
+    assert!(!out.join("b.lvector").exists());
     assert!(app.session.documents().is_empty(), "the images' documents are closed");
     let asked = picker.requests().len();
     let r = app.run(BATCH_TRACE, json!({})).unwrap();

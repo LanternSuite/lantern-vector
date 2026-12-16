@@ -5,7 +5,7 @@
 //! their Twist angles negated when they open, so they draw as they were saved
 //! ([`Document::migrate_twist_angles`], [`written_clockwise`]), and a save for an earlier app
 //! negates them back ([`Document::store_legacy_twist_angles`]). Graphic style library files
-//! (`.vcstyles`) of version 1 have their Twist angles negated when they are read
+//! (`.lvectorstyles`) of version 1 have their Twist angles negated when they are read
 //! ([`crate::style_libs::read`]); [`crate::style_libs::write`] writes version 2.
 
 use std::sync::Arc;

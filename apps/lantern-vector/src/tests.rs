@@ -190,8 +190,9 @@ fn the_macos_bundle_opens_every_readable_format() {
 /// (one row per type): shared-mime-info's, or one that `io.github.bluetwinklez.lantern-vector.mime.xml`
 /// declares.
 const LINUX_TYPES: &[(&str, &str)] = &[
-    ("vectorcraft", "application/x-vectorcraft"),
-    ("drawcraft", "application/x-vectorcraft"),
+    ("lvector", "application/x-lantern-vector"),
+    ("vectorcraft", "application/x-lantern-vector"),
+    ("drawcraft", "application/x-lantern-vector"),
     ("svg", "image/svg+xml"),
     ("svgz", "image/svg+xml-compressed"),
     ("pdf", "application/pdf"),
@@ -205,7 +206,8 @@ const LINUX_TYPES: &[(&str, &str)] = &[
     ("tif", "image/tiff"),
     ("tiff", "image/tiff"),
     ("bmp", "image/bmp"),
-    ("vctemplate", "application/x-vectorcraft-template"),
+    ("lvectortpl", "application/x-lantern-vector-template"),
+    ("vctemplate", "application/x-lantern-vector-template"),
     ("dxf", "image/vnd.dxf"),
     ("emf", "image/emf"),
     ("wmf", "image/wmf"),
