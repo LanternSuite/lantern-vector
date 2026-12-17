@@ -209,7 +209,7 @@ fn is_editing_file(spec: &Dict<'_>) -> bool {
 /// A text string that is the editing file's name (current or legacy), in any encoding.
 fn is_editing_name(name: &PdfString<'_>) -> bool {
     let name = text_string(name.as_bytes());
-    matches!(name, EDITING_FILE | LEGACY_EDITING_FILE | "lantern-vector-editing.vectorcraft")
+    matches!(name.as_str(), EDITING_FILE | LEGACY_EDITING_FILE | "lantern-vector-editing.vectorcraft")
 }
 
 /// The most decoded page content [`page_hash`] reads in all (bytes).

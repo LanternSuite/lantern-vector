@@ -218,19 +218,21 @@ fn direct_name_tree_kids_are_all_searched() {
 }
 
 #[test]
-fn a_file_name_written_as_utf16_is_found() {
-    let utf16: String = EDITING_FILE.bytes().map(|c| format!("00{c:02X}")).collect();
-    for key in ["UF", "F"] {
-        let objects = [
-            "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles 3 0 R >> >>".to_string(),
-            "<< /Type /Pages /Kids [6 0 R] /Count 1 >>".to_string(),
-            "<< /Names [(a) 4 0 R] >>".to_string(),
-            format!("<< /Type /Filespec /{key} <FEFF{utf16}> /EF << /F 5 0 R >> >>"),
-            "<< /Length 5 >>\nstream\nhello\nendstream".to_string(),
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] >>".to_string(),
-        ];
-        let e = editing(&raw_pdf(&objects)).unwrap_or_else(|| panic!("/{key}: not found"));
-        assert_eq!(e.data, b"hello", "/{key}");
+fn current_and_legacy_file_names_written_as_utf16_are_found() {
+    for name in [EDITING_FILE, LEGACY_EDITING_FILE, "lantern-vector-editing.vectorcraft"] {
+        let utf16: String = name.bytes().map(|c| format!("00{c:02X}")).collect();
+        for key in ["UF", "F"] {
+            let objects = [
+                "<< /Type /Catalog /Pages 2 0 R /Names << /EmbeddedFiles 3 0 R >> >>".to_string(),
+                "<< /Type /Pages /Kids [6 0 R] /Count 1 >>".to_string(),
+                "<< /Names [(a) 4 0 R] >>".to_string(),
+                format!("<< /Type /Filespec /{key} <FEFF{utf16}> /EF << /F 5 0 R >> >>"),
+                "<< /Length 5 >>\nstream\nhello\nendstream".to_string(),
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] >>".to_string(),
+            ];
+            let e = editing(&raw_pdf(&objects)).unwrap_or_else(|| panic!("/{key}: {name} not found"));
+            assert_eq!(e.data, b"hello", "/{key}: {name}");
+        }
     }
 }
 
