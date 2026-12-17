@@ -1467,6 +1467,7 @@ file-filter	Print presets	列印預設集
 file-filter	Tracing presets	描圖預設集
 file-filter	Action sets	動作組
 file-filter	Composite fonts	複合字體
+file-filter	Proof setups	校樣設定
 file-filter	Preferences	偏好設定
 file-filter	Export presets	轉存預設集
 file-filter	SVG Compressed	壓縮 SVG

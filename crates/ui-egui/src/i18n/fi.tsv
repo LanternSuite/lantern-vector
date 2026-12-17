@@ -6734,6 +6734,7 @@ file-filter	Print presets	Tulostuksen esiasetukset
 file-filter	Tracing presets	Jäljityksen esiasetukset
 file-filter	Action sets	Toimintosarjat
 file-filter	Composite fonts	Yhdistelmäfontit
+file-filter	Proof setups	Vedosasetukset
 file-filter	Preferences	Asetukset
 file-filter	Export presets	Vientiesiasetukset
 file-filter	SVG Compressed	Pakattu SVG

@@ -252,7 +252,8 @@ fn save_panels_show_the_file_type_they_write() {
     for (save, params, export, label, exts) in presets {
         app.run(save, params).unwrap();
         let run = |a: &mut LanternVectorApp| crate::dialogs::preset_manager::export(a, export, exts[0], "Mine").map(|_| Value::Null);
-        shows(&mut app, &picker, run, &[(label, exts)], &format!("{export}: the presets dialog's Export…"));
+        // Save offers only the file type it writes (the first extension); Open accepts the legacy ones too.
+        shows(&mut app, &picker, run, &[(label, &exts[..1])], &format!("{export}: the presets dialog's Export…"));
     }
 }
 
@@ -284,7 +285,7 @@ fn the_file_type_picked_in_the_save_dialog_decides_the_format() {
         ("file.save", "/art/Untitled-1.lvector", Some("ai"), "/art/Untitled-1.ai"),
         ("file.save", "/art/poster.SVG", Some("ai"), "/art/poster.SVG"),
         ("file.save", "/art/poster.foo", Some("ai"), "/art/poster.foo.ai"),
-        ("file.save", "/art/poster.ai", Some("vectorcraft"), "/art/poster.ai"),
+        ("file.save", "/art/poster.ai", Some("lvector"), "/art/poster.ai"),
         ("file.save", "/art/poster", Some("svg"), "/art/poster.svg"),
         // A dialog that doesn't say, as on Windows and macOS: the default format's extension.
         ("file.save", "/art/poster", None, "/art/poster.lvector"),
@@ -381,9 +382,9 @@ fn a_document_in_another_format_saves_as_the_type_picked() {
     let (mut app, picker, w) = saving_app();
     app.run("file.saveAs", json!({"path": "/art/a.ai", "options": {}})).unwrap();
     assert_eq!(*w.borrow(), ["/art/a.ai"]);
-    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/poster", Some("vectorcraft"))), "/art/poster.lvector");
+    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/poster", Some("lvector"))), "/art/poster.lvector");
     answer_top(&mut app, &[], false);
-    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/a.ai", Some("vectorcraft"))), "/art/a.lvector");
+    assert_eq!(saved_from(&mut app, &picker, &w, "file.saveAs", ("/art/a.ai", Some("lvector"))), "/art/a.lvector");
     answer_top(&mut app, &[], false);
     assert_eq!(saved_from(&mut app, &picker, &w, "file.saveCopy", ("/art/copy", Some("svg"))), "/art/copy.svg");
     answer_top(&mut app, &[], false);

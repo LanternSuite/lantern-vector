@@ -1503,6 +1503,7 @@ file-filter	Print presets	Preset di stampa
 file-filter	Tracing presets	Preset di ricalco
 file-filter	Action sets	Set di azioni
 file-filter	Composite fonts	Font compositi
+file-filter	Proof setups	Impostazioni di prova
 file-filter	Preferences	Preferenze
 file-filter	Export presets	Predefiniti di esportazione
 file-filter	SVG Compressed	SVG compresso

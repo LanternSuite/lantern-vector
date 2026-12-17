@@ -1807,6 +1807,7 @@ file-filter	Print presets	Nyomtatási előbeállítások
 file-filter	Tracing presets	Vektorizálási előbeállítások
 file-filter	Action sets	Műveletkészletek
 file-filter	Composite fonts	Összetett betűtípusok
+file-filter	Proof setups	Színpróba-beállítások
 file-filter	Preferences	Beállítások
 file-filter	Export presets	Exportálási előbeállítások
 file-filter	SVG Compressed	Tömörített SVG

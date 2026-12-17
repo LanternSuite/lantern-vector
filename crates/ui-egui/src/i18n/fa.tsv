@@ -1249,6 +1249,7 @@ swatch	Coffee	قهوه
 	Composite Fonts…	قلم‌های ترکیبی…
 	Composite colours are converted to it; separations separate with it when it is a CMYK profile.	رنگ‌های ترکیبی به آن تبدیل می‌شوند؛ وقتی نمایهٔ CMYK باشد، تفکیک رنگ‌ها با آن انجام می‌شود.
 file-filter	Composite fonts	قلم‌های ترکیبی
+file-filter	Proof setups	تنظیمات اثبات
 	Composition	ترکیب‌بندی
 	Compound	مرکب
 	Compound 2	مرکب ۲

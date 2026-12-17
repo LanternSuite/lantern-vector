@@ -1488,6 +1488,7 @@ file-filter	Print presets	Наборы печати
 file-filter	Tracing presets	Наборы трассировки
 file-filter	Action sets	Наборы действий
 file-filter	Composite fonts	Составные шрифты
+file-filter	Proof setups	Настройки цветопробы
 file-filter	Preferences	Настройки
 file-filter	Export presets	Наборы настроек экспорта
 file-filter	SVG Compressed	Сжатый SVG

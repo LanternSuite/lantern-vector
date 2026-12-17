@@ -1719,6 +1719,7 @@ file-filter	Print presets	Thiết lập sẵn in
 file-filter	Tracing presets	Thiết lập sẵn vector hóa
 file-filter	Action sets	Bộ hành động
 file-filter	Composite fonts	Phông chữ tổ hợp
+file-filter	Proof setups	Thiết lập thử nghiệm
 file-filter	Preferences	Tùy chọn
 file-filter	Export presets	Cài đặt sẵn xuất
 file-filter	SVG Compressed	SVG nén

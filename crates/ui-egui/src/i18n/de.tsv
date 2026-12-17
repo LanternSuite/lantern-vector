@@ -1466,6 +1466,7 @@ file-filter	Print presets	Druckvorgaben
 file-filter	Tracing presets	Nachzeichnervorgaben
 file-filter	Action sets	Aktionssätze
 file-filter	Composite fonts	Zusammengesetzte Schriften
+file-filter	Proof setups	Proof-Einstellungen
 file-filter	Preferences	Voreinstellungen
 file-filter	Export presets	Exportvorgaben
 file-filter	SVG Compressed	SVG komprimiert

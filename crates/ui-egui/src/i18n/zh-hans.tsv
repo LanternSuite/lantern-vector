@@ -1432,6 +1432,7 @@ file-filter	Print presets	打印预设
 file-filter	Tracing presets	描摹预设
 file-filter	Action sets	动作组
 file-filter	Composite fonts	复合字体
+file-filter	Proof setups	校样设置
 file-filter	Preferences	首选项
 file-filter	Export presets	导出预设
 file-filter	SVG Compressed	压缩 SVG

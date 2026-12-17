@@ -6994,6 +6994,7 @@ file-filter	Print presets	Paramètres prédéfinis d’impression
 file-filter	Tracing presets	Paramètres prédéfinis de vectorisation
 file-filter	Action sets	Jeux de scripts
 file-filter	Composite fonts	Polices composites
+file-filter	Proof setups	Formats d’épreuve
 file-filter	Preferences	Préférences
 file-filter	Export presets	Paramètres prédéfinis d’export
 file-filter	SVG Compressed	SVG compressé

@@ -4359,6 +4359,7 @@ file-filter	Print presets	인쇄 프리셋
 file-filter	Tracing presets	추적 프리셋
 file-filter	Action sets	액션 세트
 file-filter	Composite fonts	합성 글꼴
+file-filter	Proof setups	교정 설정
 file-filter	Preferences	환경 설정
 file-filter	Export presets	내보내기 사전 설정
 file-filter	SVG Compressed	압축된 SVG
