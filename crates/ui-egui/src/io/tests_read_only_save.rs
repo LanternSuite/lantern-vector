@@ -256,10 +256,10 @@ fn readonly_background_completion_resumes_the_original_uid_without_repeating_sav
         assert_eq!(picker.requests().len(), 1);
         // Switch again while the native panel is open: its answer belongs to the original uid.
         app.run("document.activate", json!({"index": 1})).unwrap();
-        let chosen = format!("/elsewhere/Poster.{format}");
-        picker.answer_saved(&chosen, None);
+        picker.answer_saved(&format!("/elsewhere/Poster.{format}"), None);
         poll(&mut app);
         background::wait_all(&mut app);
+        let chosen = format!("/elsewhere/Poster.{}", if streamed { "lvector" } else { format });
         assert_eq!(app.session.doc().unwrap().uid, uid);
         assert_eq!(app.session.doc().unwrap().path.as_deref(), Some(chosen.as_str()));
         assert!(!app.session.doc().unwrap().is_dirty());
@@ -345,7 +345,7 @@ fn readonly_typed_save_checks_sidecars_before_writing_and_after_retry() {
         app.run("artboard.new", json!({"x": 100, "y": 0, "width": 40, "height": 40, "name": "B"})).unwrap();
         app.session.doc_mut().unwrap().save_options.insert("separateArtboards".into(), json!(true));
         let before = state(&app);
-        let there = ["/locked/Poster-B.vectorcraft", "/elsewhere/Poster-B.vectorcraft"];
+        let there = ["/locked/Poster-B.vectorcraft", "/elsewhere/Poster-B.lvector"];
         app.services.exists = Some(Arc::new(move |path| there.contains(&path)));
         app.services.write_shared = Some(Arc::new(|_, _| panic!("typed writer required")));
         app.session.prefs.background_save = in_background;
@@ -366,7 +366,7 @@ fn readonly_typed_save_checks_sidecars_before_writing_and_after_retry() {
         background::wait_all(&mut app);
         answer_replace(&mut app, true);
         background::wait_all(&mut app);
-        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.lvector"]);
+        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.vectorcraft"]);
         assert_eq!(state(&app), before);
         let requests = picker.requests();
         assert_eq!(requests.len(), 1, "expected one fallback panel");
@@ -376,18 +376,18 @@ fn readonly_typed_save_checks_sidecars_before_writing_and_after_retry() {
         poll(&mut app);
         background::wait_all(&mut app);
         let asked = confirm::open_replace_files(&app).expect("the retry also checks its destination's artboard file");
-        assert_eq!(asked, ["/elsewhere/Poster-B.vectorcraft"]);
-        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.lvector"]);
+        assert_eq!(asked, ["/elsewhere/Poster-B.lvector"]);
+        assert_eq!(files.lock().unwrap().attempts, ["/locked/Poster.vectorcraft"]);
         assert_eq!(state(&app), before);
         answer_replace(&mut app, true);
         background::wait_all(&mut app);
         assert_eq!(
             files.lock().unwrap().attempts,
             [
-                "/locked/Poster.lvector",
+                "/locked/Poster.vectorcraft",
                 "/elsewhere/Poster.lvector",
-                "/elsewhere/Poster-Artboard-1.vectorcraft",
-                "/elsewhere/Poster-B.vectorcraft"
+                "/elsewhere/Poster-Artboard-1.lvector",
+                "/elsewhere/Poster-B.lvector"
             ]
         );
         assert_eq!(app.session.doc().unwrap().path.as_deref(), Some("/elsewhere/Poster.lvector"));

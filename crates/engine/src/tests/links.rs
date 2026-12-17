@@ -2945,7 +2945,7 @@ fn confined_native_output_leaves_out_an_export_folder_outside_the_read_roots() {
         check(&carried_document("eps", &std::fs::read(&eps).unwrap()), folder, "eps copy");
         let _ = std::fs::remove_dir_all(&package);
         run(s, "file.package", json!({"folder": package, "report": false, "copyFonts": false}));
-        let packaged = std::fs::read(Path::new(&package).join("own Folder").join("own.vectorcraft")).unwrap();
+        let packaged = std::fs::read(Path::new(&package).join("own Folder").join("own.lvector")).unwrap();
         check(&lantern_vector_format::load_file(&packaged).unwrap().doc, folder, "package");
     };
     set_folder(&mut s, &outside);

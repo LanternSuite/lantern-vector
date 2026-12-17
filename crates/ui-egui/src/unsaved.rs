@@ -406,7 +406,7 @@ mod tests {
         app.run("file.close", json!({ "index": 0 })).unwrap();
         answer(&mut app, &ctx, CloseAnswer::Save);
         save_as_out(&mut app, &ctx, &picker);
-        assert_eq!(picker.written(), vec!["out.vectorcraft".to_string()]);
+        assert_eq!(picker.written(), vec!["out.lvector".to_string()]);
         assert_eq!((docs(&app), app.views.len()), (1, 1));
     }
 
@@ -526,7 +526,7 @@ mod tests {
         close(&mut app, 1).unwrap();
         answer(&mut app, &ctx, CloseAnswer::Save);
         save_as_out(&mut app, &ctx, &picker);
-        assert_eq!(picker.written(), vec!["out.vectorcraft".to_string()]);
+        assert_eq!(picker.written(), vec!["out.lvector".to_string()]);
         let uids: Vec<u64> = app.session.documents().iter().map(|d| d.uid).collect();
         assert_eq!((uids, front_uid(&app)), (vec![a, c], Some(a)));
     }

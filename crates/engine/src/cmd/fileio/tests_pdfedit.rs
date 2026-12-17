@@ -85,7 +85,7 @@ fn pages_changed_elsewhere_open_as_artwork_with_a_warning() {
     assert_eq!((&r["warnings"][0], &r["restored"]), (&json!(load::EDITING_STALE), &json!(false)), "{r}");
     assert!(s.doc().unwrap().doc.symbols.is_empty(), "plain import: no symbols");
     // Editing data that isn't a native document can't be read.
-    let damaged = patched(&pdf, b"{\"format\":\"vectorcraft\"", b"{\"format\":\"vectorcrafX\"");
+    let damaged = patched(&pdf, b"{\"format\":\"lvector\"", b"{\"format\":\"lvectoX\"");
     let r = open(&mut s, "damaged.pdf", &damaged);
     assert_eq!(r["warnings"][0], load::EDITING_DAMAGED, "{r}");
 }

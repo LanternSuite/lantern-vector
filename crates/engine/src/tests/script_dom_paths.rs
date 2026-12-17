@@ -2990,6 +2990,7 @@ fn a_point_change_before_a_failed_new_document_is_kept() {
     let dir = std::env::temp_dir().join(format!("vc-script-points-new-doc-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
+    // A script must find legacy profiles in the app's own folder too.
     std::fs::write(dir.join("Print.vectorcraft"), b"not a document").unwrap();
     let (mut s, a, _) = doc();
     s.attach_new_doc_profiles(dir.clone());

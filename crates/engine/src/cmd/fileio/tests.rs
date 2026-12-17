@@ -562,7 +562,7 @@ fn formats_query_lists_readers_writers_and_options() {
     assert_eq!(
         ids("writable"),
         [
-            "lvector",
+            "vectorcraft",
             "svg",
             "svgz",
             "pdf",
@@ -870,7 +870,7 @@ fn a_save_refuses_disagreeing_options_and_names_unread_native_ones() {
         assert!(e.contains("`compress: true` and `options.compress: false` disagree") && e.contains(&format!("`{cmd}`")), "{cmd}: {e}");
     }
     assert!(!std::path::Path::new(&path).exists(), "nothing is written");
-    assert!(!d.join("both.vctemplate").exists(), "nor a template");
+    assert!(!d.join("both.lvectortpl").exists(), "nor a template");
     // An SVG option given in `svg: {…}` or in `options.svg` counts as given there.
     let svg = d.join("a.svg").to_string_lossy().to_string();
     for p in [

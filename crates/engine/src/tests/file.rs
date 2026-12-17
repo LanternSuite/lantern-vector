@@ -727,7 +727,7 @@ fn template_opens_as_untitled() {
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("letterhead.vectorcraft");
     let r = s.execute("file.saveAsTemplate", &json!({"path": path.to_str().unwrap()})).unwrap();
-    assert_eq!(r["path"], dir.join("letterhead.vctemplate").to_str().unwrap(), "saved with the template's extension");
+    assert_eq!(r["path"], dir.join("letterhead.lvectortpl").to_str().unwrap(), "saved with the template's extension");
     s.execute("document.open", &json!({"path": r["path"]})).unwrap();
     let st = s.doc().unwrap();
     assert!(st.path.is_none() && !st.doc.template);

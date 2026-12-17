@@ -1131,7 +1131,8 @@ impl Session {
     /// can't be read, is larger than [`MAX_PROFILE_BYTES`] or isn't a native document Lantern Vector
     /// reads.
     fn read_profile(&self, name: &str) -> std::result::Result<Option<ReadProfile>, String> {
-        let Some(path) = self.profile_path(name) else { return Ok(None) };
+        // Looking up a legacy filename needs the same app-folder read access as opening it.
+        let Some(path) = crate::file_access::app_folder_read(|| self.profile_path(name)) else { return Ok(None) };
         let file = path.to_string_lossy().to_string();
         // Checked before the file is looked for, so a request that may not read the folder learns
         // nothing of its files, nor where the folder is.

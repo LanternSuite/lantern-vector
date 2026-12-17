@@ -1823,10 +1823,10 @@ mod tests {
         assert!(setup.profiles.iter().all(|(_, file)| *file == ProfileFile::None));
         assert!(profile_action(&mut app, "profile.edit:Print"), "Edit closes the dialog");
         assert_eq!(app.session.active().unwrap().doc.title, "Print");
-        assert!(dir.join("Print.vectorcraft").is_file());
+        assert!(dir.join("Print.lvector").is_file());
         assert!(Setup::of(&app).profiles.iter().any(|(name, file)| *name == "Print" && *file == ProfileFile::Plain));
         assert!(!profile_action(&mut app, "profile.reset:Print"), "Reset leaves the dialog open");
-        assert!(!dir.join("Print.vectorcraft").exists());
+        assert!(!dir.join("Print.lvector").exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

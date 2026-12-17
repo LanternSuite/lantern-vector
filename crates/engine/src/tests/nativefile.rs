@@ -83,7 +83,7 @@ fn saves_for_older_versions() {
     for v in [1, 2] {
         let bytes = saved(&mut s, json!({"version": v}));
         let j = json_of(&bytes);
-        assert_eq!((j["format"].as_str(), j["version"].as_u64()), (Some("drawcraft"), Some(v)));
+        assert_eq!((j["format"].as_str(), j["version"].as_u64()), (Some("lvector"), Some(v)));
         open(&mut s, "old.drawcraft", &bytes);
         assert_eq!(s.doc().unwrap().doc.node_count(), 2);
     }

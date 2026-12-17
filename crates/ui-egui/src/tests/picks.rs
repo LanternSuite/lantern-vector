@@ -854,7 +854,7 @@ fn save_changes_answers_for_its_own_document() {
     app.run("file.close", json!({"index": 0})).unwrap();
     picker.answer_saved("/art/a.vectorcraft", None);
     settle(&mut app);
-    assert_eq!(picker.written(), ["/art/a.vectorcraft"], "{}", app.ui.status);
+    assert_eq!(picker.written(), ["/art/a.lvector"], "{}", app.ui.status);
     assert_eq!(app.session.documents().iter().map(|d| d.uid).collect::<Vec<_>>(), [uids[2]], "A closed, C untouched");
     assert!(!open_dialogs(&app).is_empty(), "Save Changes asks about C next");
 }
@@ -878,7 +878,7 @@ fn save_changes_answered_by_a_save_dialog_keeps_the_front_document() {
     assert_eq!(picker.requests().iter().map(|r| r.kind).collect::<Vec<_>>(), [PickKind::Save]);
     picker.answer_saved("/art/b.vectorcraft", None);
     settle(&mut app);
-    assert_eq!(picker.written(), ["/art/b.vectorcraft"], "{}", app.ui.status);
+    assert_eq!(picker.written(), ["/art/b.lvector"], "{}", app.ui.status);
     assert_eq!(app.session.documents().iter().map(|d| d.uid).collect::<Vec<_>>(), [uids[0], uids[2]]);
     assert_eq!(app.session.active().map(|d| d.uid), Some(uids[0]), "A is in front again");
 }
