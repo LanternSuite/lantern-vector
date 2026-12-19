@@ -5,12 +5,14 @@
 //! left copies behind (a crash). The copies themselves are the engine's
 //! ([`lantern_vector_engine::cmd::recovery`]).
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 use std::time::Duration;
 
 use lantern::ui::dialog::{DialogResult, RecoveredDocument, RecoveryAnswer, RecoveryChoice, RecoveryDialog, StartupStage};
 use serde_json::{Value, json};
-use lantern_vector_engine::cmd::recovery::{self, RecoveryStore};
+use lantern_vector_engine::cmd::fileio::progress::Progress;
+use lantern_vector_engine::cmd::recovery::{self, RecoveryStore, RestoreJob};
 
 use crate::LanternVectorApp;
 use crate::background::{self, Writer};
@@ -20,6 +22,10 @@ use crate::background::{self, Writer};
 pub struct Timer {
     /// The first frame looked for copies left behind.
     checked: bool,
+    /// App time of the next attempt after a failed startup scan.
+    retry_scan_at: Option<f64>,
+    /// Modified documents excluded for complexity at the last recovery round.
+    excluded: BTreeSet<u64>,
     /// When copies were last written (app time, s); the interval runs from there.
     last: Option<f64>,
     /// When the heartbeat was last refreshed (app time, s).
@@ -35,6 +41,7 @@ pub struct Timer {
     pub(crate) offered: Vec<Value>,
     /// The documents restored so far in this question round, with their notes ([`finish`]).
     restored: Vec<(String, Vec<String>)>,
+    restoring: bool,
     /// The errors of the copies that failed so far in this round.
     errors: Vec<String>,
     /// How many copies were discarded so far in this round.
@@ -51,18 +58,34 @@ struct LinkQuestions {
 
 /// How many recovery folders [`Timer::named`] keeps.
 const NAMED: usize = 8;
+const SCAN_RETRY_SECONDS: f64 = 30.0;
+
+pub(crate) fn excluded_from_recovery(app: &LanternVectorApp, doc: &lantern_vector_engine::DocState) -> bool {
+    app.session.prefs.autosave_recovery && app.session.prefs.recovery_off_for_complex && doc.is_dirty() && app.recovery.excluded.contains(&doc.uid)
+}
 
 /// Each frame: the startup question once no other dialog is open, the timer and the heartbeat
 /// (`now`: app time in seconds) → in how many seconds they want the next frame (none while Data Recovery is off).
 pub fn frame(app: &mut LanternVectorApp, now: f64) -> Option<f64> {
     // A modal already open at launch (the Safe Mode choice) is answered first.
-    if !app.recovery.checked && !app.any_dialog_open() {
-        app.recovery.checked = true;
-        offer(app);
+    if !app.recovery.checked && !app.any_dialog_open() && app.recovery.retry_scan_at.is_none_or(|at| now >= at) {
+        match offer(app) {
+            Ok(_) => {
+                app.recovery.checked = true;
+                app.recovery.retry_scan_at = None;
+            }
+            Err(error) => {
+                log::warn!("lantern-vector: recovery scan failed: {error}");
+                let label = crate::i18n::tr(app.ui_language(), "Recover Documents");
+                app.status(crate::i18n::fmt("{path}: {e}", &[("path", label), ("e", &error)]));
+                app.recovery.retry_scan_at = Some(now + SCAN_RETRY_SECONDS);
+            }
+        }
     }
+    let retry = app.recovery.retry_scan_at.map(|at| (at - now).max(1.0));
     if app.session.documents().is_empty() {
         app.recovery.last = None;
-        return None;
+        return retry;
     }
     tick(app, now);
     if !(0.0..recovery::HEARTBEAT_EVERY).contains(&(now - app.recovery.beat)) {
@@ -77,24 +100,25 @@ pub fn frame(app: &mut LanternVectorApp, now: f64) -> Option<f64> {
         }
     }
     let interval = f64::from(app.session.prefs.autosave_interval.max(1)) * 60.0;
-    let next = app.recovery.last.map(|t| t + interval - now)?;
-    Some(next.min(app.recovery.beat + recovery::HEARTBEAT_EVERY - now).max(1.0))
+    let next_write =
+        app.recovery.last.map(|t| (t + interval - now).min(app.recovery.beat + recovery::HEARTBEAT_EVERY - now).max(1.0));
+    [retry, next_write].into_iter().flatten().reduce(f64::min)
 }
 
 /// Ask about the copies a crash left behind, if any, one Recover Documents dialog per copy. → whether it
 /// asked.
-pub fn offer(app: &mut LanternVectorApp) -> bool {
+pub fn offer(app: &mut LanternVectorApp) -> Result<bool, String> {
     if recovery::store(&app.session).is_none() {
-        return false;
+        return Ok(false);
     }
-    let Ok(r) = app.session.execute("file.recovery.list", &json!({})) else { return false };
+    let r = app.session.execute("file.recovery.list", &json!({})).map_err(|e| e.to_string())?;
     // Neither this app's own nor kept by another Lantern Vector that is running.
     let left: Vec<Value> = r["copies"].as_array().into_iter().flatten().filter(|c| c["open"] == false && c["running"] == false).cloned().collect();
     if left.is_empty() {
-        return false;
+        return Ok(false);
     }
     app.recovery.offered = left;
-    ask(app)
+    Ok(ask(app))
 }
 
 /// Start a recovery copy of every document that needs one when the interval has passed since the
@@ -127,6 +151,8 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
     if app.session.plugin_calls_open() {
         return 0;
     }
+    app.recovery.excluded =
+        app.session.documents().iter().filter(|doc| recovery::excluded_for_complexity(&app.session, doc)).map(|doc| doc.uid).collect();
     recovery::forget_clean(&mut app.session);
     // The folder `store` writes to, named in a failure even when the preference changes meanwhile.
     let place = recovery::folder(&app.session);
@@ -248,21 +274,76 @@ fn answered(app: &mut LanternVectorApp, answer: DialogResult<RecoveryChoice>) {
             return finish(app);
         }
     };
-    let id = if discard { "file.recovery.discard" } else { "file.recovery.restore" };
-    match app.run(id, json!({ "file": copy["file"] })) {
+    if !discard {
+        restore(app, copy["file"].as_str().unwrap_or_default());
+        return;
+    }
+    match app.run("file.recovery.discard", json!({ "file": copy["file"] })) {
         Ok(r) => {
-            if discard {
-                app.recovery.discarded += 1;
-            }
-            for restored in r["restored"].as_array().into_iter().flatten() {
-                let opened = restored_notes(app, restored);
-                app.recovery.restored.push(opened);
-            }
-            let failed = r["failed"].as_array().into_iter().flatten();
-            app.recovery.errors.extend(failed.filter_map(|f| f["error"].as_str()).map(str::to_string));
+            app.recovery.discarded += r["discarded"].as_array().map_or(0, Vec::len);
         }
         Err(e) => app.recovery.errors.push(e),
     }
+    next_copy(app);
+}
+
+fn restore(app: &mut LanternVectorApp, file: &str) {
+    let job = match RestoreJob::prepare(&mut app.session, file) {
+        Ok(job) => job,
+        Err(e) => {
+            app.recovery.errors.push(e.to_string());
+            return next_copy(app);
+        }
+    };
+    let progress = Progress::new();
+    let worker_progress = progress.clone();
+    let apply_progress = progress.clone();
+    let (send, receive) = std::sync::mpsc::sync_channel(1);
+    let work = move |_: Writer| {
+        if !worker_progress.cancelled() {
+            let copy = lantern_vector_engine::cmd::fileio::progress::scope(&worker_progress, || job.read()).map_err(|e| e.to_string())?;
+            if !worker_progress.cancelled() {
+                send.send(copy).map_err(|e| e.to_string())?;
+            }
+        }
+        Ok(Value::Null)
+    };
+    let then = move |app: &mut LanternVectorApp, outcome: Result<Value, String>| {
+        app.recovery.restoring = false;
+        if apply_progress.cancelled() {
+            app.recovery.offered.clear();
+            finish(app);
+            return Ok(Value::Null);
+        }
+        let restored = outcome
+            .and_then(|_| receive.try_recv().map_err(|e| e.to_string()))
+            .and_then(|copy| {
+                if app.session.plugin_calls_open() {
+                    return Err(lantern_vector_engine::EngineError::PluginBusy.to_string());
+                }
+                copy.finish(&mut app.session).map_err(|e| e.to_string())
+            });
+        match restored {
+            Ok(r) => {
+                app.sync_views();
+                let opened = restored_notes(app, &r);
+                app.recovery.restored.push(opened);
+            }
+            Err(e) => app.recovery.errors.push(e),
+        }
+        next_copy(app);
+        Ok(Value::Null)
+    };
+    let label = crate::i18n::tr(app.ui_language(), "Recover Documents").to_string();
+    app.recovery.restoring = true;
+    if let Err(error) = background::run_with_progress(app, true, label, None, Some(progress), work, then) {
+        app.recovery.restoring = false;
+        app.recovery.errors.push(error);
+        next_copy(app);
+    }
+}
+
+fn next_copy(app: &mut LanternVectorApp) {
     if !ask(app) {
         finish(app);
     }
@@ -349,7 +430,7 @@ fn restored_notes(app: &mut LanternVectorApp, r: &Value) -> (String, Vec<String>
 /// With no dialog open and no copy left to ask about: the questions about the linked files of the next restored
 /// document that is still open, with that document made the current one (the answers change it).
 pub(crate) fn ask_next(app: &mut LanternVectorApp) {
-    while app.recovery.offered.is_empty() && !app.any_dialog_open() && !app.recovery.links.is_empty() {
+    while !app.recovery.restoring && app.recovery.offered.is_empty() && !app.any_dialog_open() && !app.recovery.links.is_empty() {
         let q = app.recovery.links.remove(0);
         let Some(i) = app.session.documents().iter().position(|st| st.uid == q.uid) else { continue };
         crate::chrome::show_document(app, i);

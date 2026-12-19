@@ -30,9 +30,10 @@
 //! a heartbeat newer than the one another app wrote when taking the area over marks it running
 //! again.
 //!
-//! Each copy is two entries: `<area>/<file>.vectorcraft` (the native document, written as a save
-//! writes it, without its images) and `<area>/<file>.json` (its title, original path and format,
-//! when it was written, and its images). The images are entries of their own, `<area>/img-…blob`,
+//! Each copy has a manifest at `<area>/<file>.vectorcraft` containing its details and the name
+//! of its current native snapshot. Before the manifest changes, the next snapshot is staged in
+//! the other slot. Older copies have native bytes at that path and a separate `.json` entry.
+//! The images are entries of their own, `<area>/img-…blob`,
 //! named by their content and shared by the area's copies: a copy written again writes only the
 //! images that changed, and the images no copy names any more go. Copies written before images
 //! were kept apart (the images in the document entry) still restore. The store is a folder on the desktop ([`FolderStore`]: the `recoveryFolder`
@@ -55,10 +56,13 @@ use crate::DocState;
 /// for complex documents, they get no recovery copy.
 pub const COMPLEX_OBJECTS: usize = 20_000;
 
-/// The extension of a copy's document entry.
+/// The extension of a copy's manifest or legacy native document entry.
 const DOC_EXT: &str = ".vectorcraft";
-/// The extension of a copy's details entry.
+/// The extension of a legacy copy's details entry.
 const META_EXT: &str = ".json";
+const MANIFEST_MAGIC: &[u8] = b"Lantern Vector Recovery\n";
+const META_LIMIT: usize = 16 << 20;
+const SNAPSHOT_LIMIT: usize = 512 << 20;
 /// The extension of an image entry (see [`blob_name`]).
 const BLOB_EXT: &str = ".blob";
 /// The heartbeat entry of an area in a store without locks: when its app last said it runs (Unix
@@ -92,6 +96,12 @@ pub trait RecoveryStore: Send + Sync {
     /// The names of the entries (`<area>/<name>`).
     fn list(&self) -> std::result::Result<Vec<String>, String>;
     fn read(&self, name: &str) -> std::result::Result<Vec<u8>, String>;
+    /// Read at most `max` bytes. File-backed stores can stop at the limit on the open handle.
+    fn read_prefix(&self, name: &str, max: usize) -> std::result::Result<Vec<u8>, String> {
+        let mut bytes = self.read(name)?;
+        bytes.truncate(max);
+        Ok(bytes)
+    }
     /// Create or replace an entry (a failed write must not leave a damaged entry behind).
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String>;
     /// Delete an entry (one that isn't there is no error).
@@ -207,6 +217,9 @@ impl RecoveryStore for MemoryStore {
     }
     fn read(&self, name: &str) -> std::result::Result<Vec<u8>, String> {
         self.entries().get(name).cloned().ok_or_else(|| format!("{name}: no such recovery entry"))
+    }
+    fn read_prefix(&self, name: &str, max: usize) -> std::result::Result<Vec<u8>, String> {
+        self.entries().get(name).map(|b| b[..b.len().min(max)].to_vec()).ok_or_else(|| format!("{name}: no such recovery entry"))
     }
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String> {
         self.entries().insert(name.to_string(), bytes.to_vec());
@@ -479,6 +492,16 @@ impl RecoveryStore for FolderStore {
         }
         std::fs::read(&f).map_err(|e| Self::file_error(&f, &e))
     }
+    fn read_prefix(&self, name: &str, max: usize) -> std::result::Result<Vec<u8>, String> {
+        let f = self.file(name)?;
+        if let Some(dir) = f.parent() {
+            Self::own_area(dir)?;
+        }
+        if !std::fs::symlink_metadata(&f).map_err(|e| Self::file_error(&f, &e))?.file_type().is_file() {
+            return Err(format!("{}: not a plain file", f.display()));
+        }
+        crate::store::read_prefix_plain(&f, max as u64).map_err(|e| format!("{}: {e}", f.display()))
+    }
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String> {
         let f = self.file(name)?;
         if let Some(dir) = f.parent() {
@@ -490,7 +513,7 @@ impl RecoveryStore for FolderStore {
         if std::fs::symlink_metadata(&f).is_ok_and(|m| m.file_type().is_symlink()) {
             return Err(format!("{}: not a plain file", f.display()));
         }
-        lantern_vector_format::write_atomic(&f, bytes).map_err(|e| Self::file_error(&f, &e))
+        lantern_vector_format::write_replace_only(&f, bytes).map_err(|e| Self::file_error(&f, &e))
     }
     fn remove(&self, name: &str) -> std::result::Result<(), String> {
         let f = self.file(name)?;
@@ -729,9 +752,7 @@ fn drop_left_done(s: &mut Session) {
 /// this session's, and a later heartbeat removes it.
 fn drop_left(s: &mut Session, uid: u64) {
     let Some((store, file)) = s.recovery.left.get(&uid) else { return };
-    let doc = store.remove(&format!("{file}{DOC_EXT}"));
-    let meta = store.remove(&format!("{file}{META_EXT}"));
-    if doc.is_ok() && meta.is_ok() {
+    if remove_entries(store.as_ref(), file).is_ok() {
         s.recovery.left.remove(&uid);
         mark_left(s);
     }
@@ -913,6 +934,78 @@ struct ImageRef {
     proxy: bool,
 }
 
+/// The slot is local to this copy. Its document is immutable while the manifest points to it.
+#[derive(Serialize, Deserialize)]
+struct Manifest {
+    second_slot: bool,
+    meta: Meta,
+}
+
+fn snapshot_name(file: &str, second_slot: bool) -> String {
+    let slot = if second_slot { 2 } else { 1 };
+    format!("{file}.snapshot-{slot}")
+}
+
+fn bounded(store: &dyn RecoveryStore, name: &str, limit: usize) -> std::result::Result<Vec<u8>, String> {
+    let bytes = store.read_prefix(name, limit + 1)?;
+    if bytes.len() > limit {
+        return Err(format!("{name}: recovery entry exceeds {limit} bytes"));
+    }
+    Ok(bytes)
+}
+
+fn manifest(store: &dyn RecoveryStore, file: &str) -> std::result::Result<Option<Manifest>, String> {
+    let name = format!("{file}{DOC_EXT}");
+    if store.read_prefix(&name, MANIFEST_MAGIC.len())? != MANIFEST_MAGIC {
+        return Ok(None);
+    }
+    let bytes = bounded(store, &name, META_LIMIT)?;
+    let json = bytes.strip_prefix(MANIFEST_MAGIC).ok_or_else(|| format!("{name}: recovery manifest changed while reading"))?;
+    serde_json::from_slice(json).map(Some).map_err(|e| format!("{name}: {e}"))
+}
+
+fn publish(
+    store: &dyn RecoveryStore,
+    file: &str,
+    bytes: &[u8],
+    meta: Meta,
+    entries: &BTreeSet<String>,
+) -> std::result::Result<(), String> {
+    let name = format!("{file}{DOC_EXT}");
+    let second_slot = entries.contains(&name) && manifest(store, file)?.is_some_and(|m| !m.second_slot);
+    let mut record = MANIFEST_MAGIC.to_vec();
+    serde_json::to_writer(&mut record, &Manifest { second_slot, meta }).map_err(|e| e.to_string())?;
+    if bytes.len() > SNAPSHOT_LIMIT || record.len() > META_LIMIT {
+        return Err(format!("{file}: recovery copy exceeds the snapshot or metadata limit"));
+    }
+    store.write(&snapshot_name(file, second_slot), bytes)?;
+    store.write(&name, &record)?;
+    let _ = store.remove(&snapshot_name(file, !second_slot));
+    let _ = store.remove(&format!("{file}{META_EXT}"));
+    Ok(())
+}
+
+fn remove_entries(store: &dyn RecoveryStore, file: &str) -> std::result::Result<(), String> {
+    store.remove(&format!("{file}{DOC_EXT}"))?;
+    let _ = store.remove(&format!("{file}{META_EXT}"));
+    let _ = store.remove(&snapshot_name(file, false));
+    let _ = store.remove(&snapshot_name(file, true));
+    Ok(())
+}
+
+/// Only names generated for recovery image data may be read as image entries.
+fn valid_blob(name: &str) -> bool {
+    let Some((hash, length)) = name.strip_prefix("img-").and_then(|s| s.strip_suffix(BLOB_EXT)).and_then(|s| s.split_once('-')) else {
+        return false;
+    };
+    hash.len() == 32 && hash.bytes().all(|b| b.is_ascii_hexdigit()) && !length.is_empty() && length.bytes().all(|b| b.is_ascii_digit())
+}
+
+fn legacy_meta(store: &dyn RecoveryStore, file: &str) -> std::result::Result<Meta, String> {
+    let name = format!("{file}{META_EXT}");
+    serde_json::from_slice(&bounded(store, &name, META_LIMIT)?).map_err(|e| format!("{name}: {e}"))
+}
+
 /// Writes of image entries and their sweeping ([`sweep`]) take turns, in this app (the background
 /// worker and the UI thread), so an image is never swept between being written and named.
 static WRITES: Mutex<()> = Mutex::new(());
@@ -972,8 +1065,17 @@ fn sweep(store: &dyn RecoveryStore, area: &str) {
     let Ok(names) = store.list() else { return };
     let in_area = |n: &&String| n.split_once('/').is_some_and(|(a, _)| a == area);
     let mut named = BTreeSet::new();
-    for meta in names.iter().filter(in_area).filter_map(|n| n.strip_suffix(META_EXT)) {
-        named.extend(read_meta(store, meta).images.into_values().map(|r| r.blob));
+    for file in names.iter().filter(in_area).filter_map(|n| n.strip_suffix(DOC_EXT)) {
+        let meta = match manifest(store, file) {
+            Ok(Some(m)) => Ok(m.meta),
+            Ok(None) => legacy_meta(store, file),
+            Err(e) => Err(e),
+        };
+        let Ok(meta) = meta else { return };
+        if meta.images.values().any(|r| !valid_blob(&r.blob)) {
+            return;
+        }
+        named.extend(meta.images.into_values().map(|r| r.blob));
     }
     for n in names.iter().filter(in_area).filter(|n| n.ends_with(BLOB_EXT)) {
         if n.split_once('/').is_some_and(|(_, b)| !named.contains(b)) {
@@ -995,10 +1097,6 @@ fn shown_location(store: &dyn RecoveryStore) -> Value {
         return Value::Null;
     }
     json!(location)
-}
-
-fn read_meta(store: &dyn RecoveryStore, file: &str) -> Meta {
-    store.read(&format!("{file}{META_EXT}")).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
 }
 
 /// A copy of one document, snapshotted and ready to encode and store anywhere (the background
@@ -1042,10 +1140,9 @@ impl RecoveryJob {
             meta.images.insert(key.clone(), ImageRef { mime: mime.into(), blob: blob.clone(), proxy });
             images.push((blob, data));
         }
-        let meta_bytes = serde_json::to_vec_pretty(&meta).map_err(|e| e.to_string())?;
         let area = self.file.split_once('/').map_or("", |(a, _)| a);
         let _turn = WRITES.lock().unwrap_or_else(|e| e.into_inner());
-        let mut have: BTreeSet<String> = if images.is_empty() { BTreeSet::new() } else { store.list()?.into_iter().collect() };
+        let mut have: BTreeSet<String> = store.list()?.into_iter().collect();
         let mut image_bytes = 0;
         for (blob, data) in images {
             let name = format!("{area}/{blob}");
@@ -1055,23 +1152,7 @@ impl RecoveryJob {
                 image_bytes += data.len();
             }
         }
-        let meta_name = format!("{}{META_EXT}", self.file);
-        // The details name the images, so a crash between writing the document and its details
-        // would pair the new document with the old copy's images: when the new document has
-        // images the old details don't name, they name both until the new document is in. Likewise
-        // when a script's command changed the document since the old details: they say so first.
-        let old_meta = read_meta(store, &self.file);
-        let old = old_meta.images;
-        if (meta.by_script && !old_meta.by_script) || meta.images.iter().any(|(k, r)| old.get(k).is_none_or(|o| o.blob != r.blob)) {
-            let mut both = meta.clone();
-            both.by_script |= old_meta.by_script;
-            for (k, r) in old {
-                both.images.entry(k).or_insert(r);
-            }
-            store.write(&meta_name, &serde_json::to_vec_pretty(&both).map_err(|e| e.to_string())?)?;
-        }
-        store.write(&format!("{}{DOC_EXT}", self.file), bytes)?;
-        store.write(&meta_name, &meta_bytes)?;
+        publish(store, &self.file, bytes, meta, &have)?;
         // Images this copy no longer shows, nor any other.
         sweep(store, area);
         Ok(json!({ "file": self.file, "title": self.title, "bytes": bytes.len(), "imageBytes": image_bytes }))
@@ -1098,15 +1179,13 @@ impl RecoveryJob {
                 // The copy left there before, unless this one was written over it. Best effort,
                 // as in `remove_copy`.
                 if let Some((store, file)) = before.filter(|(old, f)| old.location() != self.store.location() || *f != self.file) {
-                    let _ = store.remove(&format!("{file}{DOC_EXT}"));
-                    let _ = store.remove(&format!("{file}{META_EXT}"));
+                    let _ = remove_entries(store.as_ref(), &file);
                 }
                 mark_left(s);
             }
             // Best effort, as in `remove_copy`.
             _ => {
-                let _ = self.store.remove(&format!("{}{DOC_EXT}", self.file));
-                let _ = self.store.remove(&format!("{}{META_EXT}", self.file));
+                let _ = remove_entries(self.store.as_ref(), &self.file);
                 drop_left(s, self.uid);
             }
         }
@@ -1127,10 +1206,15 @@ pub fn skip_reason(s: &Session, st: &DocState) -> Option<&'static str> {
     if st.recovery.as_ref().is_some_and(|c| st.same_content(&c.doc)) {
         return Some("unchanged since its last recovery copy");
     }
-    if s.prefs.recovery_off_for_complex && object_count(&st.doc) > COMPLEX_OBJECTS {
+    if excluded_for_complexity(s, st) {
         return Some(COMPLEX_SKIP);
     }
     None
+}
+
+/// Whether the complex-document exception excludes a modified document from recovery.
+pub fn excluded_for_complexity(s: &Session, st: &DocState) -> bool {
+    s.prefs.recovery_off_for_complex && st.is_dirty() && object_count(&st.doc) > COMPLEX_OBJECTS
 }
 
 /// Why a complex document with unsaved changes gets no copy.
@@ -1235,8 +1319,7 @@ pub fn jobs(s: &mut Session, store: &Arc<dyn RecoveryStore>) -> Result<(Vec<Reco
 /// offered again after the next launch, which loses nothing.
 fn remove_copy(s: &Session, file: &str) {
     if let Some(own) = &s.recovery.own {
-        let _ = own.store.remove(&format!("{file}{DOC_EXT}"));
-        let _ = own.store.remove(&format!("{file}{META_EXT}"));
+        let _ = remove_entries(own.store.as_ref(), file);
     }
 }
 
@@ -1428,7 +1511,11 @@ fn list(s: &mut Session, _: &Value) -> Result<Value> {
         let who = owner(s, store.as_ref(), &area, &mut hold, false, &[]);
         let files: Vec<&String> = copies.iter().filter(|(a, _)| *a == area).map(|(_, f)| f).collect();
         for f in &files {
-            let meta = read_meta(store.as_ref(), f);
+            let meta = match manifest(store.as_ref(), f) {
+                Ok(Some(m)) => m.meta,
+                Ok(None) => legacy_meta(store.as_ref(), f).unwrap_or_default(),
+                Err(_) => Meta::default(),
+            };
             let title = if meta.title.is_empty() { f.rsplit('/').next().unwrap_or(f).to_string() } else { meta.title };
             rows.push(json!({
                 "file": f, "title": title, "path": shown_path(meta.path), "format": meta.format, "saved": meta.saved,
@@ -1484,48 +1571,83 @@ fn targets(s: &mut Session, store: &dyn RecoveryStore, cmd: &str, p: &Value) -> 
 
 /// Open copy `file` as a new document: "<name> [Recovered]", modified, with its original path
 /// (for Save As) and format. The copy moves into this session's area (another crash keeps it).
-fn restore_one(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str) -> Result<Value> {
-    let bytes = store.read(&format!("{file}{DOC_EXT}")).map_err(EngineError::Other)?;
-    // A details entry that is missing or can't be parsed does not say whether a script's command
-    // changed the document: the copy restores as one a script opened, and the details written for
-    // it say so.
-    let read = store.read(&format!("{file}{META_EXT}")).ok().and_then(|b| serde_json::from_slice::<Meta>(&b).ok().map(|m| (m, b)));
-    let (meta, meta_bytes) = match read {
-        Some(both) => both,
-        None => {
-            let meta = Meta { by_script: true, ..Meta::default() };
-            let bytes = serde_json::to_vec_pretty(&meta).map_err(|e| EngineError::Other(e.to_string()))?;
-            (meta, bytes)
-        }
+fn read_snapshot(store: &dyn RecoveryStore, file: &str) -> std::result::Result<(Vec<u8>, Meta), String> {
+    let (name, meta) = match manifest(store, file)? {
+        Some(m) => (snapshot_name(file, m.second_slot), m.meta),
+        // An unreadable legacy sidecar cannot tell whether a script changed the artwork.
+        None => (format!("{file}{DOC_EXT}"), legacy_meta(store, file).unwrap_or_else(|_| Meta { by_script: true, ..Meta::default() })),
     };
+    Ok((bounded(store, &name, SNAPSHOT_LIMIT)?, meta))
+}
+
+#[cfg(test)]
+pub(crate) fn snapshot_bytes_for_test(store: &dyn RecoveryStore, file: &str) -> Vec<u8> {
+    read_snapshot(store, file).unwrap().0
+}
+
+struct DecodedCopy {
+    bytes: Vec<u8>,
+    meta: Meta,
+    doc: Document,
+    warnings: Vec<String>,
+    blobs: BTreeMap<String, std::result::Result<Arc<Vec<u8>>, String>>,
+    links_from: Option<String>,
+    links: super::links::Resolved,
+}
+
+fn decode_copy(store: &dyn RecoveryStore, file: &str, update_links: bool, low_res_proxy_eps: bool) -> Result<DecodedCopy> {
+    let (bytes, meta) = read_snapshot(store, file).map_err(EngineError::Other)?;
+    if lantern_vector_doc::cancel::is_cancelled() {
+        return Err(EngineError::Cancelled);
+    }
     let (mut doc, _, mut warnings) = fileio::decode_native_file(&bytes).map_err(|e| EngineError::Other(format!("recovery copy `{file}`: {e}")))?;
     // A frame whose first paragraph continues from the frame before draws it without the
     // paragraph's first-line indent and list marker.
     super::threads::mark_continued(&mut doc);
     // The images, from the entries of the copy's area.
     let from = file.split_once('/').map_or("", |(a, _)| a);
-    let mut blobs: BTreeMap<String, Arc<Vec<u8>>> = BTreeMap::new();
+    let mut blobs = BTreeMap::<String, std::result::Result<Arc<Vec<u8>>, String>>::new();
+    let mut remaining = SNAPSHOT_LIMIT - bytes.len();
     for (key, r) in &meta.images {
+        if lantern_vector_doc::cancel::is_cancelled() {
+            return Err(EngineError::Cancelled);
+        }
         // Keys sharing an entry share its bytes: each entry is read (and written again) once.
-        let read = match blobs.get(&r.blob) {
-            Some(data) => Ok(data.clone()),
-            None => store.read(&format!("{from}/{}", r.blob)).map(Arc::new),
-        };
+        let read = blobs.entry(r.blob.clone()).or_insert_with(|| {
+            if valid_blob(&r.blob) {
+                let limit = remaining.min(lantern_vector_format::MAX_BLOB as usize);
+                bounded(store, &format!("{from}/{}", r.blob), limit).map(|data| {
+                    remaining -= data.len();
+                    Arc::new(data)
+                })
+            } else {
+                Err("invalid recovery image name".into())
+            }
+        });
         match read {
             Ok(data) => {
-                let mut blob = ImageBlob { mime: r.mime.clone(), bytes: data, proxy: None, file_font: Default::default() };
+                let mut blob = ImageBlob { mime: r.mime.clone(), bytes: data.clone(), proxy: None, file_font: Default::default() };
                 // Until the linked file is read, the preview stands in for it.
                 if r.proxy {
                     blob.proxy = Some(blob.bytes.clone());
                 }
-                blobs.insert(r.blob.clone(), blob.bytes.clone());
                 doc.images.insert(key.clone(), blob);
             }
             Err(e) => warnings.push(format!("the image “{key}” of the recovered document couldn't be read: {e}")),
         }
     }
+    let links_from = meta.path.clone().or_else(|| meta.links_from.clone());
+    let base = super::links::LinkBase::file(links_from.as_deref());
+    let links = super::links::resolve(&mut doc, base, update_links, low_res_proxy_eps);
+    warnings.extend(Session::refresh_text_bounds(&mut doc));
+    Ok(DecodedCopy { bytes, meta, doc, warnings, blobs, links_from, links })
+}
+
+fn install_copy(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str, copy: DecodedCopy) -> Result<Value> {
+    let DecodedCopy { bytes, meta, mut doc, warnings, blobs, links_from, links } = copy;
     let area = claim(s, store)?;
-    let mut taken: Vec<String> = copies_in(&store.list().map_err(EngineError::Other)?).into_iter().map(|(_, f)| f).collect();
+    let entries: BTreeSet<String> = store.list().map_err(EngineError::Other)?.into_iter().collect();
+    let mut taken: Vec<String> = entries.iter().filter_map(|n| n.strip_suffix(DOC_EXT)).map(str::to_string).collect();
     taken.extend(open_copies(s));
     let stem = file.rsplit('/').next().unwrap_or(file);
     let mine = match format!("{area}/{stem}") {
@@ -1534,26 +1656,16 @@ fn restore_one(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str) -> R
     };
     {
         let _turn = WRITES.lock().unwrap_or_else(|e| e.into_inner());
-        for (blob, data) in &blobs {
+        for (blob, data) in blobs.iter().filter_map(|(blob, result)| result.as_ref().ok().map(|data| (blob, data))) {
             store.write(&format!("{area}/{blob}"), data).map_err(EngineError::Other)?;
         }
-        // The details go first: a crash in between leaves no copy without them (a copy is its
-        // document entry), and the copy in the old area stays whole.
-        store.write(&format!("{mine}{META_EXT}"), &meta_bytes).map_err(EngineError::Other)?;
-        store.write(&format!("{mine}{DOC_EXT}"), &bytes).map_err(EngineError::Other)?;
+        publish(store.as_ref(), &mine, &bytes, meta.clone(), &entries).map_err(EngineError::Other)?;
     }
     // The copy's images in its old area go with the area, once no copy is left there.
-    store.remove(&format!("{file}{DOC_EXT}")).map_err(EngineError::Other)?;
-    store.remove(&format!("{file}{META_EXT}")).map_err(EngineError::Other)?;
+    remove_entries(store.as_ref(), file).map_err(EngineError::Other)?;
     if doc.title.is_empty() {
         doc.title = if meta.title.is_empty() { stem.to_string() } else { meta.title.clone() };
     }
-    // Linked files are looked for from the document's own folder, else from the file it was read from.
-    let links_from = meta.path.clone().or_else(|| meta.links_from.clone());
-    let base = super::links::LinkBase::file(links_from.as_deref());
-    let links = super::links::resolve(&mut doc, base, s.prefs.update_links == "automatically", s.prefs.low_res_proxy_eps);
-    // Bind only after the copy's external resources and linked files have been restored.
-    warnings.extend(Session::refresh_text_bounds(&mut doc));
     let index = s.add_document(doc, meta.path.clone());
     let st = s.doc_mut()?;
     st.recovered = true;
@@ -1577,6 +1689,57 @@ fn restore_one(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str) -> R
     ))
 }
 
+/// A single recovery copy held while it is read and decoded off the UI thread.
+pub struct RestoreJob {
+    store: Arc<dyn RecoveryStore>,
+    area: String,
+    file: String,
+    hold: Vec<Hold>,
+    update_links: bool,
+    low_res_proxy_eps: bool,
+}
+
+/// A decoded copy whose source area remains held until it is installed or dropped.
+pub struct PreparedRestore {
+    job: RestoreJob,
+    copy: DecodedCopy,
+}
+
+impl RestoreJob {
+    pub fn prepare(s: &mut Session, file: &str) -> Result<Self> {
+        const COMMAND: &str = "file.recovery.restore";
+        let store = need_store(s, COMMAND)?;
+        let (area, _, hold) = targets(s, store.as_ref(), COMMAND, &json!({ "file": file }))?
+            .pop()
+            .ok_or_else(|| bad(COMMAND, "the recovery copy is unavailable"))?;
+        Ok(Self {
+            store,
+            area,
+            file: file.to_string(),
+            hold,
+            update_links: s.prefs.update_links == "automatically",
+            low_res_proxy_eps: s.prefs.low_res_proxy_eps,
+        })
+    }
+
+    pub fn read(self) -> Result<PreparedRestore> {
+        let copy = decode_copy(self.store.as_ref(), &self.file, self.update_links, self.low_res_proxy_eps)?;
+        Ok(PreparedRestore { job: self, copy })
+    }
+}
+
+impl PreparedRestore {
+    pub fn finish(self, s: &mut Session) -> Result<Value> {
+        let RestoreJob { store: source, area, file, hold, .. } = self.job;
+        if store(s).is_none_or(|current| current.location() != source.location()) {
+            return Err(EngineError::Other("the recovery folder changed while the copy was being read".into()));
+        }
+        let restored = install_copy(s, &source, &file, self.copy)?;
+        tidy(source.as_ref(), &area, hold);
+        Ok(restored)
+    }
+}
+
 fn restore(s: &mut Session, p: &Value) -> Result<Value> {
     const C: &str = "file.recovery.restore";
     let store = need_store(s, C)?;
@@ -1584,7 +1747,9 @@ fn restore(s: &mut Session, p: &Value) -> Result<Value> {
     let (mut restored, mut failed) = (vec![], vec![]);
     for (area, files, hold) in targets(s, store.as_ref(), C, p)? {
         for f in files {
-            match restore_one(s, &store, &f) {
+            let outcome = decode_copy(store.as_ref(), &f, s.prefs.update_links == "automatically", s.prefs.low_res_proxy_eps)
+                .and_then(|copy| install_copy(s, &store, &f, copy));
+            match outcome {
                 Ok(r) => restored.push(r),
                 Err(e) if one => return Err(e),
                 // A damaged copy doesn't hold the others back.
@@ -1602,8 +1767,7 @@ fn discard(s: &mut Session, p: &Value) -> Result<Value> {
     let mut discarded = vec![];
     for (area, files, hold) in targets(s, store.as_ref(), C, p)? {
         for f in files {
-            store.remove(&format!("{f}{DOC_EXT}")).map_err(EngineError::Other)?;
-            store.remove(&format!("{f}{META_EXT}")).map_err(EngineError::Other)?;
+            remove_entries(store.as_ref(), &f).map_err(EngineError::Other)?;
             discarded.push(f);
         }
         tidy(store.as_ref(), &area, hold);

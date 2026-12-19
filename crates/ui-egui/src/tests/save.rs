@@ -39,6 +39,32 @@ fn objects(app: &LanternVectorApp) -> usize {
     app.session.doc().unwrap().doc.node_count()
 }
 
+#[test]
+fn a_save_waits_for_its_document_job_without_blocking_the_caller() {
+    let folder = dir("save-queued");
+    let path = folder.join("queued.lvector");
+    let mut app = app();
+    crate::tests_background::threaded(&mut app);
+    app.services.write_shared = Some(std::sync::Arc::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string())));
+    app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
+    rect(&mut app);
+    let uid = app.session.doc().unwrap().uid;
+    let (release, wait) = std::sync::mpsc::channel::<()>();
+    let work = move |_: crate::background::Writer| {
+        let _ = wait.recv_timeout(crate::testing::WAIT_TIMEOUT);
+        Ok(serde_json::Value::Null)
+    };
+    crate::background::run(&mut app, true, String::new(), Some(uid), work, |_, result| result).unwrap();
+    let result = app.run("file.save", json!({"path": path, "pdfCompatible": false})).unwrap();
+    release.send(()).unwrap();
+    assert_eq!(result["pending"], "saveInProgress");
+    assert!(!path.exists());
+    crate::background::wait_all(&mut app);
+    assert!(path.is_file());
+    assert!(!app.session.doc().unwrap().is_dirty());
+    let _ = std::fs::remove_dir_all(folder);
+}
+
 /// Press OK (or Cancel) on the dialog or question open on top.
 fn answer_top(app: &mut LanternVectorApp, ok: bool) {
     let id = open_dialogs(app).pop().map(|d| d.id).expect("a dialog is open");

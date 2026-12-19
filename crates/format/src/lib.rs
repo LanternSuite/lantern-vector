@@ -62,7 +62,7 @@ use lantern_vector_doc::{Document, ImageBlob};
 #[cfg(all(unix, not(target_arch = "wasm32")))]
 pub use atomic::sync_parent;
 #[cfg(not(target_arch = "wasm32"))]
-pub use atomic::{keep_permissions, read_only_location, sync_file, write_atomic, write_atomic_checked, write_atomic_with, write_new_with};
+pub use atomic::{keep_permissions, read_only_location, sync_file, write_atomic, write_atomic_checked, write_atomic_with, write_new_with, write_replace_only};
 use lantern_gzip::Gz;
 pub use lantern_lantern_vector_format::base64::{decode as base64_decode, decoded_len as base64_decoded_len, encode as base64_encode};
 use lantern_lantern_vector_format::stream::{Envelope, Indent, KeyScan};
@@ -216,6 +216,8 @@ pub struct SaveOptions {
     /// Decimal places to round path anchors and handles to ([`Document::round_geometry`]), at
     /// most [`MAX_PRECISION`] (a larger value rounds to that many); `None` writes them exactly.
     pub precision: Option<u8>,
+    /// Use the native envelope from before the .lvector rename.
+    pub previous_envelope: bool,
 }
 
 /// The most decimal places [`SaveOptions::precision`] rounds path geometry to.
@@ -233,6 +235,7 @@ impl Default for SaveOptions {
             pdf: None,
             pdf_compatible: None,
             precision: None,
+            previous_envelope: false,
         }
     }
 }
@@ -435,7 +438,8 @@ pub fn save_to(doc: &Document, o: &SaveOptions, w: impl Write) -> Result<(), For
     let generator = format!("Lantern Vector {}", env!("CARGO_PKG_VERSION"));
     let preview = o.preview.as_deref().map(|png| Image::inline("image/png", png));
     let mut envelope = Envelope::new(pretty);
-    envelope.field(&mut out, "format", &EXTENSION).map_err(encode_err)?;
+    let marker = if o.previous_envelope { PREVIOUS_EXTENSION } else { EXTENSION };
+    envelope.field(&mut out, "format", &marker).map_err(encode_err)?;
     envelope.field(&mut out, "version", &o.version).map_err(encode_err)?;
     envelope.field(&mut out, "generator", &generator).map_err(encode_err)?;
     if let Some(compatible) = o.pdf_compatible {

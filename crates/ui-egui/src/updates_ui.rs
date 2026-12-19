@@ -79,6 +79,12 @@ impl Default for Runtime {
 }
 
 impl LanternVectorApp {
+    /// Apply the saved preference after desktop startup has restored it.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn schedule_startup_update_check(&mut self) {
+        self.set_startup_update_check(self.updates_rt.allowed && self.session.prefs.check_for_updates_at_startup);
+    }
+
     /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
     /// Turning it on again while the wait runs leaves the wait as it is, and once the check at
     /// start has begun, or a manual check took its place, it starts no other wait.
@@ -381,6 +387,7 @@ mod tests {
             Ok(None)
         }));
         let mut app = LanternVectorApp::new(Session::new(), crate::Services::default());
+        app.updates_rt = Runtime::for_identity(crate::os_window::LaunchIdentity::Stable);
         app.updates_rt.updater = Some(updater);
         (app, signal)
     }
@@ -630,7 +637,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn no_pass_starts_a_check_while_the_startup_check_is_off() {
         let (mut app, signal) = app_with_signaling_check("off");
-        app.set_startup_update_check(false);
+        app.schedule_startup_update_check();
         let ctx = crate::testing::ui_context();
         for _ in 0..(STARTUP_CHECK_PASSES * 4) {
             tick(&mut app, &ctx);
@@ -639,6 +646,34 @@ mod tests {
         // check holds a clone of it.
         app.updates_rt.updater = None;
         assert!(signal.recv().is_err(), "a check asked for a release");
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn persisted_opt_in_schedules_the_startup_check() {
+        use lantern_vector_engine::Prefs;
+
+        let (mut app, _) = app_with_signaling_check("from-prefs");
+        let old: Prefs = serde_json::from_value(json!({})).unwrap();
+        assert!(!old.check_for_updates_at_startup);
+        app.run("prefs.set", json!({"key": "checkForUpdatesAtStartup", "value": true})).unwrap();
+        let stored = serde_json::to_value(&app.session.prefs).unwrap();
+        app.session.prefs = serde_json::from_value(stored).unwrap();
+        app.schedule_startup_update_check();
+        assert!(app.updates_rt.startup_wait.is_some());
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn manual_check_works_with_startup_checks_disabled() {
+        let (mut app, signal) = app_with_signaling_check("manual-opt-out");
+        app.schedule_startup_update_check();
+        let _ = crate::unsaved::ready_for_test(&mut app);
+        assert!(app.updates_rt.startup_wait.is_none());
+        app.run("help.checkForUpdates", json!({})).unwrap();
+        assert_eq!(app.updates_rt.updater.as_ref().unwrap().status(), &Status::Checking);
+        app.updates_rt.updater = None;
+        assert_eq!(signal.iter().count(), 1);
     }
 
     /// A build that allows updates builds no updater until something uses it: passes with the

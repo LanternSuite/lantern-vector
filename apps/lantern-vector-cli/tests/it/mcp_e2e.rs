@@ -16,8 +16,11 @@ struct Mcp {
 
 impl Mcp {
     fn spawn() -> Self {
-        let mut child = Command::new(crate::bin())
-            .args(["mcp", "--headless"])
+        Self::start(Command::new(crate::bin()).args(["mcp", "--headless", "--unrestricted"]))
+    }
+
+    fn start(command: &mut Command) -> Self {
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -99,6 +102,25 @@ impl Drop for Mcp {
 
 fn tmp(name: &str) -> String {
     lantern_vector_testkit::temp_dir("cli-mcp-e2e").join(name).to_string_lossy().to_string()
+}
+
+#[test]
+fn default_mcp_confines_file_reads_and_writes_to_cwd() {
+    let cwd = tmp("default-mcp-cwd");
+    std::fs::create_dir_all(&cwd).unwrap();
+    let outside = tmp("default-mcp-outside.svg");
+    std::fs::write(&outside, br#"<svg xmlns="http://www.w3.org/2000/svg" width="5" height="5"/>"#).unwrap();
+    let mut m = Mcp::start(Command::new(crate::bin()).arg("mcp").current_dir(&cwd));
+    m.initialize();
+    let open = m.request("tools/call", json!({"name": "open_file", "arguments": {"path": outside}}));
+    assert_eq!(open["result"]["isError"], true);
+    let output = tmp("default-mcp-refused.svg");
+    let export = m.request("tools/call", json!({"name": "export", "arguments": {"path": output}}));
+    assert_eq!(export["result"]["isError"], true);
+    assert!(!std::path::Path::new(&output).exists());
+    m.tool("export", json!({"path": "inside.svg"}));
+    assert!(std::path::Path::new(&cwd).join("inside.svg").is_file());
+    m.close();
 }
 
 #[test]

@@ -542,30 +542,65 @@ pub fn offer(app: &mut LanternVectorApp, name: &str, bytes: &[u8], path: Option<
 
 /// [`offer`]; `password_only` asks only for the password (Place with Show Import Options off).
 fn offer_with(app: &mut LanternVectorApp, name: &str, bytes: &[u8], path: Option<String>, place: Option<&Value>, password_only: bool) -> bool {
-    let Some(format) = fileio::detect(name, bytes).map(|f| f.id).filter(|id| matches!(*id, "pdf" | "ai" | "ait")) else {
+    let Some(offer) = probe(name, bytes, place.is_some()) else { return false };
+    if app.dialogs().is_none() {
         return false;
-    };
+    }
+    show_offer(app, name, bytes.to_vec(), path, place, password_only, offer).is_ok()
+}
+
+pub(crate) struct OpenOffer {
+    pdf: bool,
+    crop: CropTo,
+    pages: usize,
+    locked: bool,
+}
+
+pub(crate) fn probe_open(name: &str, bytes: &[u8]) -> Option<OpenOffer> {
+    probe(name, bytes, false)
+}
+
+fn probe(name: &str, bytes: &[u8], placing: bool) -> Option<OpenOffer> {
+    let format = fileio::detect(name, bytes).map(|f| f.id).filter(|id| matches!(*id, "pdf" | "ai" | "ait"))?;
     // A file carrying its Lantern Vector document (a saved .ai, or a PDF saved with Preserve Editing)
     // opens as that document, every artboard and layer: there are no pages to pick. So does a .ai
     // or .ait with its editing data, which holds them all (#6135); a PDF with editing data still
     // asks, as its pages are what it is. Placing still asks, since a place takes one page.
     // The file is read once for both checks.
     let opened = lantern_vector_pdf::open_pdf(bytes, None);
-    if place.is_none() && opened.as_ref().is_ok_and(|o| o.editing().is_some() || (format != "pdf" && o.has_illustrator_data())) {
-        return false;
+    if !placing && opened.as_ref().is_ok_and(|o| o.editing().is_some() || (format != "pdf" && o.has_illustrator_data())) {
+        return None;
     }
-    let crop = if place.is_none() { opening_crop(opened.as_ref().ok()) } else { CropTo::default() };
+    let crop = if placing { CropTo::default() } else { opening_crop(opened.as_ref().ok()) };
     let (pages, locked) = match opened.map(|o| o.page_count()) {
         Ok(count) if count > 1 => (count, false),
         Err(PdfError::NeedsPassword) => (0, true),
-        _ => return false,
+        _ => return None,
     };
-    let Some(dialogs) = app.dialogs() else { return false };
+    Some(OpenOffer { pdf: format == "pdf", crop, pages, locked })
+}
+
+pub(crate) fn show_open_offer(app: &mut LanternVectorApp, name: &str, bytes: Vec<u8>, offer: OpenOffer) -> Result<(), Vec<u8>> {
+    show_offer(app, name, bytes, Some(name.to_string()), None, false, offer)
+}
+
+fn show_offer(
+    app: &mut LanternVectorApp,
+    name: &str,
+    bytes: Vec<u8>,
+    path: Option<String>,
+    place: Option<&Value>,
+    password_only: bool,
+    offer: OpenOffer,
+) -> Result<(), Vec<u8>> {
+    let Some(dialogs) = app.dialogs() else { return Err(bytes) };
+    let OpenOffer { pdf, crop, pages, locked } = offer;
+    let linkable = fileio::pages_can_link(name, &bytes);
     let mut state = State {
         place: None,
         name: name.to_string(),
         path,
-        file: DialogFile::new(bytes.to_vec()),
+        file: DialogFile::new(bytes),
         page_count: pages,
         page: 1,
         all_pages: true,
@@ -575,12 +610,12 @@ fn offer_with(app: &mut LanternVectorApp, name: &str, bytes: &[u8], path: Option
         start_crop: crop,
         // The PDF Text preference is for PDFs: a `.ai` or `.ait` file starts from Editable, as it
         // opens or is placed without the dialog.
-        text_as: if format == "pdf" { preferred_text_as(app) } else { TextAs::Text },
-        pdf: format == "pdf",
+        text_as: if pdf { preferred_text_as(app) } else { TextAs::Text },
+        pdf,
         password: String::new(),
         locked,
         password_only: password_only && place.is_some(),
-        linkable: fileio::pages_can_link(name, bytes),
+        linkable,
         text_as_given: false,
     };
     if let Some(p) = place {
@@ -604,7 +639,7 @@ fn offer_with(app: &mut LanternVectorApp, name: &str, bytes: &[u8], path: Option
         state.place = Some(rest);
     }
     dialogs.with(|host| host.open(ImportPdfDialog::new(state)));
-    true
+    Ok(())
 }
 
 /// `file.place` with params `p` asks first (true) when they name a PDF (`.pdf`, `.ai`, `.ait`)

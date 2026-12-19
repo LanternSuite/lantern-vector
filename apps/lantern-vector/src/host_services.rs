@@ -200,12 +200,34 @@ fn xdg_open_gets_the_link_alone_and_never_an_option() {
     assert!(link_command("--help").is_err(), "xdg-open would read it as an option");
 }
 
-/// Read a whole file. A device or pipe may never end: only a regular file is read.
+/// Read a regular file within the same input budget as the engine.
 fn read_file(path: &str) -> Result<Vec<u8>, String> {
+    use lantern_vector_engine::cmd::fileio::MAX_BUFFERED_FILE_BYTES;
+    read_file_with_limit(path, MAX_BUFFERED_FILE_BYTES)
+}
+
+fn read_file_with_limit(path: &str, limit: usize) -> Result<Vec<u8>, String> {
+    use std::io::Read;
+
     if !std::fs::metadata(path).map_err(|e| e.to_string())?.is_file() {
         return Err(format!("{path}: not a file"));
     }
-    std::fs::read(path).map_err(|e| e.to_string())
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let meta = file.metadata().map_err(|e| e.to_string())?;
+    if !meta.is_file() {
+        return Err(format!("{path}: not a file"));
+    }
+    let limit = limit as u64;
+    let too_large = || format!("{path}: file exceeds the {limit}-byte input limit");
+    if meta.len() > limit {
+        return Err(too_large());
+    }
+    let mut bytes = Vec::new();
+    file.take(limit + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    if bytes.len() as u64 > limit {
+        return Err(too_large());
+    }
+    Ok(bytes)
 }
 
 #[cfg(test)]
@@ -214,6 +236,17 @@ fn read_file_refuses_what_is_not_a_regular_file() {
     assert!(read_file(&std::env::temp_dir().to_string_lossy()).is_err());
     #[cfg(unix)]
     assert!(read_file("/dev/zero").is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn read_file_refuses_oversized_input_on_the_open_handle() {
+    use std::io::Write as _;
+    let mut file = tempfile::NamedTempFile::new().unwrap();
+    file.write_all(b"12345").unwrap();
+    let path = file.path().to_string_lossy();
+    assert!(read_file_with_limit(&path, 4).unwrap_err().contains("input limit"));
+    assert_eq!(read_file_with_limit(&path, 5).unwrap(), b"12345");
 }
 
 /// Read the first `max` bytes of a file (all of it when it is shorter), and nothing past them. Only

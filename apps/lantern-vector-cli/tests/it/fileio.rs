@@ -27,7 +27,7 @@ fn ok(args: &[&str]) -> String {
 /// `run` a new `width`×`height` document with a rectangle and export it to `out`.
 fn make(out: &str, width: u32, height: u32) {
     ok(&[
-        "run",
+        "run", "--unrestricted",
         "--cmd",
         "file.new",
         "--params",
@@ -61,7 +61,7 @@ fn legacy_native_documents_save_as_lantern_and_round_trip() {
         std::fs::write(&source, &legacy).unwrap();
 
         let params = serde_json::json!({"path": target, "pdfCompatible": false, "compress": false}).to_string();
-        ok(&["run", "--in", &source, "--cmd", "file.saveAs", "--params", &params]);
+        ok(&["run", "--unrestricted", "--in", &source, "--cmd", "file.saveAs", "--params", &params]);
         assert_eq!(std::fs::read(&source).unwrap(), legacy);
         let saved = std::fs::read(&target).unwrap();
         let envelope: Value = serde_json::from_slice(lantern_vector_format::json_part(&saved)).unwrap();
@@ -110,7 +110,7 @@ fn convert_pdf_to_svg_and_info_on_ai() {
     assert_eq!(v["artboards"].as_array().unwrap().len(), 2, "{v}");
     assert_eq!(v["artboards"][0]["rect"][2], 120.0);
     // `run --in` takes it too.
-    ok(&["run", "--in", &ai, "--cmd", "document.inspect"]);
+    ok(&["run", "--unrestricted", "--in", &ai, "--cmd", "document.inspect"]);
     // A PDF keeps every artboard unless --artboard / --range names some.
     let all = tmp("all.pdf");
     ok(&["convert", &ai, &all]);
@@ -135,12 +135,12 @@ fn images_open_at_their_pixel_size() {
 #[test]
 fn raster_exports_use_document_resolution_unless_overridden() {
     let source = tmp("resolution.vectorcraft");
-    ok(&["run", "--cmd", "file.new", "--params", r#"{"width":72,"height":36,"rasterEffectsPpi":300}"#, "--export", &source]);
+    ok(&["run", "--unrestricted", "--cmd", "file.new", "--params", r#"{"width":72,"height":36,"rasterEffectsPpi":300}"#, "--export", &source]);
     for (flags, width, height) in [(vec![], 300u32, 150u32), (vec!["--scale", "1"], 72, 36), (vec!["--ppi", "150", "--scale", "2"], 150, 75)] {
         for mode in ["run", "convert"] {
             for format in ["png", "psd"] {
                 let path = tmp(&format!("resolution-{mode}-{width}.{format}"));
-                let mut args = if mode == "run" { vec!["run", "--in", &source, "--export", &path] } else { vec!["convert", &source, &path] };
+                let mut args = if mode == "run" { vec!["run", "--unrestricted", "--in", &source, "--export", &path] } else { vec!["convert", &source, &path] };
                 args.extend_from_slice(&flags);
                 ok(&args);
                 let bytes = std::fs::read(&path).unwrap();
@@ -156,7 +156,7 @@ fn raster_exports_use_document_resolution_unless_overridden() {
 #[test]
 fn raster_export_rejects_invalid_ppi() {
     for ppi in ["0", "-150", "NaN", "inf", "high"] {
-        for args in [vec!["run", "--export", "unused.png", "--ppi", ppi], vec!["convert", "unused.svg", "unused.png", "--ppi", ppi]] {
+        for args in [vec!["run", "--unrestricted", "--export", "unused.png", "--ppi", ppi], vec!["convert", "unused.svg", "unused.png", "--ppi", ppi]] {
             let out = Command::new(crate::bin()).args(&args).output().unwrap();
             assert!(!out.status.success(), "{args:?}");
             assert!(String::from_utf8_lossy(&out.stderr).contains("positive finite number"), "{args:?}: {out:?}");
@@ -177,7 +177,7 @@ fn png_size(path: &str) -> (u32, u32) {
 fn raster_export_takes_width_height_and_background() {
     let source = tmp("size.vectorcraft");
     ok(&[
-        "run",
+        "run", "--unrestricted",
         "--cmd",
         "file.new",
         "--params",
@@ -203,7 +203,7 @@ fn raster_export_takes_width_height_and_background() {
     ok(&["convert", &source, &both, "--width", "300", "--height", "10"]);
     assert_eq!(png_size(&both), (300, 150), "--width wins over --height");
     let run = tmp("run.png");
-    ok(&["run", "--in", &source, "--export", &run, "--width", "64"]);
+    ok(&["run", "--unrestricted", "--in", &source, "--export", &run, "--width", "64"]);
     assert_eq!(png_size(&run), (64, 32));
 
     let clear = tmp("clear.png");
@@ -211,7 +211,7 @@ fn raster_export_takes_width_height_and_background() {
     let img = lantern_vector_testkit::raster::Image::from_png(&std::fs::read(&clear).unwrap()).unwrap();
     assert_eq!(img.pixel(0, 0)[3], 0, "--background transparent wins over the document's white background");
     let orange = tmp("orange.png");
-    ok(&["run", "--in", &source, "--export", &orange, "--background", "#ff8800"]);
+    ok(&["run", "--unrestricted", "--in", &source, "--export", &orange, "--background", "#ff8800"]);
     let img = lantern_vector_testkit::raster::Image::from_png(&std::fs::read(&orange).unwrap()).unwrap();
     lantern_vector_testkit::raster::assert_pixel(&img, 0, 0, [255, 136, 0, 255], 1);
 
@@ -228,7 +228,7 @@ fn raster_export_takes_width_height_and_background() {
 #[test]
 fn raster_export_warns_when_width_is_clamped() {
     let source = tmp("clamped-size.vectorcraft");
-    ok(&["run", "--cmd", "file.new", "--params", r#"{"width":16,"height":8}"#, "--export", &source]);
+    ok(&["run", "--unrestricted", "--cmd", "file.new", "--params", r#"{"width":16,"height":8}"#, "--export", &source]);
     let output = tmp("clamped-width.png");
     let r: Value = serde_json::from_str(&ok(&["convert", &source, &output, "--width", "1920"])).unwrap();
     assert_eq!(png_size(&output).0, 1024);
@@ -247,9 +247,9 @@ fn raster_export_rejects_invalid_width_height_and_background() {
         ("--background", "chartreuse-ish", "background"),
     ] {
         let source = tmp("reject.vectorcraft");
-        ok(&["run", "--export", &source]);
+        ok(&["run", "--unrestricted", "--export", &source]);
         let png = tmp("reject.png");
-        for args in [vec!["run", "--in", &source, "--export", &png, flag, value], vec!["convert", &source, &png, flag, value]] {
+        for args in [vec!["run", "--unrestricted", "--in", &source, "--export", &png, flag, value], vec!["convert", &source, &png, flag, value]] {
             let out = Command::new(crate::bin()).args(&args).output().unwrap();
             assert!(!out.status.success(), "{args:?}");
             assert!(String::from_utf8_lossy(&out.stderr).contains(message), "{args:?}: {out:?}");
@@ -334,7 +334,7 @@ fn convert_writes_legacy_ai_with_its_options() {
     // Two artboards, a shown rectangle and a hidden one.
     let src = tmp("legacy.vectorcraft");
     ok(&[
-        "run",
+        "run", "--unrestricted",
         "--cmd",
         "file.new",
         "--params",
@@ -392,11 +392,11 @@ fn convert_and_run_write_ait_templates() {
     let (converted, exported) = (tmp("converted.ait"), tmp("exported.ait"));
     let r: Value = serde_json::from_str(&ok(&["convert", &pdf, &converted])).unwrap();
     assert_eq!((&r["format"], &r["path"]), (&Value::from("ait"), &Value::from(converted.as_str())), "{r}");
-    let r: Value = serde_json::from_str(ok(&["run", "--in", &pdf, "--export", &exported]).lines().nth(1).unwrap()).unwrap();
+    let r: Value = serde_json::from_str(ok(&["run", "--unrestricted", "--in", &pdf, "--export", &exported]).lines().nth(1).unwrap()).unwrap();
     assert_eq!(r["result"]["format"], "ait", "{r}");
     for ait in [&converted, &exported] {
         assert!(std::fs::read(ait).unwrap().starts_with(b"%PDF"), "{ait}");
-        let opened: Value = serde_json::from_str(ok(&["run", "--in", ait]).lines().next().unwrap()).unwrap();
+        let opened: Value = serde_json::from_str(ok(&["run", "--unrestricted", "--in", ait]).lines().next().unwrap()).unwrap();
         let opened = &opened["result"];
         assert_eq!((&opened["format"], &opened["restored"]), (&Value::from("ait"), &Value::from(true)), "{opened}");
         assert!(opened["title"].as_str().is_some_and(|t| t.starts_with("Untitled-")), "{opened}");

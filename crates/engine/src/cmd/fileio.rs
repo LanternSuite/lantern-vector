@@ -156,6 +156,8 @@ pub(crate) use access::{READ_TOO_LARGE, check_images_in, check_scripts_of, with_
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(crate) use access::{SCRIPT_OPEN_MAX_BYTES, SCRIPT_OPEN_TOO_LARGE};
 pub use access::{check_linked_images, check_linked_scripts, write_file_with, write_save_file, write_save_file_with};
+#[cfg(not(target_arch = "wasm32"))]
+pub use access::MAX_BUFFERED_FILE_BYTES;
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests_readonly;

@@ -539,6 +539,14 @@ fn unreadable_baseline(path: &Path) -> Option<Arc<Vec<u8>>> {
 fn start_flow(app: &mut LanternVectorApp, first: &SavePlan, s: Start<'_>) -> Result<Value, String> {
     let st = app.session.active().ok_or("no document")?;
     let uid = st.uid;
+    if let Some(job) = last_document_job(app, uid) {
+        let Start { mode, params, ask_options, target, retry, name, directory, retrying } = s;
+        let params = params.clone();
+        return Ok(queue_save(app, uid, job, move |app| {
+            let first = plan(app, mode, &acknowledged(&params))?;
+            start_flow(app, &first, Start { mode, params: &params, ask_options, target, retry, name, directory, retrying })
+        }));
+    }
     let template = s.mode == SaveMode::Template;
     let id = first.format.id;
     let document = SaveDocument {
@@ -557,14 +565,12 @@ fn start_flow(app: &mut LanternVectorApp, first: &SavePlan, s: Start<'_>) -> Res
     let compares = s.target == SaveTarget::InPlace && document.path.as_deref().is_some_and(|p| !is_mail_temp_copy(p));
     let own = document.path.clone();
     let ui = app.ui_ctx.clone();
-    let mut step = app.saves.start(app.host.files(), document.clone(), s.target, ui.clone());
-    if matches!(step, SaveStep::Busy) && app.background.busy_with(uid) {
-        background::wait_all(app);
-        step = app.saves.start(app.host.files(), document, s.target, ui);
-    }
+    let step = app.saves.start(app.host.files(), document, s.target, ui);
     if matches!(step, SaveStep::Busy) {
         return Err(SAVE_IN_PROGRESS.english.into());
     }
+    #[cfg(test)]
+    let mut step = step;
     #[cfg(test)]
     if compares && std::mem::take(&mut app.saves.hold_answers) && !matches!(step, SaveStep::Picking) {
         app.saves.ready.insert(uid, std::mem::replace(&mut step, SaveStep::Picking));
@@ -1370,6 +1376,35 @@ fn writer_error(e: String) -> EngineError {
     if stopped && cancel::is_cancelled() { EngineError::Cancelled } else { EngineError::Other(e) }
 }
 
+fn last_document_job(app: &LanternVectorApp, uid: u64) -> Option<u64> {
+    app.background.jobs.iter().rfind(|job| job.doc == Some(uid)).map(background::Job::id)
+}
+
+fn queue_save(
+    app: &mut LanternVectorApp,
+    uid: u64,
+    job: u64,
+    save: impl FnOnce(&mut LanternVectorApp) -> Result<Value, String> + 'static,
+) -> Value {
+    let scope = ScopeHandle::capture();
+    let automated = app.automation_asked();
+    background::after(app, job, move |app, _| {
+        let Some(index) = app.session.documents().iter().position(|doc| doc.uid == uid) else { return };
+        let result = scope.run(|| {
+            file_asks::as_automated(app, automated, |app| {
+                if app.session.active_index() != Some(index) {
+                    app.run("document.activate", json!({ "index": index }))?;
+                }
+                save(app)
+            })
+        });
+        if let Err(error) = result {
+            app.status(error);
+        }
+    });
+    json!({ "pending": "saveInProgress" })
+}
+
 /// Write a planned save through the services and report it in the status bar.
 /// With Background Save on, the file is encoded and written from a snapshot off the UI thread
 /// ([`background`]): this returns `{path, background: true, status, format, warnings}` at once
@@ -1386,8 +1421,10 @@ fn write_plan(
 ) -> Result<Value, String> {
     let uid = app.session.active().ok_or("no document")?.uid;
     // Saves of one document finish in order.
-    if app.background.busy_with(uid) {
-        background::wait_all(app);
+    if plan.path.is_some()
+        && let Some(job) = last_document_job(app, uid)
+    {
+        return Ok(queue_save(app, uid, job, move |app| write_plan(app, plan, again, retry)));
     }
     let refused = plan.path.clone().unwrap_or_else(|| plan.name.clone());
     // Refused before writing (#4933): told as a failed write is, in the reason's own words.

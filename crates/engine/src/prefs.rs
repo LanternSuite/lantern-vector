@@ -76,6 +76,8 @@ pub struct Prefs {
     /// app starts and before each script chosen from File › Scripts (`script.startup.run`). Off by
     /// default.
     pub run_startup_scripts: bool,
+    /// Ask for an available release when the stable desktop app starts.
+    pub check_for_updates_at_startup: bool,
     pub anti_aliased_artwork: bool,
     pub select_same_tint_percent: bool,
     pub show_home_screen: bool,
@@ -585,6 +587,7 @@ impl Default for Prefs {
             show_tool_cards: false,
             show_external_script_warning: true,
             run_startup_scripts: false,
+            check_for_updates_at_startup: false,
             anti_aliased_artwork: true,
             select_same_tint_percent: false,
             show_home_screen: true,

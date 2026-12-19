@@ -86,8 +86,9 @@ USAGE:
       Safe Mode is on. Plug-ins stay installed. `--safe-mode mcp` serves a headless session and
       does not take --connect.
 
-  lantern-vector-cli mcp [--headless] [--when-closed launch|headless|error] [--automation-read-root DIR]... [--automation-write-root DIR]... [--allow-plugin-grants]
-      Run the MCP server on stdio. Every tool call goes to the open Lantern Vector window while AI
+  lantern-vector-cli mcp [--unrestricted | --automation-read-root DIR --automation-write-root DIR] [--headless] [--when-closed launch|headless|error] [--allow-plugin-grants]
+      Run the MCP server on stdio, headless and confined to the working directory by default.
+      With --unrestricted, tool calls go to the open Lantern Vector window while AI
       agents may use it (Lantern › Settings › AI agents), found through the connection
       file the window publishes in the settings folder: no port or token to configure, and an app
       opened after the session started is found too. Otherwise the call runs in a session without
@@ -96,7 +97,7 @@ USAGE:
       an error); --when-closed overrides it. Files of the open window's agent requests stay in the
       agent folders set there (Documents/Lantern/Agents/Lantern Vector when none is set); the
       agent_folders tool names them. --headless always runs without a window.
-      --connect ADDR (deprecated, removed in a later release) drives an app started with
+      --connect ADDR (requires --unrestricted, deprecated) drives an app started with
       lantern-vector --control PORT and its LANTERN_VECTOR_CONTROL_TOKEN.
       --automation-read-root / --automation-write-root confine the files the agent's commands read
       (open, place, relink, library loads…) and write (save, export, package, library saves…) to
@@ -108,14 +109,17 @@ USAGE:
       with nobody approving them. Without it they are refused, and a plug-in that lists permissions
       installs only when its hash is already recorded in grants.json, by a person's approval in the
       desktop app or by a grant accepted under this flag. A grant accepted under this flag stays
-      recorded and counts as approved in later sessions. It implies --headless. It can't be used
+      recorded and counts as approved in later sessions. It implies --headless, requires
+      --unrestricted and can't be used
       with --automation-read-root or --automation-write-root: a server confined to folders has no
       plug-in store, so it reads no grants.json, and a plug-in that lists permissions or asks for a
       heavy budget does not install there. With LANTERN_VECTOR_NO_PREFS set there is no store either,
       and a grant accepted under this flag lasts for that session only.
 
-  lantern-vector-cli run [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N] [--ppi N] [--width N] [--height N] [--background V] [--allow-plugin-grants]
-      Headless batch: open FILE (any readable format) or start a new document, run commands in
+  lantern-vector-cli run [--unrestricted | --automation-read-root DIR --automation-write-root DIR] [--in FILE] [--cmd ID [--params JSON] | --commands FILE|-]... [--export FILE]... [--scale N] [--ppi N] [--width N] [--height N] [--background V] [--allow-plugin-grants]
+      Headless batch, confined to the working directory by default. Specify --automation-read-root
+      and --automation-write-root to choose other roots, or --unrestricted to opt out.
+      Open FILE (any readable format) or start a new document, run commands in
       order, export each FILE in the format its extension picks (see Writable formats; a .ait FILE
       is a template, written as file.saveAsTemplate writes it). Raster exports use the document's
       raster effects resolution unless --scale (pixels per point) or --ppi (pixels per inch, wins
@@ -128,7 +132,7 @@ USAGE:
       --cmd and --export steps: a JSON array of {\"command\": ID, \"params\": {...}} (or \"id\" for
       \"command\"), or one such object per line (JSON Lines), at most 64 MiB and 100000 steps.
       Errors name the step, counting from 0 as \"$N\" references do.
-      --allow-plugin-grants lets plugin.install's grant and allowHeavy take effect in this run, as
+      --allow-plugin-grants requires --unrestricted and lets plugin.install's grant and allowHeavy take effect in this run, as
       for mcp.
 
   lantern-vector-cli commands
@@ -325,7 +329,28 @@ fn accepting_grants(mut h: Headless, allow: bool) -> Headless {
 }
 
 /// The stderr line `mcp --connect` prints: the flag works for one more release.
-const CONNECT_DEPRECATED: &str = "lantern-vector-cli: --connect is deprecated and will be removed in a later release; plain `lantern-vector-cli mcp` finds the open Lantern Vector window while AI agents are on in Lantern › Settings › AI agents";
+const CONNECT_DEPRECATED: &str = "lantern-vector-cli: --connect is deprecated and will be removed in a later release; `lantern-vector-cli mcp --unrestricted` finds the open Lantern Vector window while AI agents are on in Lantern › Settings › AI agents";
+
+fn automation_roots(
+    unrestricted: bool,
+    read: &[String],
+    write: &[String],
+) -> Result<Option<std::sync::Arc<AutomationRoots>>, String> {
+    let explicit = !read.is_empty() || !write.is_empty();
+    if unrestricted {
+        if explicit {
+            return Err("--unrestricted cannot be combined with automation roots".into());
+        }
+        return Ok(None);
+    }
+    if !explicit {
+        let cwd = std::env::current_dir().map_err(|e| format!("cannot open the working directory: {e}"))?;
+        return AutomationRoots::new(&[&cwd], &[&cwd]);
+    }
+    let read: Vec<&Path> = read.iter().map(Path::new).collect();
+    let write: Vec<&Path> = write.iter().map(Path::new).collect();
+    AutomationRoots::new(&read, &write)
+}
 
 /// `mcp`: the open Lantern Vector window while the person lets agents use it (the Lantern's
 /// switch), found through its connection file on every tool call, otherwise a headless session
@@ -340,6 +365,7 @@ fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
     let mut headless = false;
     let mut when_closed: Option<String> = None;
     let mut allow_grants = false;
+    let mut unrestricted = false;
     let (mut read_roots, mut write_roots): (Vec<String>, Vec<String>) = (vec![], vec![]);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -353,6 +379,7 @@ fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
             "--headless" => headless = true,
             "--when-closed" => when_closed = Some(inline.or_else(|| it.next().cloned()).ok_or("--when-closed needs launch, headless or error")?),
             "--allow-plugin-grants" => allow_grants = true,
+            "--unrestricted" => unrestricted = true,
             "--automation-read-root" | "--automation-write-root" => {
                 let dir = inline.or_else(|| it.next().cloned()).ok_or_else(|| format!("{flag} needs a folder"))?;
                 if flag == "--automation-read-root" { read_roots.push(dir) } else { write_roots.push(dir) }
@@ -382,12 +409,15 @@ fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
             Some(parsed)
         }
     };
-    let read: Vec<&Path> = read_roots.iter().map(Path::new).collect();
-    let write: Vec<&Path> = write_roots.iter().map(Path::new).collect();
-    let roots = AutomationRoots::new(&read, &write)?;
+    let roots = automation_roots(unrestricted, &read_roots, &write_roots)?;
     if roots.is_some() && connect.is_some() {
-        return Err("--automation-read-root and --automation-write-root confine the headless server; a running app enforces its own roots: start it with `lantern-vector --control <port> --automation-read-root <dir> --automation-write-root <dir>`"
-            .into());
+        return Err("--connect requires --unrestricted; a running app enforces its own roots".into());
+    }
+    if roots.is_some() && when_closed.is_some() {
+        return Err("--when-closed requires --unrestricted to use the open window".into());
+    }
+    if roots.is_some() && allow_grants {
+        return Err("--allow-plugin-grants requires --unrestricted".into());
     }
     let backend: Box<dyn Backend> = if let Some(roots) = roots {
         // Every thread of this process, not only the server's: nothing reaches past the roots.
@@ -725,6 +755,11 @@ enum Step {
     Export(String),
 }
 
+enum RunInput {
+    Step(Step),
+    CommandFile(String),
+}
+
 /// Most bytes `run --commands` reads from a file or standard input: the steps are untrusted input.
 const MAX_COMMANDS_BYTES: u64 = 64 * 1024 * 1024;
 /// Most steps one `run --commands` takes.
@@ -738,6 +773,7 @@ fn read_commands(source: &str) -> Result<String, String> {
     let read = if source == "-" {
         std::io::stdin().lock().take(MAX_COMMANDS_BYTES + 1).read_to_end(&mut bytes)
     } else {
+        file_access::check_read(source)?;
         std::fs::File::open(source).and_then(|f| f.take(MAX_COMMANDS_BYTES + 1).read_to_end(&mut bytes))
     };
     read.map_err(|e| format!("--commands {source}: {e}"))?;
@@ -822,25 +858,33 @@ fn run(args: &[String]) -> Result<(), String> {
         "--width",
         "--height",
         "--background",
+        "--automation-read-root",
+        "--automation-write-root",
     ];
     if help_requested(args, &valued) {
         return help();
     }
     let mut input: Option<String> = None;
-    let mut steps: Vec<Step> = vec![];
+    let mut inputs: Vec<RunInput> = vec![];
     // The step of the `--cmd` just given, which a `--params` sets.
     let mut params_for: Option<usize> = None;
     let mut stdin_read = false;
     let mut size = RasterSize::default();
     let mut allow_grants = false;
+    let mut unrestricted = false;
+    let (mut read_roots, mut write_roots) = (Vec::new(), Vec::new());
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |what: &str| it.next().cloned().ok_or_else(|| format!("{a} needs {what}"));
-        match a.as_str() {
+        let (flag, inline) = match a.split_once('=') {
+            Some((flag @ ("--automation-read-root" | "--automation-write-root"), dir)) => (flag, Some(dir.to_string())),
+            _ => (a.as_str(), None),
+        };
+        match flag {
             "--in" | "-i" => input = Some(val("a file")?),
             "--cmd" | "-c" => {
-                steps.push(Step::Cmd(val("a command id")?, json!({})));
-                params_for = Some(steps.len() - 1);
+                inputs.push(RunInput::Step(Step::Cmd(val("a command id")?, json!({}))));
+                params_for = Some(inputs.len() - 1);
             }
             "--params" | "-p" => {
                 let raw = val("JSON")?;
@@ -848,8 +892,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 if !p.is_object() {
                     return Err(format!("--params must be a JSON object, got {raw}"));
                 }
-                match params_for.and_then(|i| steps.get_mut(i)) {
-                    Some(Step::Cmd(_, params)) => *params = p,
+                match params_for.and_then(|i| inputs.get_mut(i)) {
+                    Some(RunInput::Step(Step::Cmd(_, params))) => *params = p,
                     _ => return Err("--params must follow a --cmd".into()),
                 }
             }
@@ -858,16 +902,22 @@ fn run(args: &[String]) -> Result<(), String> {
                 if source == "-" && std::mem::replace(&mut stdin_read, true) {
                     return Err("--commands - is given twice: standard input is read once".into());
                 }
-                let text = read_commands(&source)?;
-                let read = parse_commands(&source, &text, steps.len())?;
-                steps.extend(read);
+                inputs.push(RunInput::CommandFile(source));
                 params_for = None;
             }
             "--export" | "-o" => {
-                steps.push(Step::Export(val("a file")?));
+                inputs.push(RunInput::Step(Step::Export(val("a file")?)));
                 params_for = None;
             }
             "--allow-plugin-grants" => allow_grants = true,
+            "--unrestricted" => unrestricted = true,
+            "--automation-read-root" | "--automation-write-root" => {
+                let dir = match inline {
+                    Some(dir) => dir,
+                    None => val("a folder")?,
+                };
+                if flag == "--automation-read-root" { read_roots.push(dir) } else { write_roots.push(dir) }
+            }
             "--scale" | "-s" => {
                 let raw = val("a number")?;
                 size.scale = Some(raw.parse::<f64>().map_err(|_| format!("--scale {raw}: not a number"))?);
@@ -890,7 +940,24 @@ fn run(args: &[String]) -> Result<(), String> {
         }
     }
 
-    let mut h = accepting_grants(with_stores(Headless::new()), allow_grants);
+    let roots = automation_roots(unrestricted, &read_roots, &write_roots)?;
+    if allow_grants && roots.is_some() {
+        return Err("--allow-plugin-grants requires --unrestricted".into());
+    }
+    if let Some(roots) = &roots {
+        file_access::confine_process(roots.clone());
+    }
+    let mut steps = vec![];
+    for source in inputs {
+        match source {
+            RunInput::Step(step) => steps.push(step),
+            RunInput::CommandFile(source) => steps.extend(parse_commands(&source, &read_commands(&source)?, steps.len())?),
+        }
+    }
+    let mut h = match roots {
+        Some(roots) => Headless::new().with_automation_roots(Some(roots)),
+        None => accepting_grants(with_stores(Headless::new()), allow_grants),
+    };
     let mut out = std::io::stdout().lock();
     // A reader that stopped early (a closed pipe) isn't an error, and the batch goes on: its later
     // steps (an export…) still run, unprinted.

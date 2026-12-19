@@ -35,6 +35,31 @@ fn background_path_open_reads_off_thread_and_installs_on_poll() {
     assert_eq!(app.ui.recent_files, [path]);
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn background_pdf_open_returns_the_import_offer_with_the_original_buffer() {
+    use lantern_vector_testkit::pdf::{PdfPage, pdf_with};
+
+    let page = PdfPage::new(120.0, 80.0, "0 0 20 20 re f");
+    let bytes = pdf_with(&[page.clone(), page], &[], None);
+    let dir = crate::tests_folder::Folder::new("ui-opening-pdf-probe");
+    let path = dir.file("pages.pdf", &bytes);
+    let read = std::sync::Arc::new(|path: &str| std::fs::read(path).map_err(|e| e.to_string()));
+    let mut app = crate::testing::windowed(LanternVectorApp::new(Session::new(), Services::default()));
+    crate::tests_background::threaded(&mut app);
+    start_path(&mut app, &path, read, json!({}), false);
+    let result = app.opening.pending[0].done.recv_timeout(crate::testing::WAIT_TIMEOUT).unwrap();
+    let Ok(Opened::NeedsUi { bytes: worker_bytes, pdf: Some(offer), .. }) = result else {
+        panic!("the worker should identify a multipage PDF import");
+    };
+    assert_eq!(worker_bytes, bytes);
+    let (tx, done) = channel();
+    assert!(tx.send(Ok(Opened::NeedsUi { bytes: worker_bytes, params: json!({}), pdf: Some(offer) })).is_ok());
+    app.opening.pending[0].done = done;
+    poll(&mut app);
+    assert!(open_dialogs(&app).iter().any(|dialog| dialog.key.as_deref() == Some("importPdf")));
+}
+
 /// #9286: both real open consumers apply the same preference/explicit-option precedence and bind
 /// the carried program to rendered text, rather than merely storing the requested option.
 #[test]

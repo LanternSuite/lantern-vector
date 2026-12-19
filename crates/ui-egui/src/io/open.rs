@@ -697,7 +697,35 @@ pub(crate) fn needs_open_ui(path: &str, bytes: &[u8]) -> bool {
         || fileio::detect(path, bytes).is_some_and(|f| matches!(f.id, "pdf" | "ai" | "ait") || crate::dialogs::dxf_import::is_drawing_ext(f.id))
 }
 
-pub(crate) fn open_read_file(app: &mut LanternVectorApp, path: &str, background: bool, p: &Value, bytes: Vec<u8>) -> Result<Value, String> {
+fn open_read_file(app: &mut LanternVectorApp, path: &str, background: bool, p: &Value, bytes: Vec<u8>) -> Result<Value, String> {
+    if background && opens_as(path).is_none() && crate::dialogs::import_pdf::offer(app, path, &bytes, Some(path.to_string()), None) {
+        note_recent(app, path);
+        return Ok(Value::Null);
+    }
+    open_after_pdf_probe(app, path, background, p, bytes)
+}
+
+pub(crate) fn open_worker_read_file(
+    app: &mut LanternVectorApp,
+    path: &str,
+    p: &Value,
+    bytes: Vec<u8>,
+    pdf: Option<crate::dialogs::import_pdf::OpenOffer>,
+) -> Result<Value, String> {
+    let bytes = match pdf {
+        Some(offer) if opens_as(path).is_none() => match crate::dialogs::import_pdf::show_open_offer(app, path, bytes, offer) {
+            Ok(()) => {
+                note_recent(app, path);
+                return Ok(Value::Null);
+            }
+            Err(bytes) => bytes,
+        },
+        _ => bytes,
+    };
+    open_after_pdf_probe(app, path, true, p, bytes)
+}
+
+fn open_after_pdf_probe(app: &mut LanternVectorApp, path: &str, background: bool, p: &Value, bytes: Vec<u8>) -> Result<Value, String> {
     if background && opens_as(path).is_none() {
         // A DWG drawing is converted off the UI thread too, before its import options open.
         if crate::dialogs::dxf_import::convert_in_background(app, path, &bytes, Some(path.to_string()), None) {
@@ -705,8 +733,7 @@ pub(crate) fn open_read_file(app: &mut LanternVectorApp, path: &str, background:
         }
         // A PDF with several pages or a password, a DXF drawing, a text file, or a PSD file with
         // several layers or with slices asks first, as at once.
-        if crate::dialogs::import_pdf::offer(app, path, &bytes, Some(path.to_string()), None)
-            || crate::dialogs::dxf_import::offer(app, path, &bytes, Some(path.to_string()), None)
+        if crate::dialogs::dxf_import::offer(app, path, &bytes, Some(path.to_string()), None)
             || crate::dialogs::text_import::offer_open(app, path, &bytes, Some(path.to_string()), p)
             || (p.get("layers").is_none() && crate::dialogs::psd_import::offer(app, path, &bytes, Some(path.to_string()), None))
         {

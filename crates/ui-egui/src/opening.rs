@@ -24,6 +24,7 @@ enum Opened {
     NeedsUi {
         bytes: Vec<u8>,
         params: Value,
+        pdf: Option<crate::dialogs::import_pdf::OpenOffer>,
     },
 }
 
@@ -200,7 +201,8 @@ fn start_job(app: &mut LanternVectorApp, path: &str, source: Source, params: Val
                                     if explicit_importer {
                                         (bytes, open_params)
                                     } else if crate::io::needs_open_ui(&name, &bytes) {
-                                        return Ok(Opened::NeedsUi { bytes, params });
+                                        let pdf = crate::dialogs::import_pdf::probe_open(&name, &bytes);
+                                        return Ok(Opened::NeedsUi { bytes, params, pdf });
                                     } else {
                                         (bytes, file_params)
                                     }
@@ -456,10 +458,10 @@ fn finish(app: &mut LanternVectorApp, pending: Pending, r: Result<Opened, String
     let opened = scope.run(|| {
         r.and_then(|opened| match opened {
             Opened::Document(file) => crate::dialogs::profile_mismatch::open_or_ask(app, file, Some(path.clone()), true),
-            Opened::NeedsUi { bytes, params } => {
+            Opened::NeedsUi { bytes, params, pdf } => {
                 let reads = app.opening.pending.len();
                 let conversions = app.opening.converting.len();
-                let result = crate::io::open_read_file(app, &path, true, &params, bytes);
+                let result = crate::io::open_worker_read_file(app, &path, &params, bytes, pdf);
                 if let Some(next) = app.opening.pending.get_mut(reads) {
                     (next.hidden, next.started) = (hidden, started);
                 }

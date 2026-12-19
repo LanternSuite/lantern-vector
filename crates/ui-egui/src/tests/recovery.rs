@@ -325,7 +325,7 @@ fn discard_at_launch_deletes_the_copies_and_cancel_keeps_them() {
     drop(crashed);
     // Escape: the copy stays, and nothing more is asked this launch; asked again next launch.
     let mut app = launch(&store);
-    assert!(recovery::offer(&mut app));
+    assert!(recovery::offer(&mut app).unwrap());
     frame(&mut app);
     dismiss::<RecoveryDialog>(&mut app);
     assert_eq!(copies(&store), 1);
@@ -334,10 +334,80 @@ fn discard_at_launch_deletes_the_copies_and_cancel_keeps_them() {
     assert!(!is_open::<RecoveryDialog>(&app));
     // Discard (as agents do: set the choice, confirm).
     let mut app = launch(&store);
-    assert!(recovery::offer(&mut app));
+    assert!(recovery::offer(&mut app).unwrap());
     answer_each(&mut app, Some("discard"));
     assert_eq!(copies(&store), 0);
     assert!(app.session.documents().is_empty());
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_failed_startup_scan_reports_the_error_and_retries_without_open_documents() {
+    use lantern_vector_engine::cmd::recovery::FolderStore;
+
+    let dir = scratch("scan-retry");
+    let folder = dir.join("Recovery");
+    std::fs::write(&folder, b"temporarily in the way").unwrap();
+    let store = Arc::new(FolderStore::new(folder.clone()));
+    let mut app = LanternVectorApp::new(Session::new(), Services { recovery_store: Some(store.clone()), ..Default::default() });
+    app.adopt_context(&crate::testing::ui_context());
+    assert!(recovery::frame(&mut app, 0.0).is_some());
+    assert!(app.ui.status.contains("Recovery"), "{}", app.ui.status);
+
+    std::fs::remove_file(&folder).unwrap();
+    let mut crashed = LanternVectorApp::new(Session::new(), Services { recovery_store: Some(store), ..Default::default() });
+    crashed.run("file.new", json!({"width": 200, "height": 100})).unwrap();
+    crashed.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 50, "height": 20})).unwrap();
+    crashed.run("file.recovery.save", json!({})).unwrap();
+    drop(crashed);
+
+    assert!(recovery::frame(&mut app, 1.0).is_some());
+    assert!(app.recovery.offered.is_empty());
+    assert!(recovery::frame(&mut app, 31.0).is_none());
+    assert_eq!(app.recovery.offered.len(), 1);
+    drop(app);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn the_recovery_dialog_installs_the_document_after_the_worker_finishes() {
+    let store = Arc::new(MemoryStore::default());
+    let mut crashed = app_with(&store, Services::default());
+    crashed.run("file.recovery.save", json!({})).unwrap();
+    drop(crashed);
+
+    let (mut app, _) = launched(&store);
+    crate::tests_background::threaded(&mut app);
+    app.services.write_shared = Some(Arc::new(|_: &str, _: &[u8]| Ok(())));
+    frame(&mut app);
+    answer::<RecoveryDialog>(&mut app, None);
+    assert!(app.session.documents().is_empty());
+    assert_eq!(app.background.jobs.len(), 1);
+    background::wait_all(&mut app);
+    assert!(app.session.doc().unwrap().recovered);
+    assert_eq!(app.views.len(), 1);
+}
+
+#[test]
+fn timed_recovery_marks_only_modified_documents_excluded_for_complexity() {
+    let store = Arc::new(MemoryStore::default());
+    let mut app = app_with(&store, Services::default());
+    let mut doc = lantern_vector_doc::Document::new(100.0, 100.0);
+    let layer = doc.layers[0].id;
+    for i in 0..=lantern_vector_engine::cmd::recovery::COMPLEX_OBJECTS {
+        let id = doc.alloc_id();
+        let rect = lantern_vector_geom::Rect::new(0.0, 0.0, 1.0, 1.0);
+        let node = lantern_vector_doc::Node::path(id, lantern_vector_geom::shapes::rectangle(rect), lantern_vector_doc::Appearance::default_art());
+        doc.insert(Some(layer), i, node).unwrap();
+    }
+    app.session.add_document(doc, None);
+    app.session.doc_mut().unwrap().mark_unsaved();
+    app.session.prefs.recovery_off_for_complex = true;
+    recovery::tick(&mut app, 0.0);
+    recovery::tick(&mut app, 360.0);
+    let docs = app.session.documents();
+    assert!(!recovery::excluded_from_recovery(&app, &docs[0]));
+    assert!(recovery::excluded_from_recovery(&app, &docs[1]));
 }
 
 #[test]

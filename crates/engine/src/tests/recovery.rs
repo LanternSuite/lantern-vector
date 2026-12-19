@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use serde_json::json;
 
-use crate::cmd::recovery::{FolderStore, MemoryStore, RecoveryStore};
+use crate::cmd::recovery::{FolderStore, MemoryStore, RecoveryStore, snapshot_bytes_for_test};
 use crate::*;
 
 /// A session keeping its copies in `store`, with one modified document.
@@ -64,8 +64,8 @@ fn restored(r: serde_json::Value) -> usize {
 fn native_recovery_copies_leave_out_the_pdf() {
     let (mut s, store) = session();
     let r = s.execute("file.recovery.save", &json!({})).unwrap();
-    let file = format!("{}.vectorcraft", r["saved"][0]["file"].as_str().unwrap());
-    let bytes = store.read(&file).unwrap();
+    let file = r["saved"][0]["file"].as_str().unwrap();
+    let bytes = snapshot_bytes_for_test(store.as_ref(), file);
     assert!(lantern_vector_format::pdf_content(&bytes).is_none());
     assert_eq!(lantern_vector_format::load(&bytes).unwrap().node_count(), s.doc().unwrap().doc.node_count());
 }
@@ -90,7 +90,7 @@ fn carried_font_copy() -> (Arc<MemoryStore>, lantern_vector_doc::NodeId) {
     doc.insert(Some(doc.layers[0].id), usize::MAX, Node::new(id, NodeKind::Text(Box::new(text)))).unwrap();
     let saved = s.execute("file.recovery.save", &json!({})).unwrap();
     let file = saved["saved"][0]["file"].as_str().unwrap();
-    let lean = lantern_vector_format::load(&store.read(&format!("{file}.vectorcraft")).unwrap()).unwrap();
+    let lean = lantern_vector_format::load(&snapshot_bytes_for_test(store.as_ref(), file)).unwrap();
     assert!(lean.images.is_empty(), "the font travels in the recovery store, not the document entry");
     drop(s);
     (store, id)
@@ -149,8 +149,8 @@ fn restored_recovery_copies_keep_the_original_pdf_preference() {
         s.execute("file.saveAs", &json!({"path": dir.file(&format!("original-{pdf}.vectorcraft")), "pdfCompatible": pdf})).unwrap();
         s.execute("shape.ellipse", &json!({"x": 80, "y": 20, "width": 20, "height": 20})).unwrap();
         let copied = s.execute("file.recovery.save", &json!({})).unwrap();
-        let file = format!("{}.vectorcraft", copied["saved"][0]["file"].as_str().unwrap());
-        assert!(lantern_vector_format::pdf_content(&store.read(&file).unwrap()).is_none());
+        let file = copied["saved"][0]["file"].as_str().unwrap();
+        assert!(lantern_vector_format::pdf_content(&snapshot_bytes_for_test(store.as_ref(), file)).is_none());
         drop(s);
         let mut s = relaunch(&store);
         assert_eq!(restored(s.execute("file.recovery.restore", &json!({})).unwrap()), 1);
@@ -191,8 +191,8 @@ fn recovery_save_writes_modified_documents_once() {
     assert_eq!(r["saved"].as_array().unwrap().len(), 1, "{r}");
     let area = s.recovery.own_area().unwrap().to_string();
     assert_eq!(r["saved"][0]["file"], format!("{area}/Untitled-1-1"));
-    assert_eq!(store.list().unwrap(), [format!("{area}/Untitled-1-1.json"), format!("{area}/Untitled-1-1.vectorcraft")]);
-    let doc = store.read(&format!("{area}/Untitled-1-1.vectorcraft")).unwrap();
+    assert_eq!(store.list().unwrap(), [format!("{area}/Untitled-1-1.snapshot-1"), format!("{area}/Untitled-1-1.vectorcraft")]);
+    let doc = snapshot_bytes_for_test(store.as_ref(), &format!("{area}/Untitled-1-1"));
     assert_eq!(lantern_vector_format::load(&doc).unwrap().node_count(), s.documents()[0].doc.node_count());
     // Unchanged since: nothing written again.
     let again = s.execute("file.recovery.save", &json!({})).unwrap();
@@ -1490,7 +1490,7 @@ fn discard_deletes_copies_left_behind_only() {
     let r = s.execute("file.recovery.discard", &json!({})).unwrap();
     assert_eq!(r["discarded"], json!([format!("{crashed}/Untitled-1-1")]));
     let mine = s.recovery.own_area().unwrap();
-    assert_eq!(store.list().unwrap(), [format!("{mine}/Untitled-1-1.json"), format!("{mine}/Untitled-1-1.vectorcraft")]);
+    assert_eq!(store.list().unwrap(), [format!("{mine}/Untitled-1-1.snapshot-1"), format!("{mine}/Untitled-1-1.vectorcraft")]);
 }
 
 #[test]
@@ -1507,7 +1507,7 @@ fn without_a_store_the_commands_say_where_to_set_one() {
     s.execute("shape.rectangle", &json!({"x": 0, "y": 0, "width": 5, "height": 5})).unwrap();
     s.execute("file.recovery.save", &json!({})).unwrap();
     let area = dir.join(s.recovery.own_area().unwrap());
-    assert!(area.join("Untitled-1-1.vectorcraft").is_file() && area.join("Untitled-1-1.json").is_file());
+    assert!(area.join("Untitled-1-1.vectorcraft").is_file() && area.join("Untitled-1-1.snapshot-1").is_file());
     s.execute("file.close", &json!({})).unwrap();
     assert!(!area.join("Untitled-1-1.vectorcraft").exists());
     let _ = std::fs::remove_dir_all(&dir);
@@ -1518,6 +1518,7 @@ fn without_a_store_the_commands_say_where_to_set_one() {
 struct Counting {
     inner: MemoryStore,
     written: std::sync::Mutex<Vec<(String, usize)>>,
+    failed_read: std::sync::Mutex<Option<String>>,
 }
 
 impl Counting {
@@ -1536,6 +1537,9 @@ impl RecoveryStore for Counting {
         self.inner.list()
     }
     fn read(&self, name: &str) -> std::result::Result<Vec<u8>, String> {
+        if self.failed_read.lock().unwrap().as_deref() == Some(name) {
+            return Err("temporary read failure".into());
+        }
         self.inner.read(name)
     }
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String> {
@@ -1579,7 +1583,7 @@ fn images_are_kept_apart_and_written_again_only_when_they_change() {
     assert_eq!(store.images_written().len(), 1);
     let area = s.recovery.own_area().unwrap().to_string();
     // The document entry doesn't hold the image.
-    let doc = store.read(&format!("{area}/Untitled-1-1.vectorcraft")).unwrap();
+    let doc = snapshot_bytes_for_test(store.as_ref(), &format!("{area}/Untitled-1-1"));
     assert!(lantern_vector_format::load(&doc).unwrap().images.is_empty());
     // An edit that leaves the image alone: the copy is written again, its image isn't.
     s.execute("shape.rectangle", &json!({"x": 10, "y": 10, "width": 50, "height": 20})).unwrap();
@@ -1700,29 +1704,29 @@ fn copies_from_before_images_were_kept_apart_still_restore() {
     assert_eq!(s.doc().unwrap().title(), "Untitled-1 [Recovered]");
 }
 
-/// A store whose app dies right after writing a copy's document entry: later writes fail, so the
-/// copy's details stay as the last interval left them.
-struct DiesAfterDocument {
+/// Reject writes after a configurable number of successful write steps.
+struct InterruptedStore {
     inner: Arc<MemoryStore>,
-    dead: std::sync::atomic::AtomicBool,
+    writes_left: std::sync::atomic::AtomicUsize,
+    unreadable: Option<String>,
 }
 
-impl RecoveryStore for DiesAfterDocument {
+impl RecoveryStore for InterruptedStore {
     fn list(&self) -> std::result::Result<Vec<String>, String> {
         self.inner.list()
     }
     fn read(&self, name: &str) -> std::result::Result<Vec<u8>, String> {
+        if self.unreadable.as_deref() == Some(name) {
+            return Err("temporary recovery read failure".into());
+        }
         self.inner.read(name)
     }
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String> {
-        if self.dead.load(std::sync::atomic::Ordering::Relaxed) {
+        use std::sync::atomic::Ordering::Relaxed;
+        if self.writes_left.fetch_update(Relaxed, Relaxed, |n| n.checked_sub(1)).is_err() {
             return Err("the app is gone".into());
         }
-        self.inner.write(name, bytes)?;
-        if name.ends_with(".vectorcraft") {
-            self.dead.store(true, std::sync::atomic::Ordering::Relaxed);
-        }
-        Ok(())
+        self.inner.write(name, bytes)
     }
     fn remove(&self, name: &str) -> std::result::Result<(), String> {
         self.inner.remove(name)
@@ -1803,47 +1807,69 @@ fn recovery_replies_leave_out_paths_outside_the_read_root() {
     assert_eq!(opened, files, "the documents keep their files");
 }
 
-/// A crash between writing a copy's document and its details restores the new document with
-/// every image, the one placed since the last copy too (and the first copy likewise).
 #[test]
-fn a_crash_between_a_copys_document_and_its_details_keeps_every_image() {
-    for first in [true, false] {
+fn a_crash_before_publication_preserves_the_old_image_under_the_same_key() {
+    // The three writes are the changed image, the next snapshot, and the manifest.
+    for writes_left in 0..=3 {
         let store = Arc::new(MemoryStore::default());
         let mut s = session_in(&store);
-        if !first {
-            place_png(&mut s, "red.png", crate::tests_links::RED);
-            s.execute("file.recovery.save", &json!({})).unwrap();
-        }
-        place_png(&mut s, "blue.png", crate::tests_links::BLUE);
+        place_png(&mut s, "red.png", crate::tests_links::RED);
+        s.execute("file.recovery.save", &json!({})).unwrap();
+        let before = images_of(&s);
+        let old_count = s.doc().unwrap().doc.node_count();
+        s.execute("shape.ellipse", &json!({"x": 80, "y": 20, "width": 20, "height": 20})).unwrap();
+        let blue = crate::tests_links::png(64, 48, crate::tests_links::BLUE);
+        let doc = Arc::make_mut(&mut s.doc_mut().unwrap().doc);
+        doc.images.values_mut().next().unwrap().bytes = Arc::new(blue);
+        let next_count = doc.node_count();
         let images = images_of(&s);
-        s.recovery.set_store(Arc::new(DiesAfterDocument { inner: store.clone(), dead: Default::default() }));
-        assert!(s.execute("file.recovery.save", &json!({})).is_err(), "the details weren't written");
+        s.recovery.set_store(Arc::new(InterruptedStore { inner: store.clone(), writes_left: writes_left.into(), unreadable: None }));
+        assert_eq!(s.execute("file.recovery.save", &json!({})).is_ok(), writes_left == 3);
         drop(s);
         let mut s = relaunch(&store);
-        assert_eq!(restored(s.execute("file.recovery.restore", &json!({})).unwrap()), 1, "first copy: {first}");
-        assert_eq!(images_of(&s), images, "first copy: {first}");
+        assert_eq!(restored(s.execute("file.recovery.restore", &json!({})).unwrap()), 1);
+        assert_eq!(images_of(&s), if writes_left == 3 { images } else { before });
+        assert_eq!(s.doc().unwrap().doc.node_count(), if writes_left == 3 { next_count } else { old_count });
     }
 }
 
-/// A crash between writing a copy's document and its details, after a script's command changed
-/// the document since the last copy, restores the document as one a script opened.
 #[test]
-fn a_crash_between_a_copys_document_and_its_details_keeps_a_scripts_change() {
+fn a_crash_before_publication_keeps_the_provenance_of_the_old_snapshot() {
     let store = Arc::new(MemoryStore::default());
     let mut s = session_in(&store);
     s.execute("file.recovery.save", &json!({})).unwrap();
+    let count = s.doc().unwrap().doc.node_count();
     let source = "vc.run('shape.ellipse', {x: 80, y: 20, width: 20, height: 20});";
     s.execute("script.run", &json!({"source": source, "name": "t.js"})).unwrap();
     assert!(s.doc().unwrap().by_script.is_some(), "the script's command changed the document");
-    let doc = lantern_vector_doc::Document::clone(&s.doc().unwrap().doc);
-    s.recovery.set_store(Arc::new(DiesAfterDocument { inner: store.clone(), dead: Default::default() }));
-    assert!(s.execute("file.recovery.save", &json!({})).is_err(), "the details weren't written");
+    s.recovery.set_store(Arc::new(InterruptedStore { inner: store.clone(), writes_left: 1.into(), unreadable: None }));
+    assert!(s.execute("file.recovery.save", &json!({})).is_err(), "the manifest wasn't written");
     drop(s);
     let mut s = relaunch(&store);
     assert_eq!(restored(s.execute("file.recovery.restore", &json!({})).unwrap()), 1);
-    let count = |d: &lantern_vector_doc::Document| d.layers.iter().map(|l| l.count()).sum::<usize>();
-    assert_eq!(count(&s.doc().unwrap().doc), count(&doc), "the new document is in");
-    assert!(s.doc().unwrap().by_script.is_some(), "restored as a document a script opened");
+    assert_eq!(s.doc().unwrap().doc.node_count(), count);
+    assert!(s.doc().unwrap().by_script.is_none());
+}
+
+#[test]
+fn sweeping_preserves_blobs_when_a_live_manifest_cannot_be_read() {
+    let store = Arc::new(MemoryStore::default());
+    let mut s = session_in(&store);
+    place_png(&mut s, "red.png", crate::tests_links::RED);
+    let saved = s.execute("file.recovery.save", &json!({})).unwrap();
+    let file = saved["saved"][0]["file"].as_str().unwrap();
+    let blob = store.list().unwrap().into_iter().find(|name| name.starts_with(&format!("{}/img-", file.split_once('/').unwrap().0))).unwrap();
+    let bytes = store.read(&blob).unwrap();
+
+    s.recovery.set_store(Arc::new(InterruptedStore {
+        inner: store.clone(),
+        writes_left: usize::MAX.into(),
+        unreadable: Some(format!("{file}.vectorcraft")),
+    }));
+    s.execute("file.new", &json!({"width": 200, "height": 100})).unwrap();
+    s.execute("shape.rectangle", &json!({"x": 10, "y": 10, "width": 50, "height": 20})).unwrap();
+    assert_eq!(s.execute("file.recovery.save", &json!({})).unwrap()["saved"].as_array().unwrap().len(), 1);
+    assert_eq!(store.read(&blob).unwrap(), bytes);
 }
 
 /// A crash while a restore moves a copy into the app's own area leaves no copy that a later
@@ -1857,7 +1883,7 @@ fn a_crash_while_a_copy_is_restored_keeps_a_scripts_change() {
     s.execute("file.recovery.save", &json!({})).unwrap();
     drop(s);
     let mut s = Session::new();
-    s.recovery.set_store(Arc::new(DiesAfterDocument { inner: store.clone(), dead: Default::default() }));
+    s.recovery.set_store(Arc::new(InterruptedStore { inner: store.clone(), writes_left: 1.into(), unreadable: None }));
     let _ = s.execute("file.recovery.restore", &json!({}));
     drop(s);
     let mut s = relaunch(&store);
@@ -1875,13 +1901,14 @@ fn a_copy_without_readable_details_restores_as_a_scripts_document() {
     let cases: [Option<&[u8]>; 3] = [Some(b"{ not json"), None, Some(b"{}")];
     for details in cases {
         let store = Arc::new(MemoryStore::default());
-        let mut s = session_in(&store);
-        let r = s.execute("file.recovery.save", &json!({})).unwrap();
-        let entry = format!("{}.json", r["saved"][0]["file"].as_str().unwrap());
+        let s = session_in(&store);
+        let bytes = lantern_vector_format::save_file(&s.doc().unwrap().doc);
         drop(s);
+        store.write("1-1/Old.vectorcraft", &bytes).unwrap();
+        let entry = "1-1/Old.json";
         match details {
-            Some(bytes) => store.write(&entry, bytes).unwrap(),
-            None => store.remove(&entry).unwrap(),
+            Some(bytes) => store.write(entry, bytes).unwrap(),
+            None => store.remove(entry).unwrap(),
         }
         let by_script = details != Some(b"{}".as_slice());
         for round in 1..=2 {

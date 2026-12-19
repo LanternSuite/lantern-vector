@@ -148,6 +148,7 @@ struct NativeOptions {
     include_linked: bool,
     embed_profiles: Option<bool>,
     pdf_compatible: Option<bool>,
+    previous_envelope: bool,
 }
 
 /// What [`save_options`] leaves to [`encode`] (rendering and encoding take time).
@@ -166,6 +167,7 @@ pub(super) fn save_options(cmd: &str, f: &Format, doc: &Document, p: &Value) -> 
         version: o.version.unwrap_or(lantern_vector_format::VERSION),
         include_linked: o.include_linked,
         precision: o.precision.map(|v| precision(cmd, &v)).transpose()?,
+        previous_envelope: o.previous_envelope,
         ..SaveOptions::default()
     };
     if o.embed_profiles.unwrap_or(true) {

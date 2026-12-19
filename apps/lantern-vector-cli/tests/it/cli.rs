@@ -28,7 +28,7 @@ fn approval_param_needs_the_start_up_flag(key: &str, value: Value) {
     let run = |extra: &[&str]| {
         Command::new(crate::bin())
             .env("LANTERN_VECTOR_CONFIG_DIR", &config)
-            .args(["run", "--commands", steps.to_str().unwrap()])
+            .args(["run", "--unrestricted", "--commands", steps.to_str().unwrap()])
             .args(extra)
             .output()
             .unwrap()
@@ -44,7 +44,7 @@ fn approval_param_needs_the_start_up_flag(key: &str, value: Value) {
     let mcp_install = |extra: &[&str]| -> Value {
         let mut child = Command::new(crate::bin())
             .env("LANTERN_VECTOR_CONFIG_DIR", &mcp_config)
-            .args(["mcp", "--headless"])
+            .args(["mcp", "--headless", "--unrestricted"])
             .args(extra)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -105,12 +105,30 @@ fn commands_prints_catalogue() {
 }
 
 #[test]
+fn run_confines_commands_files_and_output_to_cwd_unless_unrestricted() {
+    let cwd = empty_dir(tmp("run-confined"));
+    let outside = tmp("outside-run-commands.json");
+    let output = tmp("outside-run.svg");
+    std::fs::write(&outside, br#"[{"command":"file.new"}]"#).unwrap();
+    let invoke = |args: &[&str]| {
+        Command::new(crate::bin()).current_dir(&cwd).args(["run"]).args(args).output().unwrap()
+    };
+    assert!(invoke(&["--export", "inside.svg"]).status.success());
+    let read = invoke(&["--commands", outside.to_str().unwrap()]);
+    assert!(!read.status.success(), "outside commands file was read");
+    let write = invoke(&["--export", output.to_str().unwrap()]);
+    assert!(!write.status.success() && !output.exists(), "outside file was written");
+    assert!(invoke(&["--unrestricted", "--commands", outside.to_str().unwrap(), "--export", output.to_str().unwrap()]).status.success());
+    assert!(output.exists());
+}
+
+#[test]
 fn run_batch_exports() {
     let svg = tmp("batch.svg");
     let png = tmp("batch.png");
     let dc = tmp("batch.vectorcraft");
     let out = Command::new(crate::bin())
-        .args(["run", "--cmd", "file.new", "--params", r#"{"width":200,"height":100}"#])
+        .args(["run", "--unrestricted", "--cmd", "file.new", "--params", r#"{"width":200,"height":100}"#])
         .args(["--cmd", "shape.ellipse", "--params", r#"{"x":10,"y":10,"width":80,"height":60}"#])
         .args(["--cmd", "paint.setFill", "--params", r##"{"color":"#3366ff"}"##])
         .args(["--export", svg.to_str().unwrap(), "--export", png.to_str().unwrap(), "--export", dc.to_str().unwrap(), "--scale", "2"])
@@ -126,7 +144,7 @@ fn run_batch_exports() {
     assert_eq!(u32::from_be_bytes(png_bytes[16..20].try_into().unwrap()), 400);
 
     // Re-open the native file and inspect.
-    let out = Command::new(crate::bin()).args(["run", "--in", dc.to_str().unwrap(), "--cmd", "document.inspect"]).output().unwrap();
+    let out = Command::new(crate::bin()).args(["run", "--unrestricted", "--in", dc.to_str().unwrap(), "--cmd", "document.inspect"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let last: Value = serde_json::from_str(String::from_utf8(out.stdout).unwrap().lines().last().unwrap()).unwrap();
     assert_eq!(last["result"]["artboards"][0]["width"], 200.0);
@@ -148,7 +166,7 @@ fn scale_sizes_raster_exports_only() {
     ok(&["convert", svg, plain.to_str().unwrap()]);
     ok(&["convert", svg, scaled.to_str().unwrap(), "--scale", "2"]);
     assert!(std::fs::read(&scaled).unwrap() == std::fs::read(&plain).unwrap(), "convert --scale 2 changed the DXF");
-    ok(&["run", "--in", svg, "--export", scaled.to_str().unwrap(), "--export", png.to_str().unwrap(), "--scale", "2"]);
+    ok(&["run", "--unrestricted", "--in", svg, "--export", scaled.to_str().unwrap(), "--export", png.to_str().unwrap(), "--scale", "2"]);
     assert!(std::fs::read(&scaled).unwrap() == std::fs::read(&plain).unwrap(), "run --scale 2 changed the DXF");
     // 100 pt at scale 2 → 200 px (IHDR width).
     assert_eq!(std::fs::read(&png).unwrap()[16..20], 200u32.to_be_bytes());
@@ -156,11 +174,11 @@ fn scale_sizes_raster_exports_only() {
 
 #[test]
 fn run_reports_errors() {
-    let out = Command::new(crate::bin()).args(["run", "--cmd", "nope.nothing"]).output().unwrap();
+    let out = Command::new(crate::bin()).args(["run", "--unrestricted", "--cmd", "nope.nothing"]).output().unwrap();
     assert!(!out.status.success());
     let stderr = String::from_utf8_lossy(&out.stderr).to_string();
     assert!(stderr.contains("step 0 (nope.nothing)"), "{stderr}");
-    let out = Command::new(crate::bin()).args(["run", "--params", "{}"]).output().unwrap();
+    let out = Command::new(crate::bin()).args(["run", "--unrestricted", "--params", "{}"]).output().unwrap();
     assert!(!out.status.success());
 }
 
@@ -190,7 +208,7 @@ fn run_reads_steps_from_a_commands_file() {
     ]);
     std::fs::write(&steps, serde_json::to_string_pretty(&file).unwrap()).unwrap();
     let out = Command::new(crate::bin())
-        .args(["run", "--cmd", "file.new", "--params", r#"{"width":200,"height":100}"#, "--commands", steps.to_str().unwrap()])
+        .args(["run", "--unrestricted", "--cmd", "file.new", "--params", r#"{"width":200,"height":100}"#, "--commands", steps.to_str().unwrap()])
         .args(["--cmd", "document.node", "--params", r#"{"id":"$2.ids.0"}"#, "--export", svg.to_str().unwrap()])
         .output()
         .unwrap();
@@ -210,7 +228,7 @@ fn run_reads_steps_from_a_commands_file() {
 fn run_reads_json_lines_from_standard_input() {
     let svg = tmp("stdin.svg");
     let mut child = Command::new(crate::bin())
-        .args(["run", "--commands", "-", "--export", svg.to_str().unwrap()])
+        .args(["run", "--unrestricted", "--commands", "-", "--export", svg.to_str().unwrap()])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -239,7 +257,7 @@ fn run_refuses_malformed_commands_naming_the_step() {
     let bad = |name: &str, text: &[u8], wanted: &[&str]| {
         let path = tmp(name);
         std::fs::write(&path, text).unwrap();
-        let (e, printed) = fails(&["run", "--cmd", "file.new", "--commands", path.to_str().unwrap()]);
+        let (e, printed) = fails(&["run", "--unrestricted", "--cmd", "file.new", "--commands", path.to_str().unwrap()]);
         assert!(wanted.iter().all(|w| e.contains(w)), "{name}: {e}");
         assert_eq!(printed, 0, "{name}: nothing runs");
     };
@@ -258,21 +276,21 @@ fn run_refuses_malformed_commands_naming_the_step() {
     // Past 64 MiB (a sparse file: nothing is written).
     let huge = tmp("huge.json");
     std::fs::File::create(&huge).unwrap().set_len(64 * 1024 * 1024 + 1).unwrap();
-    let (e, _) = fails(&["run", "--commands", huge.to_str().unwrap()]);
+    let (e, _) = fails(&["run", "--unrestricted", "--commands", huge.to_str().unwrap()]);
     assert!(e.contains("more than 64 MiB"), "{e}");
-    let (e, _) = fails(&["run", "--commands", tmp("missing.json").to_str().unwrap()]);
+    let (e, _) = fails(&["run", "--unrestricted", "--commands", tmp("missing.json").to_str().unwrap()]);
     assert!(e.contains("missing.json"), "{e}");
     // `--params` sets the `--cmd` just before it, never a step of the file.
     let ok = tmp("ok.json");
     std::fs::write(&ok, br#"[{"command":"select.all"}]"#).unwrap();
-    let (e, _) = fails(&["run", "--cmd", "select.all", "--commands", ok.to_str().unwrap(), "--params", "{}"]);
+    let (e, _) = fails(&["run", "--unrestricted", "--cmd", "select.all", "--commands", ok.to_str().unwrap(), "--params", "{}"]);
     assert!(e.contains("--params must follow a --cmd"), "{e}");
-    let (e, _) = fails(&["run", "--commands", "-", "--commands", "-"]);
+    let (e, _) = fails(&["run", "--unrestricted", "--commands", "-", "--commands", "-"]);
     assert!(e.contains("standard input is read once"), "{e}");
     // A step that fails is named by its number, after the steps before it ran.
     let failing = tmp("failing.json");
     std::fs::write(&failing, br#"[{"command":"select.all"},{"command":"nope.nothing"}]"#).unwrap();
-    let (e, printed) = fails(&["run", "--cmd", "file.new", "--commands", failing.to_str().unwrap()]);
+    let (e, printed) = fails(&["run", "--unrestricted", "--cmd", "file.new", "--commands", failing.to_str().unwrap()]);
     assert!(e.contains("step 2 (nope.nothing)"), "{e}");
     assert_eq!(printed, 2);
 }
@@ -301,10 +319,10 @@ fn help_later_in_the_line_prints_the_usage() {
         &["mcp", "--headless", "--help"][..],
         &["mcp", "--headless", "-h"],
         &["mcp", "--connect", "127.0.0.1:1", "--help"],
-        &["run", "--cmd", "file.new", "--help"],
-        &["run", "--in", "missing.svg", "-h"],
-        &["run", "--commands", "missing.json", "--help"],
-        &["run", "--cmd", "file.new", "--params", "not json", "-h"],
+        &["run", "--unrestricted", "--cmd", "file.new", "--help"],
+        &["run", "--unrestricted", "--in", "missing.svg", "-h"],
+        &["run", "--unrestricted", "--commands", "missing.json", "--help"],
+        &["run", "--unrestricted", "--cmd", "file.new", "--params", "not json", "-h"],
         &["commands", "x", "-h"],
         &["convert", "missing.svg", "out.png", "--help"],
         &["convert", "missing.svg", "--scale", "2", "-h"],
@@ -327,7 +345,7 @@ fn help_later_in_the_line_prints_the_usage() {
 /// Further along the line, `-h` is the value of the option before it.
 #[test]
 fn help_as_an_option_value_goes_to_the_option() {
-    let out = Command::new(crate::bin()).args(["run", "--cmd", "-h"]).output().unwrap();
+    let out = Command::new(crate::bin()).args(["run", "--unrestricted", "--cmd", "-h"]).output().unwrap();
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(!out.status.success() && err.contains("lantern-vector-cli: step 0 (-h):") && out.stdout.is_empty(), "{err}");
     let out = Command::new(crate::bin()).args(["convert", "in.svg", "--range", "-h"]).output().unwrap();
@@ -338,7 +356,7 @@ fn help_as_an_option_value_goes_to_the_option() {
 #[test]
 fn mcp_headless_over_stdio() {
     let mut child =
-        Command::new(crate::bin()).args(["mcp", "--headless"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
+        Command::new(crate::bin()).args(["mcp", "--headless", "--unrestricted"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
     {
         let mut stdin = child.stdin.take().unwrap();
         for m in [
@@ -472,7 +490,7 @@ fn automation_roots(base: &std::path::Path) {
     fails(&["mcp", "--automation-write-root"], "needs a folder");
     fails(
         &["mcp", "--connect", "127.0.0.1:1", &format!("--automation-write-root={}", dir("out"))],
-        "a running app enforces its own roots: start it with `lantern-vector --control <port>",
+        "--connect requires --unrestricted",
     );
 
     let mut child = Command::new(crate::bin())
@@ -536,7 +554,7 @@ fn automation_roots(base: &std::path::Path) {
 fn mcp_protocol_over_stdio() {
     use std::io::{BufRead, BufReader};
     let mut child =
-        Command::new(crate::bin()).args(["mcp", "--headless"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        Command::new(crate::bin()).args(["mcp", "--headless", "--unrestricted"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     let mut stdin = child.stdin.take().unwrap();
     let mut lines = BufReader::new(child.stdout.take().unwrap()).lines();
     let mut notes = vec![];
@@ -733,14 +751,14 @@ fn run_with_a_closed_stdout_ends_quietly_and_finishes_the_batch() {
     let svg = tmp("closed-run.svg");
     let _ = std::fs::remove_file(&svg);
     let rect = r#"{"x":1,"y":1,"width":5,"height":5}"#;
-    let args = ["run", "--cmd", "document.json", "--cmd", "shape.rectangle", "--params", rect, "--export", svg.to_str().unwrap()];
+    let args = ["run", "--unrestricted", "--cmd", "document.json", "--cmd", "shape.rectangle", "--params", rect, "--export", svg.to_str().unwrap()];
     let mut child = Command::new(crate::bin()).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     drop(child.stdout.take());
     let out = child.wait_with_output().unwrap();
     let err = String::from_utf8_lossy(&out.stderr);
     assert!(out.status.success() && err.is_empty(), "{:?}: {err}", out.status);
     assert!(svg.is_file(), "the export after the closed reader still ran");
-    let out = Command::new(crate::bin()).args(["run", "--cmd", "not-a-command"]).stdout(Stdio::null()).output().unwrap();
+    let out = Command::new(crate::bin()).args(["run", "--unrestricted", "--cmd", "not-a-command"]).stdout(Stdio::null()).output().unwrap();
     assert!(!out.status.success());
 }
 
@@ -756,7 +774,7 @@ fn config_dir(name: &str) -> std::path::PathBuf {
 /// the result of each step.
 fn run_in(config: &std::path::Path, steps: &[(&str, Value)]) -> Vec<Value> {
     let mut cmd = Command::new(crate::bin());
-    cmd.arg("run").env("LANTERN_VECTOR_CONFIG_DIR", config).env_remove("LANTERN_VECTOR_NO_PREFS");
+    cmd.args(["run", "--unrestricted"]).env("LANTERN_VECTOR_CONFIG_DIR", config).env_remove("LANTERN_VECTOR_NO_PREFS");
     for (id, params) in steps {
         cmd.args(["--cmd", id, "--params", &params.to_string()]);
     }
@@ -827,7 +845,7 @@ fn saved_pdf_presets_and_loaded_profiles_survive_a_restart() {
 fn runs_without_preferences_remember_nothing() {
     let config = config_dir("noprefs");
     let out = Command::new(crate::bin())
-        .args(["run", "--cmd", "pdf.preset.save", "--params", r#"{"name":"Press"}"#])
+        .args(["run", "--unrestricted", "--cmd", "pdf.preset.save", "--params", r#"{"name":"Press"}"#])
         .env("LANTERN_VECTOR_CONFIG_DIR", &config)
         .env("LANTERN_VECTOR_NO_PREFS", "1")
         .output()
@@ -851,6 +869,6 @@ fn mcp_when_closed_and_the_deprecated_connect() {
     fails(&["mcp", "--when-closed", "later"], "--when-closed must be launch, headless or error");
     fails(&["mcp", "--when-closed", "launch", "--headless"], "--when-closed is for the open window");
     fails(&["mcp", "--when-closed=error", "--connect", "127.0.0.1:1"], "--when-closed is for the open window");
-    let err = fails(&["mcp", "--connect", "127.0.0.1:1"], "--connect is deprecated");
+    let err = fails(&["mcp", "--unrestricted", "--connect", "127.0.0.1:1"], "--connect is deprecated");
     assert!(err.contains("cannot connect") || err.contains("no control token"), "{err}");
 }

@@ -82,12 +82,26 @@ pub fn doc_tabs(app: &mut LanternVectorApp, ui: &mut Ui) {
         .filter_map(|w| {
             let d = app.session.documents().get(w.0)?;
             // The tab's modified mark shows unsaved changes, so its text has no `*`.
-            let whole = window_tab_title(app, w, d, false);
+            let mut whole = window_tab_title(app, w, d, false);
+            let mut name = view_tab_name(d, doc_windows::label(app, w), false);
+            let excluded = crate::recovery::excluded_from_recovery(app, d);
+            if excluded {
+                whole.insert_str(name.len(), " ⚠");
+                name.push_str(" ⚠");
+            }
+            let tooltip = excluded.then(|| {
+                let reason = crate::i18n::tr(app.ui_language(), "Turn off Data Recovery for complex documents");
+                format!("{whole}\n{reason}")
+            });
             let tab = if Some(w) == shown {
                 // The modified mark follows the document's name, before the view's zoom and mode.
-                DocumentTab::new(w, whole).name_len(view_tab_name(d, doc_windows::label(app, w), false).len())
+                let tab = DocumentTab::new(w, whole).name_len(name.len());
+                match tooltip {
+                    Some(tooltip) => tab.tooltip(tooltip),
+                    None => tab,
+                }
             } else {
-                DocumentTab::new(w, view_tab_name(d, doc_windows::label(app, w), false)).tooltip(whole)
+                DocumentTab::new(w, name).tooltip(tooltip.unwrap_or(whole))
             };
             Some(tab.modified(d.is_dirty()))
         })

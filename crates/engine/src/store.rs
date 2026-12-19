@@ -240,6 +240,15 @@ pub(crate) fn is_link_entry(m: &std::fs::Metadata) -> bool {
 /// its kind and bytes are read from that open file, so a link put at `path` after an earlier check
 /// is refused with [`NOT_PLAIN`] rather than read.
 pub(crate) fn read_capped_plain(path: &Path, max: u64) -> Result<Vec<u8>, String> {
+    let bytes = read_prefix_plain(path, max + 1)?;
+    if bytes.len() as u64 > max {
+        return Err(too_large(max));
+    }
+    Ok(bytes)
+}
+
+/// Read up to `max` bytes from a plain file without following a link at its final component.
+pub(crate) fn read_prefix_plain(path: &Path, max: u64) -> Result<Vec<u8>, String> {
     let file = open_no_link(path).map_err(|e| match std::fs::symlink_metadata(path) {
         Ok(m) if !m.file_type().is_file() || reparse_point(&m) => NOT_PLAIN.to_string(),
         _ => e.to_string(),
@@ -249,10 +258,7 @@ pub(crate) fn read_capped_plain(path: &Path, max: u64) -> Result<Vec<u8>, String
         return Err(NOT_PLAIN.to_string());
     }
     let mut bytes = vec![];
-    file.take(max + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
-    if bytes.len() as u64 > max {
-        return Err(too_large(max));
-    }
+    file.take(max).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
     Ok(bytes)
 }
 

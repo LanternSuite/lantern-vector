@@ -218,6 +218,53 @@ fn refused_multi_file_save_never_calls_the_writer() {
     let _ = std::fs::remove_dir_all(d);
 }
 
+#[test]
+fn saving_a_previous_extension_in_place_keeps_the_previous_envelope() {
+    let folder = dir("previous-native-envelope");
+    let legacy = path(&folder, "previous.vectorcraft");
+    let current = path(&folder, "current.lvector");
+    let mut s = session();
+    let fixture = lantern_vector_format::SaveOptions { previous_envelope: true, ..Default::default() };
+    std::fs::write(&legacy, lantern_vector_format::save_with(&s.doc().unwrap().doc, &fixture).unwrap()).unwrap();
+
+    let mut s = Session::new();
+    s.execute("document.open", &json!({"path": legacy})).unwrap();
+    rect(&mut s);
+    s.execute("document.save", &json!({"compress": false, "pdfCompatible": false})).unwrap();
+    let bytes = std::fs::read(&legacy).unwrap();
+    let envelope: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(envelope["format"], lantern_vector_format::PREVIOUS_EXTENSION);
+    assert_eq!(lantern_vector_format::load(&bytes).unwrap().node_count(), 1);
+    s.execute("file.saveAs", &json!({"path": current, "compress": false, "pdfCompatible": false})).unwrap();
+    let envelope: Value = serde_json::from_slice(&std::fs::read(&current).unwrap()).unwrap();
+    assert_eq!(envelope["format"], lantern_vector_format::EXTENSION);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+#[test]
+fn late_multi_file_save_errors_report_committed_and_pending_paths() {
+    let folder = dir("late-multi-file");
+    let path = path(&folder, "boards.lvector");
+    let mut s = Session::new();
+    s.execute("file.new", &json!({"width": 200, "height": 100, "artboards": 2})).unwrap();
+    let params = json!({"path": path, "separateArtboards": true, "pdfCompatible": false});
+    let plan = save_plan(&s, SaveMode::Save, &params).unwrap();
+    let job = crate::cmd::fileio::save_job(&mut s, plan).unwrap();
+    let mut writes = vec![];
+    let error = job.write(|p, _| {
+        writes.push(p.to_string());
+        if writes.len() == 2 {
+            return Err(EngineError::Other("injected write failure".into()));
+        }
+        Ok(())
+    }).unwrap_err().to_string();
+    let progress: Value = serde_json::from_str(error.split_once("Partial save: ").unwrap().1).unwrap();
+    assert_eq!(progress["committed"], json!([path]));
+    assert_eq!(progress["failed"], json!(writes[1]));
+    assert_eq!(progress["pending"].as_array().unwrap().len(), 1);
+    let _ = std::fs::remove_dir_all(folder);
+}
+
 /// A save of several files into a folder that may not be read fails as a write there fails, with
 /// READ_ONLY_LOCATION, and not because the files' real paths could not be compared.
 #[cfg(unix)]

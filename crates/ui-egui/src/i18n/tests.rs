@@ -184,6 +184,7 @@ const UI_STRINGS: &[(&str, &[&str])] = &[
         ],
     ),
     ("rearrange selected artboards", &["Rearrange…", "Selected Artboards: {n}"]),
+    ("update preferences", &["Check for Updates at Startup"]),
 ];
 
 #[test]

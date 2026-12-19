@@ -12,9 +12,9 @@ It has three ways to run:
 
 | Mode | How | What works |
 |---|---|---|
-| **Open window** | `lantern-vector-cli mcp` while the Lantern's *Settings › AI agents* switch lets agents use Lantern Vector (see [Agents in the open window](#agents-in-the-open-window)); `--automation-read-root` or `--automation-write-root` make it headless instead | Everything. Each tool call goes to the open Lantern Vector window, so you watch the app change live. |
-| **Headless** | `lantern-vector-cli mcp --headless` or with automation roots, or plain `mcp` while agents may not use the open window | An in-process engine session with a CPU renderer. Everything except the UI-only tools (`inspect_ui` or `ui_inspect`, `type_text`, `answer_dialog`, `open_panel`, `screenshot {window:true}` or `ui_screenshot`). |
-| **Remote** (deprecated) | `lantern-vector-cli mcp --connect 127.0.0.1:7979` (the app must run with `lantern-vector --control 7979` and `LANTERN_VECTOR_CONTROL_TOKEN`) | Everything, over the [control protocol](control-protocol.md). `--connect` prints a deprecation line and goes away in a later release. |
+| **Open window** | `lantern-vector-cli mcp --unrestricted` while the Lantern's *Settings › AI agents* switch lets agents use Lantern Vector (see [Agents in the open window](#agents-in-the-open-window)) | Each tool call goes to the open Lantern Vector window. The application's agent folders govern file access. |
+| **Headless** | `lantern-vector-cli mcp` confines reads and writes to the working directory. Automation root flags choose other folders. `mcp --headless --unrestricted` opts out of confinement. | An in-process engine session with a CPU renderer. UI-only tools require an open window. |
+| **Remote** (deprecated) | `lantern-vector-cli mcp --unrestricted --connect 127.0.0.1:7979` (the app must run with `lantern-vector --control 7979` and `LANTERN_VECTOR_CONTROL_TOKEN`) | Everything, over the [control protocol](control-protocol.md). `--connect` prints a deprecation line and goes away in a later release. |
 
 Logs go to stderr; stdout carries only protocol messages.
 
@@ -26,7 +26,7 @@ knows; Lantern Vector writes no client configuration of its own.
 
 While the switch names Lantern Vector, the open window serves its control channel on loopback and publishes
 `agent-connection.json` (port, process id, token file) in its settings folder; the token stays in
-`agent-control.token` there, readable by the user only. Plain `lantern-vector-cli mcp` reads that file before every tool
+`agent-control.token` there, readable by the user only. `lantern-vector-cli mcp --unrestricted` reads that file before every tool
 call and authenticates with the challenge handshake (the window proves it holds the token first; the token
 itself never crosses the wire). So no port or token goes into a client's configuration, the app may be
 opened after the MCP session started, and it may quit or restart while the session goes on. When the switch
@@ -37,12 +37,12 @@ Every file an agent's request opens or saves in the window stays inside the agen
 first used). A request outside them is refused, as with `--automation-read-root`. The person at the keyboard
 is not confined. The `agent_folders` tool tells the agent which folders it may use.
 
-While agents may use Lantern Vector but it is closed, Preferences › AI Integrations chooses what plain `mcp`
+While agents may use Lantern Vector but it is closed, Preferences › AI Integrations chooses what `mcp --unrestricted`
 does: open Lantern Vector and wait for it (the default), run the call in a session without a window confined to
 the agent folders, or answer with an error that asks to open Lantern Vector. `--when-closed
 launch|headless|error` overrides the choice for one server. A session that went headless stays headless, so
-documents don't move under the agent. While agents may not use Lantern Vector, plain `mcp` runs headless with
-only the folders given on its command line, as before. If no agent folder is set and the default folder cannot
+documents don't move under the agent. While agents may not use Lantern Vector, `mcp --unrestricted` runs headless.
+If no agent folder is set and the default folder cannot
 be created, a headless agent session has no file access. Its `agent_folders` response lists no folders.
 
 A UI-only tool returns the window-required message when the session is headless. This includes when the
@@ -107,7 +107,7 @@ cargo install --path apps/lantern-vector-cli --locked
 # POSIX shells, for Cargo's default install location:
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 lantern-vector-cli --help
-claude mcp add lantern-vector -- lantern-vector-cli mcp
+claude mcp add lantern-vector -- lantern-vector-cli mcp --unrestricted
 # or always without a window:
 claude mcp add lantern-vector-headless -- lantern-vector-cli mcp --headless
 ```
@@ -154,7 +154,7 @@ claude mcp add lantern-vector -- "$env:LOCALAPPDATA\Programs\Lantern\Lantern Vec
 # macOS, Lantern Vector in /Applications (the default; put your own path to Lantern Vector.app otherwise)
 claude mcp add lantern-vector -- "/Applications/Lantern Vector.app/Contents/MacOS/lantern-vector-cli" mcp
 # Linux, or macOS with the CLI unzipped onto PATH
-claude mcp add lantern-vector -- lantern-vector-cli mcp
+claude mcp add lantern-vector -- lantern-vector-cli mcp --unrestricted
 ```
 
 For a live session, turn on *Settings › AI agents* in the Lantern and open Lantern Vector as usual (Dock,
@@ -373,7 +373,8 @@ the suite) keep the agent to the folders you give it:
   counts once.
 - Read and write access are separate. Give the same folder to both flags for both; a kind left out grants none
   of its access (with only `--automation-read-root`, nothing can be written to disk, though `export` and
-  the save commands without a path still return the bytes). Without either flag nothing changes.
+  the save commands without a path still return the bytes). By default both roots are the working
+  directory. Use `--unrestricted` by itself to opt out.
 - A path is made absolute against the server's working directory, then its links are followed: a file
   (or folder) link that leads out of a root is outside it. For a file that doesn't exist yet, its nearest
   existing folder's links are followed and the rest must be plain names, so `..` below a folder that

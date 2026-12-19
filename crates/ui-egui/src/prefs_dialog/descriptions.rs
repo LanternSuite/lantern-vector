@@ -23,6 +23,7 @@ pub(crate) const DESCRIPTIONS: &[(&str, &str)] = &[
         "runStartupScripts",
         "Runs the scripts in the Startup Scripts folder when Lantern Vector starts and before each script from File › Scripts; not in Safe Mode.",
     ),
+    ("checkForUpdatesAtStartup", "Checks online for a new release when the stable desktop app starts."),
     ("antiAliasedArtwork", "Smooths the edges of artwork on the canvas."),
     (
         "selectSameTintPercent",

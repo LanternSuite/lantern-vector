@@ -290,6 +290,10 @@ thread_local! {
 
 pub(crate) const READ_TOO_LARGE: &str = "File exceeds scoped read limit";
 
+/// Maximum encoded size for files read into a single in-memory buffer.
+#[cfg(not(target_arch = "wasm32"))]
+pub const MAX_BUFFERED_FILE_BYTES: usize = 512 << 20;
+
 pub(crate) fn with_read_limit<T>(max: usize, f: impl FnOnce() -> T) -> T {
     struct Restore(Option<usize>);
     impl Drop for Restore {
@@ -321,14 +325,14 @@ pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     // (`with_read_limit`) at most its own count, whichever is smaller.
     let script = crate::file_access::in_script_command().then_some(SCRIPT_OPEN_MAX_BYTES);
     let scoped = READ_LIMIT.with(std::cell::Cell::get);
-    let Some(cap) = [script, scoped].into_iter().flatten().min() else {
-        return std::fs::read(path).map_err(|e| EngineError::Other(format!("{path}: {e}")));
-    };
+    let cap = script.into_iter().chain(scoped).fold(MAX_BUFFERED_FILE_BYTES, usize::min);
     let too_large = |bytes: u64| {
         if script.is_some_and(|max| bytes > max as u64) {
             Some(EngineError::Other(format!("{path}: {SCRIPT_OPEN_TOO_LARGE}")))
         } else if scoped.is_some_and(|max| bytes > max as u64) {
             Some(EngineError::Other(READ_TOO_LARGE.into()))
+        } else if bytes > MAX_BUFFERED_FILE_BYTES as u64 {
+            Some(EngineError::Other(format!("{path}: file exceeds 512 MiB")))
         } else {
             None
         }

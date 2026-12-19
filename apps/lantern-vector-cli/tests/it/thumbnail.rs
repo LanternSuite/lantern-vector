@@ -26,7 +26,7 @@ fn document(dir: &Path, name: &str, width: u32, height: u32) -> PathBuf {
 fn save(dir: &Path, name: &str, width: u32, height: u32, steps: &[&str]) -> PathBuf {
     let path = dir.join(name);
     let size = format!(r#"{{"width":{width},"height":{height}}}"#);
-    let mut args = vec!["run", "--cmd", "file.new", "--params", &size];
+    let mut args = vec!["run", "--unrestricted", "--cmd", "file.new", "--params", &size];
     args.extend_from_slice(steps);
     args.extend(["--export", path.to_str().unwrap()]);
     let out = cli(&args);

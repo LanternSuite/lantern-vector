@@ -67,6 +67,21 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     write_atomic_with(path, |f| f.write_all(bytes))
 }
 
+/// Publish an entry by rename, leaving the existing entry intact if rename is refused.
+pub fn write_replace_only(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let tmp = temp_path(path)?;
+    let mut file = create_private(&tmp)?;
+    let result = file.write_all(bytes).and_then(|()| sync_file(&file)).and_then(|()| not_cancelled());
+    drop(file);
+    match result.and_then(|()| std::fs::rename(&tmp, path)) {
+        Ok(()) => sync_written_parent(path),
+        Err(e) => {
+            let _ = std::fs::remove_file(&tmp);
+            Err(e)
+        }
+    }
+}
+
 /// This function writes `path` atomically with `fill`, which writes content into a temporary file.
 /// A failure from `fill`, flushing that file, or cancellation ([`lantern_vector_doc::cancel`]) leaves `path` unchanged.
 /// Cleanup attempts to remove the temporary file and ignores removal errors.

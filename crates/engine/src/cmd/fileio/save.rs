@@ -18,7 +18,7 @@ use super::{
     ARTBOARD_PARAMS, ArtboardPick, Encoded, Format, Loaded, encode_all, file_stem, format, format_for_name, load, read_file, with_compression_pref,
     write_encoded,
 };
-use crate::{DocState, Prefs};
+use crate::{DocState, EngineError, Prefs};
 
 /// The formats Save As offers, in menu order (append-only). The other writable formats are exports:
 /// they never become the document's own file.
@@ -943,6 +943,14 @@ fn job_for_stamped(s: &Session, st: &DocState, plan: SavePlan, stamped: Option<i
     if matches!(plan.format.id, "vectorcraft" | "template") {
         // Not remembered with the options: the preference decides each time it isn't given.
         params = with_compression_pref(&s.prefs, &params);
+        // Keep files written under a pre-rename name readable with the pre-rename envelope.
+        let previous = plan.path.as_deref().is_some_and(|path| {
+            let ext = super::extension(path);
+            matches!(ext.as_str(), lantern_vector_format::PREVIOUS_EXTENSION | lantern_vector_format::LEGACY_EXTENSION | "vctemplate")
+        });
+        if previous {
+            params["previousEnvelope"] = json!(true);
+        }
         super::native::save_options(cmd, plan.format, &doc, &params).map_err(|e| named_for_save(cmd, e))?;
     }
     let boards = separate_boards(cmd, plan.format, &doc, &params)?;
@@ -1110,11 +1118,25 @@ impl SaveJob {
             }
         }
         for (i, (p, bytes)) in files.iter().enumerate() {
-            if i == 0 {
-                write(p, bytes)?;
+            let result = if i == 0 {
+                write(p, bytes)
             } else {
                 // Once a file is in place, a Cancel no longer stops the save: the set is written whole.
-                crate::cancel::scope(&crate::cancel::CancelToken::new(), None, || write(p, bytes))?;
+                crate::cancel::scope(&crate::cancel::CancelToken::new(), None, || write(p, bytes))
+            };
+            if let Err(error) = result {
+                if i == 0 {
+                    return Err(error);
+                }
+                let name = |(path, _): &(String, std::borrow::Cow<'_, [u8]>)| {
+                    if self.redact_paths { super::file_name(path) } else { path.clone() }
+                };
+                let progress = json!({
+                    "committed": files[..i].iter().map(&name).collect::<Vec<_>>(),
+                    "failed": name(&files[i]),
+                    "pending": files[i + 1..].iter().map(&name).collect::<Vec<_>>(),
+                });
+                return Err(EngineError::Other(format!("{error}. Partial save: {progress}")));
             }
         }
         let bytes = files.first().map_or(0, |f| f.1.len());
