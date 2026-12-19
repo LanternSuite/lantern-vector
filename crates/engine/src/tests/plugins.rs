@@ -7952,8 +7952,8 @@ fn removing_a_plugin_drops_its_settings_from_memory() {
 }
 
 /// The cache's total stays in memory while the cache folder keeps its time; a write and a clear
-/// update it, and removing an entry drops it. A file whose length changes behind the storage leaves
-/// the folder's time alone, so the total it reports shows that it did not list the folder.
+/// update it, and removing an entry drops it. Changing a file's length while preserving the
+/// folder's time makes the reported total reveal whether the storage listed the folder.
 #[test]
 fn plugin_cache_total_is_kept_and_follows_writes_removals_and_clears() {
     use lantern_vector_plugins::storage::Meter;
@@ -7963,18 +7963,40 @@ fn plugin_cache_total_is_kept_and_follows_writes_removals_and_clears() {
     let (st, file) = storage_in(&mut s, &folder, id);
     let cache = file.parent().unwrap().join("cache");
     let m = &mut Meter::unlimited();
-    let grow = |name: &str, len: u64| std::fs::File::options().write(true).open(cache.join(name)).unwrap().set_len(len).unwrap();
+    let cache_stamp = || std::fs::symlink_metadata(&cache).unwrap().modified().unwrap();
+    let resize_without_changing_cache_stamp = |name: &str, len: u64| {
+        let stamp = cache_stamp();
+        let entry = cache.join(name);
+        std::fs::File::options().write(true).open(&entry).unwrap().set_len(len).unwrap();
+        assert_eq!(std::fs::symlink_metadata(&entry).unwrap().len(), len);
+        // Cache validity depends on the folder's time. Keep it fixed even on filesystems that
+        // update it when an existing entry changes size.
+        if cache_stamp() != stamp {
+            let mut open = std::fs::File::options();
+            #[cfg(not(windows))]
+            open.read(true);
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::OpenOptionsExt;
+                const FILE_WRITE_ATTRIBUTES: u32 = 0x0100;
+                const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+                open.access_mode(FILE_WRITE_ATTRIBUTES).custom_flags(FILE_FLAG_BACKUP_SEMANTICS);
+            }
+            open.open(&cache).unwrap().set_modified(stamp).unwrap();
+        }
+        assert_eq!(cache_stamp(), stamp, "resizing {name} must preserve the cache folder's stamp");
+    };
 
     st.set_cache_entry("tile", b"abc", m).unwrap();
-    grow("tile.bin", 10);
+    resize_without_changing_cache_stamp("tile.bin", 10);
     assert_eq!(st.cache_bytes(), 3, "the write set the total");
     // A write lists the folder for its caps, and starts from what it finds.
     st.set_cache_entry("more", b"12345", m).unwrap();
-    grow("more.bin", 5);
+    resize_without_changing_cache_stamp("more.bin", 7);
     assert_eq!(st.cache_bytes(), 15);
     assert!(st.remove_cache_entry("more").unwrap());
     assert_eq!(st.cache_bytes(), 10, "after a removal the total comes from the folder");
-    grow("tile.bin", 20);
+    resize_without_changing_cache_stamp("tile.bin", 20);
     assert_eq!(st.cache_bytes(), 10, "and is kept again");
     assert_eq!(st.clear_cache().unwrap(), 20);
     assert_eq!(st.cache_bytes(), 0);

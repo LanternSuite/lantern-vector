@@ -972,26 +972,38 @@ fn with_save_extension(path: &str, f: &Format, mode: SaveMode) -> String {
     if fileio::format_for_name(path).is_some_and(|g| !formats.contains(&g.id)) {
         return std::path::Path::new(path).with_extension(f.extensions[0]).to_string_lossy().into_owned();
     }
-    if (lantern_vector_format::is_native_ext(&has) && has != lantern_vector_format::EXTENSION) || has == "vctemplate" {
-        let ext = fileio::format(&has).map_or(f.extensions[0], |g| g.extensions[0]);
+    let ext = canonical_native_extension(&has);
+    if ext != has.as_str() {
         return std::path::Path::new(path).with_extension(ext).to_string_lossy().into_owned();
     }
     with_extension(path, f.extensions[0], |g| formats.contains(&g.id))
 }
 
+/// The current extension for a native document or template suffix.
+fn canonical_native_extension(ext: &str) -> &str {
+    if lantern_vector_format::is_native_ext(ext) {
+        lantern_vector_format::EXTENSION
+    } else if lantern_vector_format::TEMPLATE_EXTENSIONS.contains(&ext) {
+        lantern_vector_format::TEMPLATE_EXTENSIONS[0]
+    } else {
+        ext
+    }
+}
+
 /// [`with_save_extension`] for a save panel that reports the file type picked in it (`picked`,
 /// that type's extension; the XDG portal's panel on Linux and the BSDs), which then takes `f`'s
-/// place. A path that still ends in the extension of the name the panel suggested (`suggested`),
-/// in any letter case, gets the picked type's extension instead, unless that extension is one of
-/// the picked type's; such a path stays as typed. Without a picked type, or with one the panel did not
-/// offer, [`with_save_extension`] with `f`.
+/// place. A path that ends in the suggested name's extension (any letter case or a legacy native
+/// extension for the same format) gets the picked type's extension if it belongs to a different
+/// type. Without a picked type, or with one the panel did not offer, [`with_save_extension`] with `f`.
 fn with_picked_type(path: &str, suggested: &str, picked: Option<&str>, f: &Format, mode: SaveMode) -> String {
     let formats = if mode == SaveMode::Template { TEMPLATE_FORMATS } else { SAVE_FORMATS };
     let Some(g) = picked.and_then(fileio::format).filter(|g| formats.contains(&g.id)) else {
         return with_save_extension(path, f, mode);
     };
-    let has = fileio::extension(path);
-    if !has.is_empty() && has == fileio::extension(suggested) && !g.extensions.contains(&has.as_str()) {
+    let typed_ext = fileio::extension(path);
+    let suggested_ext = fileio::extension(suggested);
+    let typed_ext = canonical_native_extension(&typed_ext);
+    if !typed_ext.is_empty() && typed_ext == canonical_native_extension(&suggested_ext) && !g.extensions.contains(&typed_ext) {
         return std::path::Path::new(path).with_extension(g.extensions[0]).to_string_lossy().into_owned();
     }
     with_save_extension(path, g, mode)

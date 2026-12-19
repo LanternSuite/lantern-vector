@@ -1985,7 +1985,7 @@ struct KeptSettings {
 /// The bytes of the cache entries, and the cache folder's stamp when they were added up.
 #[derive(Clone, Copy)]
 struct KeptCache {
-    stamp: Option<SystemTime>,
+    stamp: SystemTime,
     bytes: u64,
 }
 
@@ -2276,9 +2276,11 @@ impl Storage for PluginStorage {
         meter.take(value.len() as u64)?;
         std::fs::create_dir_all(self.cache_dir()).map_err(|e| io(&e))?;
         self.no_links(&path)?;
+        let mut kept = self.kept();
+        // The writer can report an error after changing the destination.
+        kept.cache = None;
         write_atomic(&path, value).map_err(|e| io(&e))?;
-        let stamp = folder_stamp(&self.cache_dir());
-        self.kept().cache = stamp.map(|_| KeptCache { stamp, bytes: total });
+        kept.cache = folder_stamp(&self.cache_dir()).map(|stamp| KeptCache { stamp, bytes: total });
         Ok(())
     }
 
@@ -2304,6 +2306,9 @@ impl Storage for PluginStorage {
         self.open()?;
         let dir = self.cache_dir();
         self.no_links(&dir)?;
+        let mut kept = self.kept();
+        // An error partway through clearing can leave some entries removed.
+        kept.cache = None;
         let entries = match std::fs::read_dir(&dir) {
             Ok(entries) => entries,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(0),
@@ -2321,21 +2326,24 @@ impl Storage for PluginStorage {
                 freed = freed.saturating_add(m.len());
             }
         }
-        self.kept().cache = Some(KeptCache { stamp: folder_stamp(&dir), bytes: 0 });
+        kept.cache = folder_stamp(&dir).map(|stamp| KeptCache { stamp, bytes: 0 });
         Ok(freed)
     }
 
     fn cache_bytes(&self) -> u64 {
+        let _held = PLUGIN_DATA_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         if self.open().is_err() {
             return 0;
         }
         let stamp = folder_stamp(&self.cache_dir());
-        if let Some(kept) = self.kept().cache.filter(|k| k.stamp == stamp) {
-            return kept.bytes;
+        let mut kept = self.kept();
+        if let Some(cache) = kept.cache.filter(|k| Some(k.stamp) == stamp) {
+            return cache.bytes;
         }
+        kept.cache = None;
         let Ok((files, _)) = self.cache_files() else { return 0 };
         let bytes = sum_sizes(&files);
-        self.kept().cache = Some(KeptCache { stamp, bytes });
+        kept.cache = stamp.map(|stamp| KeptCache { stamp, bytes });
         bytes
     }
 }
