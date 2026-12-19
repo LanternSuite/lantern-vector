@@ -376,9 +376,10 @@ fn the_recovery_dialog_installs_the_document_after_the_worker_finishes() {
     crashed.run("file.recovery.save", json!({})).unwrap();
     drop(crashed);
 
-    let (mut app, _) = launched(&store);
+    let mut app = launch(&store);
     crate::tests_background::threaded(&mut app);
     app.services.write_shared = Some(Arc::new(|_: &str, _: &[u8]| Ok(())));
+    recovery::frame(&mut app, 0.0);
     frame(&mut app);
     answer::<RecoveryDialog>(&mut app, None);
     assert!(app.session.documents().is_empty());

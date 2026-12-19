@@ -27,6 +27,9 @@ use crate::file_asks::{self, Owner};
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) type Done = Box<dyn FnOnce(&mut LanternVectorApp, Result<Value, String>)>;
 
+#[cfg(not(target_arch = "wasm32"))]
+type QueuedSave = Box<dyn FnOnce(&mut LanternVectorApp)>;
+
 /// What [`pump`] needs to go on with a document's save once its flow answers.
 #[cfg(not(target_arch = "wasm32"))]
 struct SaveDone {
@@ -91,6 +94,8 @@ pub(crate) struct Saves {
     pub(crate) replace_files_ok: Vec<String>,
     #[cfg(not(target_arch = "wasm32"))]
     done: HashMap<u64, SaveDone>,
+    #[cfg(not(target_arch = "wasm32"))]
+    queued: Vec<(u64, QueuedSave)>,
 }
 
 impl Saves {
@@ -115,6 +120,8 @@ impl Saves {
             replace_files_ok: Vec::new(),
             #[cfg(not(target_arch = "wasm32"))]
             done: HashMap::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            queued: Vec::new(),
         }
     }
 
@@ -153,7 +160,7 @@ impl Saves {
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn checks_pending(app: &LanternVectorApp) -> bool {
     // A save waiting for a dialog or a gesture goes on in the frame after the one that ends it ([`after_ui`]).
-    app.saves.checks.keys().any(|uid| !held(app, *uid))
+    app.saves.checks.keys().chain(app.saves.queued.iter().map(|(uid, _)| uid)).any(|uid| !held(app, *uid))
 }
 
 /// Whether document `uid`'s save has to wait: the document shows a dialog's preview or a drag not
@@ -177,7 +184,7 @@ fn held(app: &LanternVectorApp, uid: u64) -> bool {
 /// Whether document `uid`'s save waits for the comparison of its file.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn checking(app: &LanternVectorApp, uid: u64) -> bool {
-    app.saves.checks.contains_key(&uid)
+    app.saves.checks.contains_key(&uid) || app.saves.queued.iter().any(|(queued, _)| *queued == uid)
 }
 
 /// The web has no file comparisons.
@@ -190,7 +197,7 @@ pub(crate) fn checking(_: &LanternVectorApp, _: u64) -> bool {
 /// waited for: the dialog pumps and the canvas run after [`pump`], so nothing else would.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn after_ui(app: &mut LanternVectorApp, ctx: &egui::Context) {
-    if app.saves.held && app.saves.checks.keys().any(|uid| !held(app, *uid)) {
+    if app.saves.held && checks_pending(app) {
         app.saves.held = false;
         ctx.request_repaint();
     }
@@ -257,6 +264,14 @@ pub(crate) fn allow_replacing(app: &mut LanternVectorApp, files: &[String]) {
 /// closed is cancelled and forgotten. Closed documents' digest state is dropped on every pass.
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn pump(app: &mut LanternVectorApp, _ctx: &egui::Context) {
+    for (uid, resume) in std::mem::take(&mut app.saves.queued) {
+        if held(app, uid) {
+            app.saves.held = true;
+            app.saves.queued.push((uid, resume));
+        } else {
+            resume(app);
+        }
+    }
     let busy: Vec<u64> = app.saves.flows.iter().filter(|(_, f)| f.is_busy()).map(|(uid, _)| *uid).collect();
     for uid in busy {
         if !app.session.documents().iter().any(|d| d.uid == uid) {
@@ -1040,6 +1055,11 @@ pub(crate) fn save_current(app: &mut LanternVectorApp, p: &Value) -> Result<Valu
 pub(super) fn save_current_in(app: &mut LanternVectorApp, p: &Value, folder: Option<String>) -> Result<Value, String> {
     remember_view(app);
     let first = plan(app, SaveMode::Save, &acknowledged(p))?;
+    let uid = app.session.active().ok_or("no document")?.uid;
+    if let Some(job) = last_document_job(app, uid) {
+        let params = p.clone();
+        return Ok(queue_save(app, uid, job, move |app| save_current_in(app, &params, folder)));
+    }
     let own = !app.automation_asked()
         && !is_web(app)
         && p.get("path").is_none_or(Value::is_null)
@@ -1101,6 +1121,15 @@ pub(super) fn save_suggesting(
     remember_view(app);
     // Writing over the file the document was read from is asked about here, not refused.
     let first = plan(app, mode, &acknowledged(p))?;
+    if let Some(uid) = app.session.active().map(|doc| doc.uid)
+        && let Some(job) = last_document_job(app, uid)
+    {
+        let params = p.clone();
+        let suggestion = suggestion.map(|(name, directory)| (name.to_string(), directory));
+        return Ok(queue_save(app, uid, job, move |app| {
+            save_suggesting(app, mode, &params, ask_options, suggestion.as_ref().map(|(name, dir)| (name.as_str(), dir.clone())))
+        }));
+    }
     let ask = ask_options && !has_options(p);
     if let Some(path) = first.path.clone() {
         if let Some(r) = ask_before_losing(app, &path, save_command(mode), p) {
@@ -1388,7 +1417,7 @@ fn queue_save(
 ) -> Value {
     let scope = ScopeHandle::capture();
     let automated = app.automation_asked();
-    background::after(app, job, move |app, _| {
+    let resume = move |app: &mut LanternVectorApp| {
         let Some(index) = app.session.documents().iter().position(|doc| doc.uid == uid) else { return };
         let result = scope.run(|| {
             file_asks::as_automated(app, automated, |app| {
@@ -1401,6 +1430,15 @@ fn queue_save(
         if let Err(error) = result {
             app.status(error);
         }
+    };
+    background::after(app, job, move |app, _| {
+        #[cfg(not(target_arch = "wasm32"))]
+        if held(app, uid) {
+            app.saves.held = true;
+            app.saves.queued.push((uid, Box::new(resume)));
+            return;
+        }
+        resume(app);
     });
     json!({ "pending": "saveInProgress" })
 }
@@ -1420,11 +1458,14 @@ fn write_plan(
     retry: Option<super::read_only_save::Retry>,
 ) -> Result<Value, String> {
     let uid = app.session.active().ok_or("no document")?.uid;
-    // Saves of one document finish in order.
+    // A picker or changed-on-disk comparison can finish while another save is running.
     if plan.path.is_some()
         && let Some(job) = last_document_job(app, uid)
     {
-        return Ok(queue_save(app, uid, job, move |app| write_plan(app, plan, again, retry)));
+        return Ok(queue_save(app, uid, job, move |app| {
+            let updated = fileio::save_plan(&app.session, plan.mode, &again.1).map_err(|e| e.to_string())?;
+            write_plan(app, updated, again, retry)
+        }));
     }
     let refused = plan.path.clone().unwrap_or_else(|| plan.name.clone());
     // Refused before writing (#4933): told as a failed write is, in the reason's own words.

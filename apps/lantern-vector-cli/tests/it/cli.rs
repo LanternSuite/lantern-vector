@@ -91,6 +91,11 @@ fn plugin_grants_need_the_start_up_flag() {
         assert!(!out.status.success(), "{flag}");
         assert!(String::from_utf8_lossy(&out.stderr).contains("--allow-plugin-grants can't be used with"), "{flag}");
     }
+    for subcommand in ["run", "mcp"] {
+        let out = Command::new(crate::bin()).args([subcommand, "--allow-plugin-grants"]).stdin(Stdio::null()).output().unwrap();
+        assert!(!out.status.success(), "{subcommand}");
+        assert!(String::from_utf8_lossy(&out.stderr).contains("--allow-plugin-grants requires --unrestricted"), "{subcommand}");
+    }
     let usage = Command::new(crate::bin()).arg("help").output().unwrap();
     assert!(String::from_utf8_lossy(&usage.stdout).contains("--allow-plugin-grants lets plugin.install's grant and allowHeavy take effect"));
 }

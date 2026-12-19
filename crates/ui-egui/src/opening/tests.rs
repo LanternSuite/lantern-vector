@@ -45,16 +45,16 @@ fn background_pdf_open_returns_the_import_offer_with_the_original_buffer() {
     let dir = crate::tests_folder::Folder::new("ui-opening-pdf-probe");
     let path = dir.file("pages.pdf", &bytes);
     let read = std::sync::Arc::new(|path: &str| std::fs::read(path).map_err(|e| e.to_string()));
-    let mut app = crate::testing::windowed(LanternVectorApp::new(Session::new(), Services::default()));
+    let mut app = LanternVectorApp::new(Session::new(), Services::default());
     crate::tests_background::threaded(&mut app);
     start_path(&mut app, &path, read, json!({}), false);
     let result = app.opening.pending[0].done.recv_timeout(crate::testing::WAIT_TIMEOUT).unwrap();
-    let Ok(Opened::NeedsUi { bytes: worker_bytes, pdf: Some(offer), .. }) = result else {
+    let Ok(Opened::NeedsUi { bytes: worker_bytes, pdf: Some(offer), params }) = result else {
         panic!("the worker should identify a multipage PDF import");
     };
     assert_eq!(worker_bytes, bytes);
     let (tx, done) = channel();
-    assert!(tx.send(Ok(Opened::NeedsUi { bytes: worker_bytes, params: json!({}), pdf: Some(offer) })).is_ok());
+    assert!(tx.send(Ok(Opened::NeedsUi { bytes: worker_bytes, params, pdf: Some(offer) })).is_ok());
     app.opening.pending[0].done = done;
     poll(&mut app);
     assert!(open_dialogs(&app).iter().any(|dialog| dialog.key.as_deref() == Some("importPdf")));

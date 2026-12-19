@@ -132,8 +132,8 @@ USAGE:
       --cmd and --export steps: a JSON array of {\"command\": ID, \"params\": {...}} (or \"id\" for
       \"command\"), or one such object per line (JSON Lines), at most 64 MiB and 100000 steps.
       Errors name the step, counting from 0 as \"$N\" references do.
-      --allow-plugin-grants requires --unrestricted and lets plugin.install's grant and allowHeavy take effect in this run, as
-      for mcp.
+      --allow-plugin-grants lets plugin.install's grant and allowHeavy take effect in this run.
+      It requires --unrestricted, as for mcp.
 
   lantern-vector-cli commands
       Print the command catalogue as JSON.
@@ -352,10 +352,9 @@ fn automation_roots(
     AutomationRoots::new(&read, &write)
 }
 
-/// `mcp`: the open Lantern Vector window while the person lets agents use it (the Lantern's
-/// switch), found through its connection file on every tool call, otherwise a headless session
-/// (`lantern_vector_mcp::agents`). `--headless`, the automation roots, `--allow-plugin-grants` and
-/// `--safe-mode` (`safe_mode`: a running app loads its own plug-ins) always run headless.
+/// `mcp`: a confined headless session by default. With `--unrestricted`, discover the open
+/// window on each call while the person lets agents use it (`lantern_vector_mcp::agents`).
+/// `--headless`, `--allow-plugin-grants` and `--safe-mode` always run headless.
 /// `--connect ADDR` drives an app started with `lantern-vector --control PORT` (deprecated).
 fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
     if help_requested(args, &["--connect", "--when-closed", "--automation-read-root", "--automation-write-root"]) {
@@ -404,7 +403,7 @@ fn mcp(args: &[String], safe_mode: bool) -> Result<(), String> {
         Some(choice) => {
             let parsed = WhenAppClosed::parse(choice).ok_or_else(|| format!("--when-closed must be launch, headless or error, not `{choice}`"))?;
             if connect.is_some() || headless || safe_mode || allow_grants || !(read_roots.is_empty() && write_roots.is_empty()) {
-                return Err("--when-closed is for the open window of plain `mcp`; --connect, --headless, --safe-mode, --allow-plugin-grants and the automation roots never use it".into());
+                return Err("--when-closed is for the open window of `mcp --unrestricted`; --connect, --headless, --safe-mode, --allow-plugin-grants and the automation roots never use it".into());
             }
             Some(parsed)
         }
@@ -774,7 +773,14 @@ fn read_commands(source: &str) -> Result<String, String> {
         std::io::stdin().lock().take(MAX_COMMANDS_BYTES + 1).read_to_end(&mut bytes)
     } else {
         file_access::check_read(source)?;
-        std::fs::File::open(source).and_then(|f| f.take(MAX_COMMANDS_BYTES + 1).read_to_end(&mut bytes))
+        let plain_file = |metadata: std::fs::Metadata| {
+            if metadata.is_file() { Ok(()) } else { Err(std::io::Error::other("not a regular file")) }
+        };
+        std::fs::metadata(source).and_then(plain_file).and_then(|()| {
+            let file = std::fs::File::open(source)?;
+            plain_file(file.metadata()?)?;
+            file.take(MAX_COMMANDS_BYTES + 1).read_to_end(&mut bytes)
+        })
     };
     read.map_err(|e| format!("--commands {source}: {e}"))?;
     if bytes.len() as u64 > MAX_COMMANDS_BYTES {

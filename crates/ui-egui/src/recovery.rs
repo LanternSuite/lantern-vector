@@ -12,7 +12,7 @@ use std::time::Duration;
 use lantern::ui::dialog::{DialogResult, RecoveredDocument, RecoveryAnswer, RecoveryChoice, RecoveryDialog, StartupStage};
 use serde_json::{Value, json};
 use lantern_vector_engine::cmd::fileio::progress::Progress;
-use lantern_vector_engine::cmd::recovery::{self, RecoveryStore, RestoreJob};
+use lantern_vector_engine::cmd::recovery::{self, PreparedRestore, RecoveryStore, RestoreJob};
 
 use crate::LanternVectorApp;
 use crate::background::{self, Writer};
@@ -42,6 +42,7 @@ pub struct Timer {
     /// The documents restored so far in this question round, with their notes ([`finish`]).
     restored: Vec<(String, Vec<String>)>,
     restoring: bool,
+    prepared: Option<PreparedRestore>,
     /// The errors of the copies that failed so far in this round.
     errors: Vec<String>,
     /// How many copies were discarded so far in this round.
@@ -309,29 +310,23 @@ fn restore(app: &mut LanternVectorApp, file: &str) {
         Ok(Value::Null)
     };
     let then = move |app: &mut LanternVectorApp, outcome: Result<Value, String>| {
-        app.recovery.restoring = false;
         if apply_progress.cancelled() {
+            app.recovery.restoring = false;
             app.recovery.offered.clear();
             finish(app);
             return Ok(Value::Null);
         }
-        let restored = outcome
-            .and_then(|_| receive.try_recv().map_err(|e| e.to_string()))
-            .and_then(|copy| {
-                if app.session.plugin_calls_open() {
-                    return Err(lantern_vector_engine::EngineError::PluginBusy.to_string());
-                }
-                copy.finish(&mut app.session).map_err(|e| e.to_string())
-            });
-        match restored {
-            Ok(r) => {
-                app.sync_views();
-                let opened = restored_notes(app, &r);
-                app.recovery.restored.push(opened);
+        match outcome.and_then(|_| receive.try_recv().map_err(|e| e.to_string())) {
+            Ok(copy) => {
+                app.recovery.prepared = Some(copy);
+                apply_prepared(app);
             }
-            Err(e) => app.recovery.errors.push(e),
+            Err(e) => {
+                app.recovery.restoring = false;
+                app.recovery.errors.push(e);
+                next_copy(app);
+            }
         }
-        next_copy(app);
         Ok(Value::Null)
     };
     let label = crate::i18n::tr(app.ui_language(), "Recover Documents").to_string();
@@ -341,6 +336,28 @@ fn restore(app: &mut LanternVectorApp, file: &str) {
         app.recovery.errors.push(error);
         next_copy(app);
     }
+}
+
+fn apply_prepared(app: &mut LanternVectorApp) {
+    if app.recovery.prepared.is_none()
+        || !crate::opening::may_switch(app)
+        || app.session.script_running()
+        || app.session.plugin_calls_open()
+        || crate::plugin_runs::holds_documents(app)
+    {
+        return;
+    }
+    let Some(copy) = app.recovery.prepared.take() else { return };
+    app.recovery.restoring = false;
+    match copy.finish(&mut app.session) {
+        Ok(r) => {
+            app.sync_views();
+            let opened = restored_notes(app, &r);
+            app.recovery.restored.push(opened);
+        }
+        Err(e) => app.recovery.errors.push(e.to_string()),
+    }
+    next_copy(app);
 }
 
 fn next_copy(app: &mut LanternVectorApp) {
@@ -399,6 +416,7 @@ pub(crate) fn pump(app: &mut LanternVectorApp, _: &egui::Context) {
     if let Some(answer) = answer {
         answered(app, answer);
     }
+    apply_prepared(app);
     ask_next(app);
 }
 

@@ -229,12 +229,13 @@ fn saving_a_previous_extension_in_place_keeps_the_previous_envelope() {
 
     let mut s = Session::new();
     s.execute("document.open", &json!({"path": legacy})).unwrap();
+    let before = objects(&s);
     rect(&mut s);
     s.execute("document.save", &json!({"compress": false, "pdfCompatible": false})).unwrap();
     let bytes = std::fs::read(&legacy).unwrap();
     let envelope: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(envelope["format"], lantern_vector_format::PREVIOUS_EXTENSION);
-    assert_eq!(lantern_vector_format::load(&bytes).unwrap().node_count(), 1);
+    assert_eq!(lantern_vector_format::load(&bytes).unwrap().node_count(), before + 1);
     s.execute("file.saveAs", &json!({"path": current, "compress": false, "pdfCompatible": false})).unwrap();
     let envelope: Value = serde_json::from_slice(&std::fs::read(&current).unwrap()).unwrap();
     assert_eq!(envelope["format"], lantern_vector_format::EXTENSION);

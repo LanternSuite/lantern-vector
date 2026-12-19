@@ -2171,8 +2171,8 @@ before anything runs, with the step's number and its entry (`entry 3`) or line (
 
 ### What a headless session remembers
 
-`lantern-vector-cli run` and the headless `mcp` server keep these between runs, in folders and files next to the
-preferences (the folder the desktop app uses, so both see the same ones; `LANTERN_VECTOR_CONFIG_DIR` moves it):
+With `--unrestricted`, `lantern-vector-cli run` and the headless `mcp` server keep the following data between
+runs in the desktop app's preferences folder. `LANTERN_VECTOR_CONFIG_DIR` selects a different folder.
 
 - **Saved PDF presets** (`pdf.preset.save`, `.delete`, `.import`): one `.vcpdfpresets` file per preset in
   `PDF Presets`, written as the command runs. Presets saved earlier are there at the next start and work as
@@ -17144,8 +17144,8 @@ in the focused window for half a second, counted again for every new question an
 back. A question that a request asked, directly or through a file dialog it opened, can't be approved by the person
 either: the reply adds `approval: "personMustStartInstall"`, OK stays disabled, and the person installs the plug-in
 with Object › Plug-ins › Install Plug-in… themselves. A request's `replace: true` doesn't skip the question about
-taking another module's place. A `lantern-vector-cli mcp` started with `--allow-plugin-grants`
-accepts `grant` and `allowHeavy` from any request, in that session only (headless; it can't be combined with
+taking another module's place. A `lantern-vector-cli mcp --unrestricted` session started with `--allow-plugin-grants`
+accepts `grant` and `allowHeavy` from any request (headless; it can't be combined with
 `--connect`, `--automation-read-root` or `--automation-write-root`). A server confined to folders has no plug-in
 store, so it reads no `grants.json`, and a module that lists permissions or asks for a heavy budget does not install
 there. Without `--allow-plugin-grants` and without a recorded grant for the module, `plugin.install` returns an error

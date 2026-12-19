@@ -42,7 +42,7 @@ pub const APP_EXE: &str = "lantern-vector";
 /// The method the `agent_folders` tool calls: the folders this session's file commands may use.
 pub const FOLDERS_METHOD: &str = "agent.folders";
 /// What a tool that needs the window says in a session without one.
-pub const NEEDS_WINDOW: &str = "needs the open Lantern Vector window: open Lantern Vector with AI agents on (Lantern › Settings › AI agents) and run `lantern-vector-cli mcp` without --headless";
+pub const NEEDS_WINDOW: &str = "needs the open Lantern Vector window: open Lantern Vector with AI agents on (Lantern › Settings › AI agents) and run `lantern-vector-cli mcp --unrestricted`";
 
 /// Whether the person lets agents use Lantern Vector now: with the suite's `AI-MCP` flag, the
 /// launcher's switch. Lantern Vector had no agent consent of its own before the switch, so without

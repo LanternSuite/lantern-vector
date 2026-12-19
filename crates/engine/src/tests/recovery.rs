@@ -1518,7 +1518,6 @@ fn without_a_store_the_commands_say_where_to_set_one() {
 struct Counting {
     inner: MemoryStore,
     written: std::sync::Mutex<Vec<(String, usize)>>,
-    failed_read: std::sync::Mutex<Option<String>>,
 }
 
 impl Counting {
@@ -1537,9 +1536,6 @@ impl RecoveryStore for Counting {
         self.inner.list()
     }
     fn read(&self, name: &str) -> std::result::Result<Vec<u8>, String> {
-        if self.failed_read.lock().unwrap().as_deref() == Some(name) {
-            return Err("temporary read failure".into());
-        }
         self.inner.read(name)
     }
     fn write(&self, name: &str, bytes: &[u8]) -> std::result::Result<(), String> {
@@ -1830,6 +1826,26 @@ fn a_crash_before_publication_preserves_the_old_image_under_the_same_key() {
         assert_eq!(restored(s.execute("file.recovery.restore", &json!({})).unwrap()), 1);
         assert_eq!(images_of(&s), if writes_left == 3 { images } else { before });
         assert_eq!(s.doc().unwrap().doc.node_count(), if writes_left == 3 { next_count } else { old_count });
+    }
+}
+
+#[test]
+fn an_interrupted_first_copy_is_offered_only_once_it_is_complete() {
+    for writes_left in 0..=3usize {
+        let store = Arc::new(MemoryStore::default());
+        let mut s = session_in(&store);
+        place_png(&mut s, "red.png", crate::tests_links::RED);
+        let images = images_of(&s);
+        s.recovery.set_store(Arc::new(InterruptedStore { inner: store.clone(), writes_left: writes_left.into(), unreadable: None }));
+        assert_eq!(s.execute("file.recovery.save", &json!({})).is_ok(), writes_left == 3);
+        drop(s);
+
+        let mut s = relaunch(&store);
+        let outcome = s.execute("file.recovery.restore", &json!({})).unwrap();
+        assert_eq!(restored(outcome), usize::from(writes_left == 3));
+        if writes_left == 3 {
+            assert_eq!(images_of(&s), images);
+        }
     }
 }
 

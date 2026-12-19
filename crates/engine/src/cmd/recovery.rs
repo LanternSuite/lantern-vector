@@ -1129,14 +1129,22 @@ impl RecoveryJob {
         let blobs = std::mem::take(&mut lean.images);
         let enc = self.save.encode_doc(&lean).map_err(|e| e.to_string())?;
         let bytes = enc.files.first().map(|f| f.1.as_slice()).ok_or("nothing encoded")?;
+        let mut remaining = SNAPSHOT_LIMIT.checked_sub(bytes.len()).ok_or("recovery snapshot exceeds its size limit")?;
         let mut meta = self.meta.clone();
         let mut images = vec![];
+        let mut counted = BTreeSet::new();
         for (key, b) in &blobs {
             let (mime, data, proxy) = match b.proxy.as_ref().filter(|_| linked.contains(key)) {
                 Some(p) => (proxy_mime(p), p, true),
                 None => (b.mime.as_str(), &b.bytes, false),
             };
             let blob = blob_name(data);
+            if counted.insert(blob.clone()) {
+                if data.len() as u64 > lantern_vector_format::MAX_BLOB {
+                    return Err(format!("{key}: recovery image exceeds its size limit"));
+                }
+                remaining = remaining.checked_sub(data.len()).ok_or("recovery snapshot and images exceed their combined size limit")?;
+            }
             meta.images.insert(key.clone(), ImageRef { mime: mime.into(), blob: blob.clone(), proxy });
             images.push((blob, data));
         }
@@ -1214,7 +1222,10 @@ pub fn skip_reason(s: &Session, st: &DocState) -> Option<&'static str> {
 
 /// Whether the complex-document exception excludes a modified document from recovery.
 pub fn excluded_for_complexity(s: &Session, st: &DocState) -> bool {
-    s.prefs.recovery_off_for_complex && st.is_dirty() && object_count(&st.doc) > COMPLEX_OBJECTS
+    s.prefs.recovery_off_for_complex
+        && st.is_dirty()
+        && st.recovery.as_ref().is_none_or(|copy| !st.same_content(&copy.doc))
+        && object_count(&st.doc) > COMPLEX_OBJECTS
 }
 
 /// Why a complex document with unsaved changes gets no copy.
@@ -1660,9 +1671,13 @@ fn install_copy(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str, cop
             store.write(&format!("{area}/{blob}"), data).map_err(EngineError::Other)?;
         }
         publish(store.as_ref(), &mine, &bytes, meta.clone(), &entries).map_err(EngineError::Other)?;
+        // Keep the source copy if it could not be removed, without offering a duplicate.
+        if let Err(error) = remove_entries(store.as_ref(), file) {
+            let _ = remove_entries(store.as_ref(), &mine);
+            sweep(store.as_ref(), &area);
+            return Err(EngineError::Other(error));
+        }
     }
-    // The copy's images in its old area go with the area, once no copy is left there.
-    remove_entries(store.as_ref(), file).map_err(EngineError::Other)?;
     if doc.title.is_empty() {
         doc.title = if meta.title.is_empty() { stem.to_string() } else { meta.title.clone() };
     }
