@@ -575,6 +575,9 @@ fn control_channel(control: &automation_args::ControlArg, nightly: bool) -> Resu
         }
         return Ok((None, None));
     }
+    if control.options().token.is_some() {
+        eprintln!("lantern-vector: --control-token shows the token in the process list; use --control-token-file or LANTERN_VECTOR_CONTROL_TOKEN_FILE instead");
+    }
     let options = ControlOptions::resolve(control.options(), &EnvNames::for_app("LANTERN_VECTOR")).map_err(|e| e.to_string())?;
     let port = options.port;
     // Read before the window opens: a token file that can't be read keeps the app from starting
@@ -712,7 +715,9 @@ fn main() -> std::process::ExitCode {
     } else {
         let read: Vec<&std::path::Path> = read_roots.iter().map(std::path::PathBuf::as_path).collect();
         let write: Vec<&std::path::Path> = write_roots.iter().map(std::path::PathBuf::as_path).collect();
-        match AutomationRoots::new(&read, &write) {
+        // No roots given: the working directory, as `lantern-vector-cli` confines itself.
+        let confined = if read.is_empty() && write.is_empty() { AutomationRoots::for_current_directory() } else { AutomationRoots::new(&read, &write) };
+        match confined {
             Ok(roots) => roots,
             Err(e) => {
                 log::error!("{e}");

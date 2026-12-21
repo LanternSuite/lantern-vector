@@ -14,7 +14,7 @@ It has three ways to run:
 |---|---|---|
 | **Open window** | `lantern-vector-cli mcp --unrestricted` while the Lantern's *Settings › AI agents* switch lets agents use Lantern Vector (see [Agents in the open window](#agents-in-the-open-window)) | Each tool call goes to the open Lantern Vector window. The application's agent folders govern file access. |
 | **Headless** | `lantern-vector-cli mcp` confines reads and writes to the working directory. Automation root flags choose other folders. `mcp --headless --unrestricted` opts out of confinement. | An in-process engine session with a CPU renderer. UI-only tools require an open window. |
-| **Remote** (deprecated) | `lantern-vector-cli mcp --unrestricted --connect 127.0.0.1:7979` (the app must run with `lantern-vector --control 7979` and `LANTERN_VECTOR_CONTROL_TOKEN`) | Everything, over the [control protocol](control-protocol.md). `--connect` prints a deprecation line and goes away in a later release. |
+| **Remote** (deprecated) | `lantern-vector-cli mcp --unrestricted --connect 127.0.0.1:7979` (loopback addresses only; the app must run with `lantern-vector --control 7979` and `LANTERN_VECTOR_CONTROL_TOKEN`) | Everything, over the [control protocol](control-protocol.md). `--connect` prints a deprecation line and goes away in a later release. |
 
 Logs go to stderr; stdout carries only protocol messages.
 

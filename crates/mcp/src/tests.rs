@@ -2510,3 +2510,13 @@ fn transform_rejects_nonnumeric_steps_before_editing() {
     }
     assert!(after["history"].as_array().unwrap().ends_with(&[json!("Move"), json!("Rotate")]));
 }
+
+
+/// `--connect` takes a loopback address only: the token is never sent to another computer.
+#[test]
+fn a_connect_to_another_computer_is_refused_before_anything_is_sent() {
+    let before = CONNECT_ATTEMPTS.with(std::cell::Cell::get);
+    let error = Remote::connect_with("10.0.0.1:1", TOKEN, counted_connect).err().expect("refused");
+    assert!(error.to_string().contains("loopback"), "{error}");
+    assert_eq!(CONNECT_ATTEMPTS.with(std::cell::Cell::get), before, "no connection was tried");
+}

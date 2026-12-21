@@ -92,6 +92,28 @@ impl AutomationRoots {
         Ok(Some(Arc::new(Self { read: open(read, Access::Read)?, write: open(write, Access::Write)? })))
     }
 
+    /// The working directory `cwd` as the one root for reading and writing, for automation started without roots.
+    /// A filesystem root or the user's home folder as `cwd` is refused: that confines nothing. `home` is the user's
+    /// home folder when known.
+    pub fn for_working_directory(cwd: &Path, home: Option<&Path>) -> Result<Option<Arc<Self>>, String> {
+        let resolved = std::fs::canonicalize(cwd).map_err(|e| format!("cannot open the working directory `{}`: {e}", cwd.display()))?;
+        let at_home = home.and_then(|h| std::fs::canonicalize(h).ok()).is_some_and(|h| h == resolved);
+        if resolved.parent().is_none() || at_home {
+            return Err(format!(
+                "the working directory `{}` is your home folder or the top of a drive, so confining automation to it would confine nothing: start from a project folder, or name folders with --automation-read-root and --automation-write-root",
+                cwd.display()
+            ));
+        }
+        Self::new(&[&resolved], &[&resolved])
+    }
+
+    /// [`AutomationRoots::for_working_directory`] for this process's working directory and home folder.
+    pub fn for_current_directory() -> Result<Option<Arc<Self>>, String> {
+        let cwd = std::env::current_dir().map_err(|e| format!("cannot open the working directory: {e}"))?;
+        let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from);
+        Self::for_working_directory(&cwd, home.as_deref())
+    }
+
     /// Roots that grant no access of either kind: inside [`confine`] with them, every path a
     /// command reads or writes is refused.
     pub fn none() -> Arc<Self> {
@@ -1130,6 +1152,26 @@ pub(crate) fn script_probes() -> usize {
 
 #[cfg(test)]
 mod tests {
+    /// Automation started without roots is confined to the working directory, and a home folder or the top of a drive
+    /// as that directory is refused.
+    #[test]
+    fn a_working_directory_is_the_only_root_unless_it_is_home_or_the_top_of_a_drive() {
+        let dir = std::env::temp_dir().join(format!("vc-cwd-roots-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let outside = std::env::temp_dir().join(format!("vc-cwd-outside-{}.txt", std::process::id()));
+        let roots = AutomationRoots::for_working_directory(&dir, None).unwrap().expect("roots");
+        let inside = dir.join("a.vctemplate");
+        assert!(roots.check(&inside.to_string_lossy(), Access::Write).is_ok());
+        assert!(roots.check(&outside.to_string_lossy(), Access::Read).is_err());
+        assert!(roots.check(&outside.to_string_lossy(), Access::Write).is_err());
+        // Home, given as it is on this computer, is refused; so is the top of a drive.
+        let refused = AutomationRoots::for_working_directory(&dir, Some(&dir)).unwrap_err();
+        assert!(refused.contains("--automation-read-root"), "{refused}");
+        let top = std::fs::canonicalize(&dir).unwrap().ancestors().last().unwrap().to_path_buf();
+        assert!(AutomationRoots::for_working_directory(&top, None).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     use super::*;
 
     /// A fresh folder holding `in` (read root), `out` (write root) and `outside`.

@@ -344,8 +344,7 @@ fn automation_roots(
         return Ok(None);
     }
     if !explicit {
-        let cwd = std::env::current_dir().map_err(|e| format!("cannot open the working directory: {e}"))?;
-        return AutomationRoots::new(&[&cwd], &[&cwd]);
+        return AutomationRoots::for_current_directory();
     }
     let read: Vec<&Path> = read.iter().map(Path::new).collect();
     let write: Vec<&Path> = write.iter().map(Path::new).collect();

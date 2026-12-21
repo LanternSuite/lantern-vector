@@ -64,6 +64,10 @@ impl Remote {
     pub(crate) fn connect_with(addr: &str, token: &str, connect: Connect) -> std::io::Result<Self> {
         let sock =
             addr.to_socket_addrs()?.next().ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, format!("cannot resolve {addr}")))?;
+        // The token goes to this address: only the computer's own app is reached this way.
+        if !sock.ip().is_loopback() {
+            return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, format!("{addr} is not a loopback address: the control channel is reached on this computer only")));
+        }
         let client = connect(sock, token).map_err(std::io::Error::other)?;
         Ok(Self { addr: addr.to_string(), sock, token: token.to_string(), client: Some(client), connect })
     }

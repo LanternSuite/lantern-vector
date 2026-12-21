@@ -23,8 +23,10 @@ nothing sent after it on that connection runs. That covers text that isn't JSON,
 an object without `method`, invalid UTF-8, and a line longer than 4 MiB. An HTTP request (for example a
 web page's cross-origin `fetch` to `127.0.0.1:<port>`) therefore can't smuggle a command in its body:
 its request line is rejected first. At most 16 connections are served at once; further ones get an error
-line and are closed. Clients that get an error reply should reconnect. The port has no authentication,
-so only enable it while you use it. Idle clients have 5 minutes to start their next line; once the
+line and are closed. Clients that get an error reply should reconnect. The port itself has no authentication
+unless a token is set (prefer `--control-token-file` or `LANTERN_VECTOR_CONTROL_TOKEN_FILE`: `--control-token` shows the token in the
+process list), so only enable it while you use it. Without `--automation-read-root` and `--automation-write-root`, `--control` is
+confined to the working directory, and refuses to start from a home folder or the top of a drive; name the folders to start there. Idle clients have 5 minutes to start their next line; once the
 first byte arrives, the complete line must arrive within an absolute 30 seconds (trickled bytes do not
 renew it). A reply has 60 seconds to be written. Expiration closes the connection and returns its slot
 (an idle connection is closed without a line, so nothing waits where the next reply would be; a line
