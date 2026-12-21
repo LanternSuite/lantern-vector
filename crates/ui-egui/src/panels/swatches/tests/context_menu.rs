@@ -8,7 +8,7 @@ const ITEMS: [&str; 3] = ["options", "duplicate", "delete"];
 
 /// The row menu's item actions on swatch `name`, each with whether it is enabled.
 fn enabled(app: &LanternVectorApp, name: &str) -> Vec<(String, bool)> {
-    let items = row_items(app, &key_of(app, name));
+    let items = row_items(app, &index_of(app), &key_of(app, name));
     items.iter().filter_map(|e| e.value().filter(|id| ITEMS.contains(&id.as_str())).map(|id| (id.clone(), e.is_enabled()))).collect()
 }
 
@@ -66,7 +66,7 @@ fn reserved_swatches_have_disabled_item_actions() {
 fn a_swatch_deleted_while_its_menu_is_open_disables_actions() {
     let mut app = app();
     let key = key_of(&app, "Red");
-    assert!(row_items(&app, &key).iter().all(|e| e.is_enabled()));
+    assert!(row_items(&app, &index_of(&app), &key).iter().all(|e| e.is_enabled()));
     app.run("swatch.delete", json!({"name": "Red"})).unwrap();
     let items = enabled(&app, "Red");
     assert_eq!(items.len(), ITEMS.len());

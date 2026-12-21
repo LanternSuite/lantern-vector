@@ -360,6 +360,12 @@ fn apply_prepared(app: &mut LanternVectorApp) {
     next_copy(app);
 }
 
+/// Is a copy being read, or decoded and waiting for the document to be installed? (Restoring takes more than one pass:
+/// the copy is read first, and installed on the first pass at which the active document may change.)
+pub(crate) fn restore_pending(app: &LanternVectorApp) -> bool {
+    app.recovery.restoring || app.recovery.prepared.is_some()
+}
+
 fn next_copy(app: &mut LanternVectorApp) {
     if !ask(app) {
         finish(app);

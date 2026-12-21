@@ -517,7 +517,7 @@ fn body(app: &mut LanternVectorApp, ui: &mut Ui) {
                     SwatchKey::Swatch(name) => row_icons(shown_app, &index, name),
                     _ => vec![],
                 })
-                .row_items(|key| row_items(shown_app, key))
+                .row_items(|key| row_items(shown_app, &index, key))
                 .takes_drop::<PanelDrag>(DropPlace::Between, |drag, _| dnd::accepts(drag, document, reverts))
                 .takes_drop::<PanelDrag>(DropPlace::Onto, |drag, _| dnd::accepts(drag, document, reverts))
                 .host_version(host)
@@ -595,9 +595,9 @@ fn activate(app: &mut LanternVectorApp, key: &SwatchKey) {
 
 /// The row menu's items for `key`: item actions target the clicked swatch, independently of the paint or other
 /// selected chips. A swatch can be deleted while its menu is open, so the document is asked each pass.
-fn row_items(app: &LanternVectorApp, key: &SwatchKey) -> Vec<Entry<String>> {
+fn row_items(app: &LanternVectorApp, index: &SwatchIndex, key: &SwatchKey) -> Vec<Entry<String>> {
     let SwatchKey::Swatch(name) = key else { return vec![] };
-    let enabled = app.session.active().and_then(|st| st.doc.swatch(name)).is_some_and(|s| !s.is_reserved());
+    let enabled = app.session.active().and_then(|st| index.swatch(&st.doc, name)).is_some_and(|s| !s.is_reserved());
     [("options", tl!("Swatch Options…")), ("duplicate", tl!("Duplicate Swatch")), ("delete", tl!("Delete Swatch"))]
         .into_iter()
         .map(|(id, label)| Entry::new(id.to_string(), label).enabled(enabled))

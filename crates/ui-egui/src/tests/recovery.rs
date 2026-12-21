@@ -72,11 +72,26 @@ fn answer_each(app: &mut LanternVectorApp, choice: Option<&str>) {
     let deadline = std::time::Instant::now() + crate::testing::WAIT_TIMEOUT;
     loop {
         frame(app);
+        assert!(std::time::Instant::now() < deadline, "timed out answering the Recover Documents dialog");
         if !is_open::<RecoveryDialog>(app) {
+            // A restored copy is installed on the first pass after the answered dialog has gone.
+            if recovery::restore_pending(app) {
+                continue;
+            }
             break;
         }
-        assert!(std::time::Instant::now() < deadline, "timed out answering the Recover Documents dialog");
         answer::<RecoveryDialog>(app, choice);
+    }
+}
+
+/// Passes of the window until the restore of a copy has installed its document (the answered dialog leaves the
+/// stack on the pass after the answer, and the document is installed after that).
+fn settle(app: &mut LanternVectorApp) {
+    background::wait_all(app);
+    let deadline = std::time::Instant::now() + crate::testing::WAIT_TIMEOUT;
+    while recovery::restore_pending(app) {
+        assert!(std::time::Instant::now() < deadline, "timed out restoring a recovery copy");
+        frame(app);
     }
 }
 
@@ -148,6 +163,7 @@ fn launching_after_a_crash_offers_the_copies() {
     frame(&mut app);
     assert!(is_open::<RecoveryDialog>(&app));
     answer::<RecoveryDialog>(&mut app, None);
+    settle(&mut app);
     assert!(!is_open::<RecoveryDialog>(&app));
     let st = app.session.doc().unwrap();
     assert_eq!(st.title(), "Untitled-1 [Recovered]");
@@ -384,7 +400,7 @@ fn the_recovery_dialog_installs_the_document_after_the_worker_finishes() {
     answer::<RecoveryDialog>(&mut app, None);
     assert!(app.session.documents().is_empty());
     assert_eq!(app.background.jobs.len(), 1);
-    background::wait_all(&mut app);
+    settle(&mut app);
     assert!(app.session.doc().unwrap().recovered);
     assert_eq!(app.views.len(), 1);
 }
