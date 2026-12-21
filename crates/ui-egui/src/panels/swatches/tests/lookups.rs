@@ -37,6 +37,11 @@ fn crowded(n: usize) -> LanternVectorApp {
     app
 }
 
+thread_local! {
+    /// Who called `Document::swatch` most in the last [`lookups_in_a_pass`], for the failure message.
+    static LAST_CALLERS: std::cell::RefCell<Vec<(String, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 /// One pass of the panel with the pointer moving over it, as while it is hovered.
 fn hovered(panel: &mut Panel) {
     panel.frame_with(vec![Event::PointerMoved(Pos2::new(140.0, 300.0))]);
@@ -50,7 +55,10 @@ fn lookups_in_a_pass(n: usize) -> usize {
     assert_eq!(selected(&panel.app()).len(), d.swatches_iter().count() + d.swatch_groups.len(), "every swatch and group is selected");
     index::counts::take();
     let scans = lantern_vector_doc::swatches::swatch_scans();
+    lantern_vector_doc::swatches::record_swatch_callers(true);
     hovered(&mut panel);
+    LAST_CALLERS.with(|c| *c.borrow_mut() = lantern_vector_doc::swatches::swatch_callers().into_iter().take(8).collect());
+    lantern_vector_doc::swatches::record_swatch_callers(false);
     index::counts::take().0 + lantern_vector_doc::swatches::swatch_scans() - scans
 }
 
@@ -61,7 +69,8 @@ fn a_hovered_pass_looks_up_names_in_proportion_to_the_swatch_count() {
     let small = lookups_in_a_pass(200);
     let large = lookups_in_a_pass(400);
     assert!(small > 0, "the app looks names up during the pass");
-    assert!(large <= 2 * small, "app name lookup work in one pass: {small} with 200 swatches, {large} with 400");
+    let callers = LAST_CALLERS.with(|c| format!("{:#?}", c.borrow()));
+    assert!(large <= 2 * small, "app name lookup work in one pass: {small} with 200 swatches, {large} with 400; the most frequent callers of Document::swatch with 400: {callers}");
 }
 
 /// The app's name lookup work in one check of a drag of every swatch of [`crowded`]`(n)` from the list, after an edit

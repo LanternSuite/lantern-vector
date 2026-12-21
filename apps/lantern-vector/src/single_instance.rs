@@ -255,14 +255,14 @@ fn try_listen(path: &Path, timeouts: Timeouts, deliver: impl Fn(Vec<String>) + S
                 log::warn!("refused a launch: too many are being served");
                 continue;
             }
-            let (hello, token, deliver, busy) = (hello.clone(), token.clone(), Arc::clone(&deliver), Arc::clone(&busy));
+            let (hello, token, deliver, served_busy) = (hello.clone(), token.clone(), Arc::clone(&deliver), Arc::clone(&busy));
             let served = std::thread::Builder::new().name("open-files-launch".into()).spawn(move || {
                 match receive(&stream, timeouts.server, &hello, &token) {
                     Ok(files) if files.is_empty() => {}
                     Ok(files) => deliver(files),
                     Err(e) => log::warn!("refused files from another launch: {e}"),
                 }
-                busy.fetch_sub(1, Ordering::SeqCst);
+                served_busy.fetch_sub(1, Ordering::SeqCst);
             });
             if served.is_err() {
                 busy.fetch_sub(1, Ordering::SeqCst);

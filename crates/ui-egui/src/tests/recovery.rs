@@ -75,7 +75,8 @@ fn answer_each(app: &mut LanternVectorApp, choice: Option<&str>) {
         assert!(std::time::Instant::now() < deadline, "timed out answering the Recover Documents dialog");
         if !is_open::<RecoveryDialog>(app) {
             // A restored copy is installed on the first pass after the answered dialog has gone.
-            if recovery::restore_pending(app) {
+            // Or a copy is still to be asked about: its dialog opens on a later pass.
+            if recovery::restore_pending(app) || !app.recovery.offered.is_empty() {
                 continue;
             }
             break;

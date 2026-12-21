@@ -7702,7 +7702,8 @@ fn app_with_controlled_worker(
     let mut app = LanternVectorApp::new(Session::new(), Default::default());
     app.session.execute("file.new", &json!({"width": 400, "height": 300})).unwrap();
     app.canvas.worker_started = true;
-    frame_output(&mut app, &ctx);
+    // Handled, as the egui context requires of every frame's textures.
+    frame_output(&mut app, &ctx).textures_delta.clear();
     app.canvas.worker = Some(worker);
     app.canvas.last_ms = 50.0;
     (app, ctx)

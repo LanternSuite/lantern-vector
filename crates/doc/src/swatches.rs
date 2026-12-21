@@ -24,6 +24,48 @@ thread_local! {
     static SWATCH_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+#[cfg(any(test, feature = "swatch-scans"))]
+thread_local! {
+    /// While recording, the innermost interface frame of each [`Document::swatch`] call, with how many calls it made.
+    static SWATCH_CALLERS: std::cell::RefCell<Option<std::collections::BTreeMap<String, usize>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Starts (`true`) or stops recording which code calls [`Document::swatch`] on this thread, for tests that report who
+/// makes the lookups they count.
+#[cfg(any(test, feature = "swatch-scans"))]
+#[doc(hidden)]
+pub fn record_swatch_callers(on: bool) {
+    SWATCH_CALLERS.with(|c| *c.borrow_mut() = on.then(Default::default));
+}
+
+/// The callers recorded since [`record_swatch_callers`], the most frequent first, as `(frame, calls)`.
+#[cfg(any(test, feature = "swatch-scans"))]
+#[doc(hidden)]
+pub fn swatch_callers() -> Vec<(String, usize)> {
+    let mut v: Vec<(String, usize)> = SWATCH_CALLERS.with(|c| c.borrow().iter().flatten().map(|(k, n)| (k.clone(), *n)).collect());
+    v.sort_by(|a, b| b.1.cmp(&a.1));
+    v
+}
+
+#[cfg(any(test, feature = "swatch-scans"))]
+fn note_swatch_caller() {
+    if !SWATCH_CALLERS.with(|c| c.borrow().is_some()) {
+        return;
+    }
+    let trace = std::backtrace::Backtrace::force_capture().to_string();
+    let mut lines = trace.lines();
+    let frame = lines
+        .by_ref()
+        .find(|l| l.contains("lantern_vector_ui_egui::") && !l.contains("::tests::"))
+        .map(|l| format!("{} {}", l.trim(), lines.next().unwrap_or_default().trim()))
+        .unwrap_or_else(|| "(no interface frame)".to_string());
+    SWATCH_CALLERS.with(|c| {
+        if let Some(map) = c.borrow_mut().as_mut() {
+            *map.entry(frame).or_default() += 1;
+        }
+    });
+}
+
 /// How many swatches and color groups [`Document::swatch`] and [`Document::swatch_name_taken`] have compared by
 /// name on this thread, for other crates' tests that count how much work their lookups by name do (the
 /// `swatch-scans` feature, dev-dependencies only). A lookup compares the swatches up to the one it finds, or all of
@@ -45,6 +87,8 @@ impl Document {
     /// Swatch `name`, the built-in Registration swatch ([`lantern_vector_color::swatch::registration`])
     /// included.
     pub fn swatch(&self, name: &str) -> Option<&Swatch> {
+        #[cfg(any(test, feature = "swatch-scans"))]
+        note_swatch_caller();
         let found = self.swatches_iter().find(|s| {
             #[cfg(any(test, feature = "swatch-scans"))]
             SWATCH_SCANS.with(|c| c.set(c.get() + 1));
