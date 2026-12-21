@@ -166,6 +166,56 @@ fn a_queued_save_answers_its_control_client_with_the_final_result() {
     assert!(written, "the file is written before the reply");
 }
 
+/// A save whose second file its location refuses offers Save As, says which file was saved, and leaves nothing for the
+/// next save to take for a change by another app: that one writes without asking.
+#[test]
+fn a_partly_written_save_offers_save_as_and_is_not_a_change_on_disk() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let folder = dir("save-partly");
+    let path = folder.join("boards.lvector").to_string_lossy().to_string();
+    let mut app = app();
+    app.run("file.new", json!({"width": 100, "height": 100, "artboards": 2})).unwrap();
+    rect(&mut app);
+    app.run("file.saveAs", json!({"path": path, "separateArtboards": true, "pdfCompatible": false})).unwrap();
+    assert!(io::save::wait_for_contents(&mut app).is_some(), "the saved file's baseline is recorded");
+    let picker = scripted(&mut app);
+    let locked = Arc::new(AtomicBool::new(true));
+    let (own, refuses) = (path.clone(), locked.clone());
+    app.services.save_write = Some(Arc::new(move |p: &str, b: &[u8]| {
+        use lantern_vector_engine::EngineError;
+        if refuses.load(Ordering::Relaxed) && p != own {
+            return Err(EngineError::ReadOnlyLocation(format!("{p}: injected refusal")));
+        }
+        std::fs::write(p, b).map_err(|e| EngineError::Other(e.to_string()))
+    }));
+    let save = |app: &mut LanternVectorApp| {
+        rect(app);
+        let r = app.run("file.save", json!({}));
+        io::save::wait_for_checks(app);
+        crate::background::wait_all(app);
+        r
+    };
+    let first = save(&mut app);
+    let panels = picker.requests().len();
+    let status = app.ui.status.clone();
+    let dirty = app.session.doc().unwrap().is_dirty();
+    picker.cancel();
+    poll(&mut app);
+    locked.store(false, Ordering::Relaxed);
+    let second = save(&mut app);
+    let asked = app.any_dialog_open();
+    let clean = !app.session.doc().unwrap().is_dirty();
+    let _ = std::fs::remove_dir_all(folder);
+    assert!(first.is_ok() && second.is_ok(), "{first:?}, {second:?}");
+    assert_eq!(panels, 1, "Save As is offered");
+    assert!(status.contains("1 of 3 files were saved") && status.contains("boards.lvector"), "{status}");
+    assert!(dirty, "a partly written document stays modified");
+    assert!(!asked, "the next save does not take the file it wrote for a change on disk");
+    assert!(clean, "the next save writes the document");
+}
+
 /// Press OK (or Cancel) on the dialog or question open on top.
 fn answer_top(app: &mut LanternVectorApp, ok: bool) {
     let id = open_dialogs(app).pop().map(|d| d.id).expect("a dialog is open");

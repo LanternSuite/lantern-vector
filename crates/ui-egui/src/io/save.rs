@@ -1579,6 +1579,9 @@ fn write_plan(
     let finish_scope = asked_scope.clone();
     let location_refused = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let refused_by_work = location_refused.clone();
+    // Set when the save replaced the file at its own path, which a later file's failure leaves in place.
+    let own_replaced = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let replaced_by_work = own_replaced.clone();
     let own_path = target.clone();
     let save_write = app.services.save_write.clone().filter(|_| !is_web(app));
     let save_stream = app.services.save_stream.clone().filter(|_| job.streams() && !is_web(app));
@@ -1590,9 +1593,13 @@ fn write_plan(
     let progress = Progress::new();
     let (reporting, asked) = (progress.clone(), progress.clone());
     let write_file = move |write: Writer| {
-        let mut own_refused = false;
+        let mut refused = false;
         let mut observed = |p: &str, r: lantern_vector_engine::Result<()>| {
-            own_refused = own_path.as_deref() == Some(p) && matches!(&r, Err(EngineError::ReadOnlyLocation(_)));
+            // Any of the save's files may be the one its location refuses.
+            refused |= matches!(&r, Err(EngineError::ReadOnlyLocation(_)));
+            if r.is_ok() && own_path.as_deref() == Some(p) {
+                replaced_by_work.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
             r
         };
         let check = |paths: &[&str]| {
@@ -1604,14 +1611,14 @@ fn write_plan(
             (Some(stream), _, _) => job.write_streamed(&mut |p, fill| observed(p, stream(p, fill))),
             (_, Some(write), _) => job.write_unless(check, |p, b| observed(p, write(p, b))),
             (_, _, Some(stream)) => job.write_streamed(&mut |p, fill| stream(p, fill).map_err(writer_error)),
-            _ => job.write_unless(check, |p, b| write(p, b).map_err(writer_error)),
+            _ => job.write_unless(check, |p, b| observed(p, write(p, b).map_err(writer_error))),
         };
         match r {
             // Nothing written: the file is as it was.
             Err(EngineError::Cancelled) => Ok(json!({ "cancelled": true })),
             r => r.map_err(|e| {
                 if let EngineError::ReadOnlyLocation(reason) = &e {
-                    refused_by_work.store(own_refused, std::sync::atomic::Ordering::Relaxed);
+                    refused_by_work.store(refused, std::sync::atomic::Ordering::Relaxed);
                     if !by_control {
                         return reason.clone();
                     }
@@ -1629,12 +1636,26 @@ fn write_plan(
     let handed = std::rc::Rc::new(std::cell::Cell::new(false));
     let handing = handed.clone();
     let outcome = move |app: &mut LanternVectorApp, r: Result<Value, String>| {
+        // Some of the save's files are in place, the document's own among them: that version of it is this app's, not
+        // a change on disk the next save asks about.
+        let partly = r.as_ref().err().filter(|_| own_replaced.load(std::sync::atomic::Ordering::Relaxed)).cloned();
+        #[cfg(not(target_arch = "wasm32"))]
+        if partly.is_some()
+            && app.session.documents().iter().any(|d| d.uid == uid && d.path.as_deref() == Some(failed.as_str()))
+            && may_read(asked_scope.clone(), Path::new(&failed))
+        {
+            app.saves.known_now(uid, Path::new(&failed));
+        }
         if r.is_err()
             && location_refused.load(std::sync::atomic::Ordering::Relaxed)
             && let Some(retry) = retry
             && let Some(r) = retry.instead(app, uid)
         {
             handing.set(true);
+            // The status names the files that were saved, beside the panel that asks where the rest goes.
+            if let Some(message) = partly {
+                app.status(message);
+            }
             return r;
         }
         // Not written: the document keeps its file, format and modified state, and the user is told.

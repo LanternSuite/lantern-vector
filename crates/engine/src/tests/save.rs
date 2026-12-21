@@ -259,10 +259,29 @@ fn late_multi_file_save_errors_report_committed_and_pending_paths() {
         }
         Ok(())
     }).unwrap_err().to_string();
-    let progress: Value = serde_json::from_str(error.split_once("Partial save: ").unwrap().1).unwrap();
-    assert_eq!(progress["committed"], json!([path]));
-    assert_eq!(progress["failed"], json!(writes[1]));
-    assert_eq!(progress["pending"].as_array().unwrap().len(), 1);
+    assert!(error.contains("injected write failure"), "{error}");
+    let (saved, rest) = error.split_once("1 of 3 files were saved (").unwrap().1.split_once("); not saved: ").unwrap();
+    assert_eq!(saved, path, "the file in place is named: {error}");
+    let rest: Vec<&str> = rest.trim_end_matches('.').split(", ").collect();
+    assert_eq!((rest.len(), rest[0]), (2, writes[1].as_str()), "the failed file and the one after it are named: {error}");
+    let _ = std::fs::remove_dir_all(folder);
+}
+
+/// A later file that its location refuses keeps the error's kind, which offers Save As elsewhere, and the message still
+/// names the file that was saved.
+#[test]
+fn a_read_only_failure_after_the_first_file_keeps_its_kind() {
+    let folder = dir("late-read-only");
+    let path = path(&folder, "boards.lvector");
+    let mut s = Session::new();
+    s.execute("file.new", &json!({"width": 200, "height": 100, "artboards": 2})).unwrap();
+    let params = json!({"path": path, "separateArtboards": true, "pdfCompatible": false});
+    let plan = save_plan(&s, SaveMode::Save, &params).unwrap();
+    let job = crate::cmd::fileio::save_job(&mut s, plan).unwrap();
+    let error = job
+        .write(|p, _| if p == path { Ok(()) } else { Err(EngineError::ReadOnlyLocation("the folder is read-only".into())) })
+        .unwrap_err();
+    assert!(matches!(&error, EngineError::ReadOnlyLocation(m) if m.contains("1 of 3 files were saved")), "{error}");
     let _ = std::fs::remove_dir_all(folder);
 }
 
