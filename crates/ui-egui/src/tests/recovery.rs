@@ -126,6 +126,31 @@ fn the_timer_writes_modified_documents_every_interval() {
     assert_eq!(recovery::tick(&mut app, 125.0), 1);
 }
 
+/// A document that has grown past what a recovery copy may hold loses its older copy (which would be offered as
+/// current), is marked as not covered, and the status bar says so.
+#[test]
+fn a_document_over_the_recovery_limit_loses_its_old_copy_and_is_marked() {
+    let store = Arc::new(MemoryStore::default());
+    let mut app = app_with(&store, Services::default());
+    app.session.prefs.autosave_interval = 2;
+    recovery::tick(&mut app, 10.0);
+    assert_eq!(recovery::tick(&mut app, 130.0), 1);
+    assert_eq!(copies(&store), 1);
+    app.run("shape.ellipse", json!({"x": 100, "y": 10, "width": 20, "height": 20})).unwrap();
+    let started = lantern_vector_engine::cmd::recovery::with_snapshot_limit(16, || recovery::tick(&mut app, 400.0));
+    assert_eq!(started, 1);
+    assert_eq!(copies(&store), 0, "the stale copy is gone");
+    assert!(app.ui.status.starts_with("Data Recovery can't cover Untitled-1"), "{}", app.ui.status);
+    let doc = app.session.doc().unwrap();
+    assert!(recovery::too_large_for_recovery(&app, doc), "the tab says nothing covers it");
+    assert!(recovery::excluded_from_recovery(&app, doc));
+    // Back under the limit (the document shrank): it is covered again.
+    app.run("shape.ellipse", json!({"x": 10, "y": 50, "width": 20, "height": 20})).unwrap();
+    assert_eq!(recovery::tick(&mut app, 700.0), 1);
+    assert_eq!(copies(&store), 1);
+    assert!(!recovery::too_large_for_recovery(&app, app.session.doc().unwrap()));
+}
+
 #[test]
 fn copies_are_written_in_the_background_and_go_on_save() {
     let store = Arc::new(MemoryStore::default());

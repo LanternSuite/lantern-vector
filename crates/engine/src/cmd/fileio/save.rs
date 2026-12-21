@@ -618,14 +618,55 @@ pub type StreamWrite<'a> = &'a mut dyn FnMut(&str, &mut dyn FnMut(&mut dyn std::
 /// Bytes gathered before a streamed save writes them to the file.
 const STREAM_BUFFER: usize = 256 << 10;
 
-/// A writer that counts the bytes written through it.
+/// The most a native file may hold: what a later open reads into memory ([`super::access::MAX_BUFFERED_FILE_BYTES`]).
+/// A larger file would be written but could not be opened again.
+#[cfg(not(target_arch = "wasm32"))]
+fn native_save_limit() -> u64 {
+    #[cfg(test)]
+    if let Some(limit) = NATIVE_SAVE_LIMIT.with(std::cell::Cell::get) {
+        return limit;
+    }
+    super::access::MAX_BUFFERED_FILE_BYTES as u64
+}
+
+#[cfg(target_arch = "wasm32")]
+fn native_save_limit() -> u64 {
+    u64::MAX
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Tests: [`native_save_limit`] on this thread.
+    pub(crate) static NATIVE_SAVE_LIMIT: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+}
+
+/// The error of a native file larger than [`native_save_limit`]: nothing is written.
+fn too_large_to_reopen(cmd: &str, bytes: u64) -> crate::EngineError {
+    bad(
+        cmd,
+        format!(
+            "the file would be {} MiB, more than the {} MiB Lantern Vector can open again, so it was not saved. Remove or link some images, or split the document",
+            bytes.div_ceil(1 << 20),
+            native_save_limit() >> 20
+        ),
+    )
+}
+
+/// A writer that counts the bytes written through it, and refuses the ones past `limit`.
 struct Counted<W> {
     inner: W,
     n: u64,
+    limit: u64,
+    exceeded: bool,
 }
 
 impl<W: std::io::Write> std::io::Write for Counted<W> {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if self.n.saturating_add(buf.len() as u64) > self.limit {
+            self.exceeded = true;
+            self.n = self.n.saturating_add(buf.len() as u64);
+            return Err(std::io::Error::other("the file is too large to open again"));
+        }
         let n = self.inner.write(buf)?;
         self.n += n as u64;
         Ok(n)
@@ -1078,6 +1119,12 @@ impl SaveJob {
         crate::cancel::check()?;
         let enc = self.encode()?;
         crate::cancel::check()?;
+        // A native file larger than a later open reads is refused before anything is written.
+        if matches!(plan.format.id, "vectorcraft" | "template")
+            && let Some(bytes) = enc.files.iter().map(|(_, b)| b.len() as u64).find(|b| *b > native_save_limit())
+        {
+            return Err(too_large_to_reopen(plan.mode.command(), bytes));
+        }
         let extra = json!({ "format": plan.format.id, "warnings": enc.notes() });
         let Some(path) = &plan.path else {
             let mut out = write_encoded(None, &plan.name, doc, &enc, extra)?;
@@ -1185,13 +1232,18 @@ impl SaveJob {
         let mut failed = None;
         let mut written = 0u64;
         let mut fill = |w: &mut dyn std::io::Write| {
-            let mut out = Counted { inner: std::io::BufWriter::with_capacity(STREAM_BUFFER, StopsWhenCancelled(w)), n: 0 };
+            let mut out =
+                Counted { inner: std::io::BufWriter::with_capacity(STREAM_BUFFER, StopsWhenCancelled(w)), n: 0, limit: native_save_limit(), exceeded: false };
             let r = super::native::encode_to(cmd, f, &doc, &self.params, &mut out);
             written = out.n;
             let r = match r {
+                Ok(()) if out.exceeded => {
+                    failed = Some(too_large_to_reopen(cmd, out.n));
+                    Err(std::io::Error::other("the file is too large to open again"))
+                }
                 Ok(()) => out.inner.flush(),
                 Err(e) => {
-                    failed = Some(e);
+                    failed = Some(if out.exceeded { too_large_to_reopen(cmd, out.n) } else { e });
                     Err(std::io::Error::other("the file couldn't be encoded"))
                 }
             };

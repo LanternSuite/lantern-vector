@@ -856,6 +856,32 @@ fn a_native_save_streams_the_bytes_the_encoder_makes() {
     let _ = std::fs::remove_dir_all(&d);
 }
 
+/// A native file larger than a later open reads is refused, not written: the old file stays as it was.
+#[test]
+fn a_native_save_over_the_read_limit_is_refused_and_writes_nothing() {
+    let d = tmp_dir("save-too-large");
+    let mut s = session(200.0, 100.0, 1);
+    s.execute("shape.rectangle", &json!({"x": 10, "y": 10, "width": 50, "height": 20})).unwrap();
+    let path = d.join("big.vectorcraft").to_string_lossy().to_string();
+    let p = json!({"path": path, "pdfCompatible": false});
+    s.execute("file.saveCopy", &p).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    assert!(!before.is_empty());
+    save::NATIVE_SAVE_LIMIT.with(|l| l.set(Some(64)));
+    let e = s.execute("file.saveCopy", &p).unwrap_err().to_string();
+    save::NATIVE_SAVE_LIMIT.with(|l| l.set(None));
+    assert!(e.contains("can open again") && e.contains("not saved"), "{e}");
+    assert_eq!(std::fs::read(&path).unwrap(), before, "the file is as it was");
+    // A new name gets no file at all.
+    let fresh = d.join("new.vectorcraft").to_string_lossy().to_string();
+    save::NATIVE_SAVE_LIMIT.with(|l| l.set(Some(64)));
+    let e = s.execute("file.saveCopy", &json!({"path": fresh, "pdfCompatible": false})).unwrap_err().to_string();
+    save::NATIVE_SAVE_LIMIT.with(|l| l.set(None));
+    assert!(e.contains("can open again"), "{e}");
+    assert!(!std::path::Path::new(&fresh).exists());
+    let _ = std::fs::remove_dir_all(&d);
+}
+
 /// An option given beside the path (an SVG option flat or in `svg`) and in `options` with different
 /// values is refused before anything is written; a native option beside the path of a format that doesn't read it is named
 /// in the warnings.

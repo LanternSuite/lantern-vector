@@ -89,8 +89,13 @@ pub fn doc_tabs(app: &mut LanternVectorApp, ui: &mut Ui) {
                 whole.insert_str(name.len(), " ⚠");
                 name.push_str(" ⚠");
             }
+            let too_large = crate::recovery::too_large_for_recovery(app, d);
             let tooltip = excluded.then(|| {
-                let reason = crate::i18n::tr(app.ui_language(), "Turn off Data Recovery for complex documents");
+                let reason = if too_large {
+                    "Too large for Data Recovery: save it to keep your changes".to_string()
+                } else {
+                    crate::i18n::tr(app.ui_language(), "Turn off Data Recovery for complex documents").to_string()
+                };
                 format!("{whole}\n{reason}")
             });
             let tab = if Some(w) == shown {

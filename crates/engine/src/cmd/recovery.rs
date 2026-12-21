@@ -63,6 +63,26 @@ const META_EXT: &str = ".json";
 const MANIFEST_MAGIC: &[u8] = b"Lantern Vector Recovery\n";
 const META_LIMIT: usize = 16 << 20;
 const SNAPSHOT_LIMIT: usize = 512 << 20;
+
+thread_local! {
+    /// Tests: the limit [`snapshot_limit`] gives on this thread.
+    static SNAPSHOT_LIMIT_FOR_TEST: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+
+/// The most a recovery copy and its images may hold together.
+fn snapshot_limit() -> usize {
+    SNAPSHOT_LIMIT_FOR_TEST.with(std::cell::Cell::get).unwrap_or(SNAPSHOT_LIMIT)
+}
+
+/// Run `f` with recovery copies limited to `limit` bytes on this thread (tests of what happens to a document that grows
+/// past the limit).
+#[doc(hidden)]
+pub fn with_snapshot_limit<T>(limit: usize, f: impl FnOnce() -> T) -> T {
+    let before = SNAPSHOT_LIMIT_FOR_TEST.with(|l| l.replace(Some(limit)));
+    let out = f();
+    SNAPSHOT_LIMIT_FOR_TEST.with(|l| l.set(before));
+    out
+}
 /// The extension of an image entry (see [`blob_name`]).
 const BLOB_EXT: &str = ".blob";
 /// The heartbeat entry of an area in a store without locks: when its app last said it runs (Unix
@@ -1129,7 +1149,7 @@ impl RecoveryJob {
         let blobs = std::mem::take(&mut lean.images);
         let enc = self.save.encode_doc(&lean).map_err(|e| e.to_string())?;
         let bytes = enc.files.first().map(|f| f.1.as_slice()).ok_or("nothing encoded")?;
-        let mut remaining = SNAPSHOT_LIMIT.checked_sub(bytes.len()).ok_or("recovery snapshot exceeds its size limit")?;
+        let mut remaining = snapshot_limit().checked_sub(bytes.len()).ok_or("recovery snapshot exceeds its size limit")?;
         let mut meta = self.meta.clone();
         let mut images = vec![];
         let mut counted = BTreeSet::new();
@@ -1198,6 +1218,11 @@ impl RecoveryJob {
             }
         }
     }
+}
+
+/// Is `error`, a recovery write's failure, that the document is larger than a recovery copy may be?
+pub fn over_size_limit(error: &str) -> bool {
+    error.contains("size limit")
 }
 
 /// How many objects `doc` has (its complexity).

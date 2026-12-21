@@ -26,6 +26,8 @@ pub struct Timer {
     retry_scan_at: Option<f64>,
     /// Modified documents excluded for complexity at the last recovery round.
     excluded: BTreeSet<u64>,
+    /// Documents too large for a recovery copy at their last round (uids): their tab says so, and they have no copy.
+    too_large: BTreeSet<u64>,
     /// When copies were last written (app time, s); the interval runs from there.
     last: Option<f64>,
     /// When the heartbeat was last refreshed (app time, s).
@@ -62,7 +64,13 @@ const NAMED: usize = 8;
 const SCAN_RETRY_SECONDS: f64 = 30.0;
 
 pub(crate) fn excluded_from_recovery(app: &LanternVectorApp, doc: &lantern_vector_engine::DocState) -> bool {
-    app.session.prefs.autosave_recovery && app.session.prefs.recovery_off_for_complex && doc.is_dirty() && app.recovery.excluded.contains(&doc.uid)
+    (app.session.prefs.autosave_recovery && app.session.prefs.recovery_off_for_complex && doc.is_dirty() && app.recovery.excluded.contains(&doc.uid))
+        || too_large_for_recovery(app, doc)
+}
+
+/// Is `doc`, with unsaved changes, larger than a recovery copy may be, so that Data Recovery does not cover it?
+pub(crate) fn too_large_for_recovery(app: &LanternVectorApp, doc: &lantern_vector_engine::DocState) -> bool {
+    app.session.prefs.autosave_recovery && doc.is_dirty() && app.recovery.too_large.contains(&doc.uid)
 }
 
 /// Each frame: the startup question once no other dialog is open, the timer and the heartbeat
@@ -180,7 +188,18 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
             // message set since then (another job's, a restore's with its notes) stays.
             let show = app.ui.status_sets == sets || (app.ui.status_sets == sets.wrapping_add(1) && app.ui.status == started_line);
             match (r, at) {
+                (Err(e), _) if recovery::over_size_limit(&e) => {
+                    // The copy from before the document grew is stale: it goes, and the tab says nothing covers the document.
+                    let fresh = app.recovery.too_large.insert(uid);
+                    recovery::forget(&mut app.session, uid);
+                    log::warn!("lantern-vector: recovery data for {title}: {e}");
+                    if fresh || show {
+                        app.status(format!("Data Recovery can't cover {title}: it is too large. Save it to keep your changes"));
+                    }
+                    Ok(Value::Null)
+                }
                 (Ok(r), _) => {
+                    app.recovery.too_large.remove(&uid);
                     done.finish(&mut app.session);
                     if show {
                         app.status(format!("Saved recovery data for {title}"));
