@@ -26,8 +26,11 @@ pub struct Timer {
     retry_scan_at: Option<f64>,
     /// Modified documents excluded for complexity at the last recovery round.
     excluded: BTreeSet<u64>,
-    /// Documents too large for a recovery copy at their last round (uids): their tab says so, and they have no copy.
-    too_large: BTreeSet<u64>,
+    /// Documents (uids) whose last recovery copy could not be written, with why: their tab says so until a copy is
+    /// written, and a document too large for a copy has none.
+    uncovered: std::collections::BTreeMap<u64, String>,
+    /// Why a recovery round could not start at all, while it can't: no document has a copy then.
+    stopped: Option<String>,
     /// When copies were last written (app time, s); the interval runs from there.
     last: Option<f64>,
     /// When the heartbeat was last refreshed (app time, s).
@@ -65,12 +68,16 @@ const SCAN_RETRY_SECONDS: f64 = 30.0;
 
 pub(crate) fn excluded_from_recovery(app: &LanternVectorApp, doc: &lantern_vector_engine::DocState) -> bool {
     (app.session.prefs.autosave_recovery && app.session.prefs.recovery_off_for_complex && doc.is_dirty() && app.recovery.excluded.contains(&doc.uid))
-        || too_large_for_recovery(app, doc)
+        || uncovered_reason(app, doc).is_some()
 }
 
-/// Is `doc`, with unsaved changes, larger than a recovery copy may be, so that Data Recovery does not cover it?
-pub(crate) fn too_large_for_recovery(app: &LanternVectorApp, doc: &lantern_vector_engine::DocState) -> bool {
-    app.session.prefs.autosave_recovery && doc.is_dirty() && app.recovery.too_large.contains(&doc.uid)
+/// Why Data Recovery does not cover `doc`, which has unsaved changes, though it is on: its last copy could not be
+/// written (a copy larger than it may be, a folder that refuses it), or no round can start.
+pub(crate) fn uncovered_reason<'a>(app: &'a LanternVectorApp, doc: &lantern_vector_engine::DocState) -> Option<&'a str> {
+    if !app.session.prefs.autosave_recovery || !doc.is_dirty() {
+        return None;
+    }
+    app.recovery.uncovered.get(&doc.uid).or(app.recovery.stopped.as_ref()).map(String::as_str)
 }
 
 /// Each frame: the startup question once no other dialog is open, the timer and the heartbeat
@@ -173,6 +180,7 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
             return 0;
         }
     };
+    app.recovery.stopped = None;
     let mut started = 0;
     for job in jobs {
         let (uid, label, title) = (job.uid, format!("Saving recovery data for {}", job.title), job.title.clone());
@@ -190,7 +198,7 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
             match (r, at) {
                 (Err(e), _) if recovery::over_size_limit(&e) => {
                     // The copy from before the document grew is stale: it goes, and the tab says nothing covers the document.
-                    let fresh = app.recovery.too_large.insert(uid);
+                    let fresh = app.recovery.uncovered.insert(uid, "Too large for Data Recovery: save it to keep your changes".to_string()).is_none();
                     recovery::forget(&mut app.session, uid);
                     log::warn!("lantern-vector: recovery data for {title}: {e}");
                     if fresh || show {
@@ -199,7 +207,7 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
                     Ok(Value::Null)
                 }
                 (Ok(r), _) => {
-                    app.recovery.too_large.remove(&uid);
+                    app.recovery.uncovered.remove(&uid);
                     done.finish(&mut app.session);
                     if show {
                         app.status(format!("Saved recovery data for {title}"));
@@ -207,11 +215,13 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
                     Ok(r)
                 }
                 (Err(e), Some(at)) => {
+                    app.recovery.uncovered.insert(uid, format!("Data Recovery can't write its copy: {e}"));
                     copy_failed(app, &title, &at, &e, show);
                     Ok(Value::Null)
                 }
                 // A store the host installed has no folder to name: the job's own line.
                 (Err(e), None) => {
+                    app.recovery.uncovered.insert(uid, format!("Data Recovery can't write its copy: {e}"));
                     let line = format!("{saving} failed: {e}");
                     log::warn!("lantern-vector: {line}");
                     if show {
@@ -234,6 +244,7 @@ fn write(app: &mut LanternVectorApp, store: &Arc<dyn RecoveryStore>, pick: impl 
 /// the recovery folder in use (`place`, from [`recovery::folder`]) and whether the preference or
 /// the app set it.
 fn failed(app: &mut LanternVectorApp, place: Option<&(String, bool)>, e: &str) {
+    app.recovery.stopped = Some(format!("Data Recovery can't write copies: {e}"));
     match place {
         Some((folder, true)) => app.status(format!(
             "Couldn't save recovery data: {e}. Copies go to {folder}, the folder set in Preferences; to use another folder, set Preferences → File Handling → Data Recovery → Folder (recoveryFolder)"

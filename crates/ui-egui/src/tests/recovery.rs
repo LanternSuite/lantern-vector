@@ -142,13 +142,13 @@ fn a_document_over_the_recovery_limit_loses_its_old_copy_and_is_marked() {
     assert_eq!(copies(&store), 0, "the stale copy is gone");
     assert!(app.ui.status.starts_with("Data Recovery can't cover Untitled-1"), "{}", app.ui.status);
     let doc = app.session.doc().unwrap();
-    assert!(recovery::too_large_for_recovery(&app, doc), "the tab says nothing covers it");
+    assert!(recovery::uncovered_reason(&app, doc).is_some_and(|why| why.starts_with("Too large")), "the tab says nothing covers it");
     assert!(recovery::excluded_from_recovery(&app, doc));
     // Back under the limit (the document shrank): it is covered again.
     app.run("shape.ellipse", json!({"x": 10, "y": 50, "width": 20, "height": 20})).unwrap();
     assert_eq!(recovery::tick(&mut app, 700.0), 1);
     assert_eq!(copies(&store), 1);
-    assert!(!recovery::too_large_for_recovery(&app, app.session.doc().unwrap()));
+    assert!(recovery::uncovered_reason(&app, app.session.doc().unwrap()).is_none());
 }
 
 #[test]
@@ -586,6 +586,11 @@ fn a_copy_that_fails_in_the_background_names_the_folder_and_what_to_do() {
     assert!(app.ui.status.starts_with("Couldn't save recovery data for Untitled-1: ") && app.ui.status.ends_with(&end), "{}", app.ui.status);
     // Kept for replies to automation clients, which hide it outside their read roots.
     assert_eq!(app.recovery.named, std::slice::from_ref(&shown));
+    // The failure stays visible after the status line moves on: the document's tab says nothing covers it.
+    app.status("something else");
+    let doc = app.session.doc().unwrap();
+    assert!(recovery::uncovered_reason(&app, doc).is_some_and(|why| why.starts_with("Data Recovery can't write")), "{:?}", recovery::uncovered_reason(&app, doc));
+    assert!(recovery::excluded_from_recovery(&app, doc));
     drop(app);
     let _ = std::fs::remove_dir_all(&dir);
 }

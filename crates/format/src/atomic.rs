@@ -67,19 +67,73 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     write_atomic_with(path, |f| f.write_all(bytes))
 }
 
-/// Publish an entry by rename, leaving the existing entry intact if rename is refused.
+#[cfg(test)]
+thread_local! {
+    /// Tests: how many more renames [`write_replace_only`] has refused on this thread (each try counts).
+    static REPLACE_RENAMES_REFUSED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// The pauses between the tries at the rename in [`write_replace_only`]: another program (a scanner, an indexer) may hold
+/// the entry for a moment.
+const RENAME_RETRY_PAUSES_MS: [u64; 3] = [15, 60, 200];
+
+fn rename_once(tmp: &Path, path: &Path) -> io::Result<()> {
+    #[cfg(test)]
+    if REPLACE_RENAMES_REFUSED.with(|c| {
+        let left = c.get();
+        c.set(left.saturating_sub(1));
+        left > 0
+    }) {
+        return Err(io::Error::from(io::ErrorKind::PermissionDenied));
+    }
+    std::fs::rename(tmp, path)
+}
+
+/// Publish an entry by rename. A refused rename is tried again after a short pause, a few times; when it stays refused
+/// the entry is copied over `path` instead, only if `path` is there as a plain file (or not there at all), and read back
+/// to check it. The copy is not atomic, so it is the last resort, and a failure of it is reported with the rename's.
 pub fn write_replace_only(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = temp_path(path)?;
     let mut file = create_private(&tmp)?;
     let result = file.write_all(bytes).and_then(|()| sync_file(&file)).and_then(|()| not_cancelled());
     drop(file);
-    match result.and_then(|()| std::fs::rename(&tmp, path)) {
-        Ok(()) => sync_written_parent(path),
-        Err(e) => {
-            let _ = std::fs::remove_file(&tmp);
-            Err(e)
-        }
+    if let Err(e) = result {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
     }
+    let mut renamed = rename_once(&tmp, path);
+    for pause in RENAME_RETRY_PAUSES_MS {
+        if renamed.is_ok() || not_cancelled().is_err() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(pause));
+        renamed = rename_once(&tmp, path);
+    }
+    let published = match renamed {
+        Ok(()) => Ok(()),
+        Err(refused) => copy_over_checked(path, bytes)
+            .map_err(|copy| io::Error::new(refused.kind(), format!("{refused}; copying the entry over it failed too: {copy}"))),
+    };
+    let _ = std::fs::remove_file(&tmp);
+    published?;
+    sync_written_parent(path)
+}
+
+/// Write `bytes` over the file at `path` where a rename can't, then read it back: `path` must be a plain file or absent
+/// (a link, a folder or a device is refused), and what is read back must be what was written.
+fn copy_over_checked(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(m) if !m.file_type().is_file() => return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a plain file")),
+        Ok(_) | Err(_) => {}
+    }
+    let mut file = OpenOptions::new().write(true).create(true).truncate(true).open(path)?;
+    file.write_all(bytes)?;
+    sync_file(&file)?;
+    drop(file);
+    if std::fs::read(path)? != bytes {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "the copy read back differently"));
+    }
+    Ok(())
 }
 
 /// This function writes `path` atomically with `fill`, which writes content into a temporary file.
@@ -921,6 +975,30 @@ mod tests {
             assert_eq!(recovery.kind(), kind);
             assert_eq!(recovery.to_string(), "the new content is kept in a.tmp");
         }
+    }
+
+    /// A refused rename is tried again, then the entry is copied over the old one and checked.
+    #[test]
+    fn replace_only_retries_the_rename_then_copies_in_place() {
+        let d = dir("replace-only");
+        let path = d.join("entry");
+        std::fs::write(&path, b"old").unwrap();
+        REPLACE_RENAMES_REFUSED.with(|c| c.set(2));
+        write_replace_only(&path, b"retried").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"retried");
+        REPLACE_RENAMES_REFUSED.with(|c| c.set(100));
+        write_replace_only(&path, b"copied").unwrap();
+        REPLACE_RENAMES_REFUSED.with(|c| c.set(0));
+        assert_eq!(std::fs::read(&path).unwrap(), b"copied");
+        // A folder in the way is refused, with both errors.
+        let folder = d.join("folder");
+        std::fs::create_dir(&folder).unwrap();
+        REPLACE_RENAMES_REFUSED.with(|c| c.set(100));
+        let e = write_replace_only(&folder, b"x").unwrap_err().to_string();
+        REPLACE_RENAMES_REFUSED.with(|c| c.set(0));
+        assert!(e.contains("copying the entry over it failed too"), "{e}");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 2, "no temporary file is left");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     fn dir(name: &str) -> PathBuf {
