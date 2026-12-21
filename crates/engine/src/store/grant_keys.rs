@@ -22,6 +22,15 @@ use std::sync::{Arc, LazyLock, Mutex};
 /// The length of a key, in bytes, and of the MAC.
 pub const KEY_LEN: usize = 32;
 
+/// A token of 128 random bits as 32 hex digits, from the system's random source: one call for each token, so two tokens
+/// share nothing.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn random_hex_token() -> Result<String, String> {
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).map_err(|e| format!("no random numbers ({e})"))?;
+    Ok(bytes.iter().map(|b| format!("{b:02x}")).collect())
+}
+
 /// A key for the MAC of grants files. Its bytes are never shown: `{:?}` prints `GrantKey(..)`.
 #[derive(Clone, PartialEq, Eq)]
 pub struct GrantKey([u8; KEY_LEN]);

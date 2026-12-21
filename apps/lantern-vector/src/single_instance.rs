@@ -21,11 +21,11 @@
 //! (`open_documents`), so this is off there.
 
 use std::fs::{self, OpenOptions};
-use std::hash::{BuildHasher as _, RandomState};
 use std::io::{self, BufRead as _, BufReader, Read as _, Write as _};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -37,6 +37,8 @@ use super::prefs_dir::prefs_dir;
 const FILE_NAME: &str = "instance.json";
 /// The longest message either side reads, and the longest endpoint file.
 const MAX_MESSAGE: u64 = 64 * 1024;
+/// The most launches the running app serves at once.
+const MAX_CONNECTIONS: usize = 8;
 /// The most files one launch hands over.
 const MAX_FILES: usize = 256;
 /// A live primary's kernel accepts at once, even while its window is busy; a stale port on Windows
@@ -226,27 +228,44 @@ fn forward(path: &Path, timeouts: Timeouts, files: &[String]) -> io::Result<()> 
 
 /// Listen for later launches and record this app at `path`; each launch's files go to `deliver`.
 /// `None` when that fails (logged): the app then runs on its own, as before.
-fn listen(path: &Path, timeouts: Timeouts, deliver: impl Fn(Vec<String>) + Send + 'static) -> Option<Primary> {
+fn listen(path: &Path, timeouts: Timeouts, deliver: impl Fn(Vec<String>) + Send + Sync + 'static) -> Option<Primary> {
     try_listen(path, timeouts, deliver).inspect_err(|e| log::warn!("files opened while Lantern Vector runs will open in another window: {e}")).ok()
 }
 
-fn try_listen(path: &Path, timeouts: Timeouts, deliver: impl Fn(Vec<String>) + Send + 'static) -> io::Result<Primary> {
+fn try_listen(path: &Path, timeouts: Timeouts, deliver: impl Fn(Vec<String>) + Send + Sync + 'static) -> io::Result<Primary> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
     let port = listener.local_addr()?.port();
-    let (token, hello) = random_tokens();
+    let (token, hello) = random_tokens()?;
     write_endpoint(path, &json!({ "port": port, "token": token, "hello": hello }))?;
     // From here on a failure removes the file again.
     let primary = Primary { path: path.to_path_buf(), token: token.clone() };
+    let deliver = Arc::new(deliver);
+    let busy = Arc::new(AtomicUsize::new(0));
     std::thread::Builder::new().name("open-files-listener".into()).spawn(move || {
         for stream in listener.incoming() {
-            match stream.and_then(|s| receive(&s, timeouts.server, &hello, &token)) {
-                Ok(files) if files.is_empty() => {}
-                Ok(files) => deliver(files),
-                Err(e) => {
-                    log::warn!("refused files from another launch: {e}");
-                    // An accept that keeps failing (out of handles) doesn't spin.
-                    std::thread::sleep(Duration::from_millis(50));
+            // Each launch is served on its own thread, so one that stalls holds up nobody but itself, for at most the
+            // server's wait. Too many at once are dropped.
+            let Ok(stream) = stream else {
+                // An accept that keeps failing (out of handles) doesn't spin.
+                std::thread::sleep(Duration::from_millis(50));
+                continue;
+            };
+            if busy.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
+                busy.fetch_sub(1, Ordering::SeqCst);
+                log::warn!("refused a launch: too many are being served");
+                continue;
+            }
+            let (hello, token, deliver, busy) = (hello.clone(), token.clone(), Arc::clone(&deliver), Arc::clone(&busy));
+            let served = std::thread::Builder::new().name("open-files-launch".into()).spawn(move || {
+                match receive(&stream, timeouts.server, &hello, &token) {
+                    Ok(files) if files.is_empty() => {}
+                    Ok(files) => deliver(files),
+                    Err(e) => log::warn!("refused files from another launch: {e}"),
                 }
+                busy.fetch_sub(1, Ordering::SeqCst);
+            });
+            if served.is_err() {
+                busy.fetch_sub(1, Ordering::SeqCst);
             }
         }
     })?;
@@ -308,12 +327,10 @@ fn same(given: Option<&Value>, expected: &str) -> bool {
         .is_some_and(|g| g.len() == expected.len() && g.bytes().zip(expected.bytes()).fold(0, |acc, (a, b)| acc | (a ^ b)) == 0)
 }
 
-/// Two unrelated 128-bit hex tokens. `RandomState` is keyed from the system's random numbers, and
-/// its keyed hash of distinct values gives unpredictable, independent output (no crate needed).
-fn random_tokens() -> (String, String) {
-    let keyed = RandomState::new();
-    let token = |a: u8, b: u8| format!("{:016x}{:016x}", keyed.hash_one(a), keyed.hash_one(b));
-    (token(1, 2), token(3, 4))
+/// Two unrelated 128-bit hex tokens, each from its own draw of the system's random numbers.
+fn random_tokens() -> io::Result<(String, String)> {
+    let token = || lantern_vector_engine::store::grant_keys::random_hex_token().map_err(io::Error::other);
+    Ok((token()?, token()?))
 }
 
 /// Replace `path` with `endpoint` at once (a temporary file renamed over it), readable only by the
@@ -552,11 +569,24 @@ mod tests {
         assert_eq!(read_endpoint(&path).map(|e| e.token), Some(second_token));
     }
 
+    /// A launch that connects and says nothing does not hold up the next one.
+    #[test]
+    fn a_stalled_launch_does_not_block_a_forwarded_open() {
+        let (path, _dir, file) = folder("stalled");
+        let (_primary, rx) = primary(&path);
+        let endpoint = read_endpoint(&path).unwrap();
+        let stalled = TcpStream::connect((Ipv4Addr::LOCALHOST, endpoint.port)).unwrap();
+        forward(&path, PATIENT, std::slice::from_ref(&file)).unwrap();
+        assert_eq!(delivered(&rx), [file]);
+        drop(stalled);
+    }
+
     #[test]
     fn tokens_are_random_and_distinct() {
-        let (a, b) = random_tokens();
-        let (c, _) = random_tokens();
+        let (a, b) = random_tokens().unwrap();
+        let (c, _) = random_tokens().unwrap();
         assert_eq!(a.len(), 32);
+        assert!(a.bytes().all(|c| c.is_ascii_hexdigit()));
         assert!(a != b && a != c);
     }
 
