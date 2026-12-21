@@ -122,6 +122,7 @@ fn strings(list: &IDWriteStringList) -> Vec<String> {
     // the terminating NUL.
     let count = unsafe { list.GetCount() }.min(MAX_FONTS);
     (0..count)
+        // SAFETY: `list` is a live interface and `i` is below the count it gave.
         .filter_map(|i| unsafe {
             let len = list.GetStringLength(i).ok()?;
             if len > MAX_PATH {
@@ -302,8 +303,10 @@ mod tests {
         }
         std::fs::write(&file, data).unwrap();
         let path = windows::core::HSTRING::from(file.as_os_str());
+        // SAFETY: `path` is a NUL-terminated UTF-16 string that outlives the call.
         assert_eq!(unsafe { AddFontResourceExW(&path, FR_PRIVATE, None) }, 1);
         let files = super::font_files();
+        // SAFETY: as above, with the flags the font was added with.
         let _ = unsafe { RemoveFontResourceExW(&path, FR_PRIVATE.0, None) };
         let wanted = file.to_string_lossy().to_lowercase();
         assert!(files.iter().any(|f| f.to_lowercase() == wanted), "{wanted} not in {} files", files.len());

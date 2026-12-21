@@ -106,8 +106,10 @@ mod tests {
         let layer = CAMetalLayer::new();
         assert_eq!(space_name(&layer), None, "a new layer has no color space");
         assert!(tag_srgb(&layer));
+        // SAFETY: reading a constant the CoreGraphics framework exports.
         assert_eq!(space_name(&layer), Some(name(unsafe { kCGColorSpaceSRGB })));
         assert!(!tag_srgb(&layer));
+        // SAFETY: reading a constant the CoreGraphics framework exports.
         assert_eq!(space_name(&layer), Some(name(unsafe { kCGColorSpaceSRGB })));
     }
 
@@ -116,9 +118,11 @@ mod tests {
     #[test]
     fn a_layer_with_a_color_space_keeps_it() {
         let layer = CAMetalLayer::new();
+        // SAFETY: reading a constant the CoreGraphics framework exports.
         let p3 = CGColorSpace::with_name(Some(unsafe { kCGColorSpaceDisplayP3 })).unwrap();
         layer.setColorspace(Some(&p3));
         assert!(!tag_srgb(&layer));
+        // SAFETY: reading a constant the CoreGraphics framework exports.
         assert_eq!(space_name(&layer), Some(name(unsafe { kCGColorSpaceDisplayP3 })));
     }
 
@@ -138,6 +142,7 @@ mod tests {
         for layer in metal_layers(&root) {
             tag_srgb(&layer);
         }
+        // SAFETY: reading a constant the CoreGraphics framework exports.
         assert_eq!(space_name(&metal), Some(name(unsafe { kCGColorSpaceSRGB })));
     }
 }

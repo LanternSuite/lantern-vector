@@ -182,6 +182,8 @@ unsafe_code = "deny"
 cognitive_complexity = "deny"
 too_many_arguments = "deny"
 wildcard_imports = "deny"
+# Every unsafe block says why it is sound, in a `// SAFETY:` comment above it.
+undocumented_unsafe_blocks = "deny"
 dbg_macro = "warn"
 # Lantern Vector never crashes: shipped code returns `Result`/`Option` instead of panicking (see
 # AGENTS.md › Robustness). Tests may unwrap (clippy.toml).

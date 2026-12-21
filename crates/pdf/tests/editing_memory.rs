@@ -25,15 +25,18 @@ fn grew(n: usize) {
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         grew(l.size());
+        // SAFETY: the caller keeps the contract of `GlobalAlloc::alloc`, which goes to `System` unchanged.
         unsafe { System.alloc(l) }
     }
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         LIVE.fetch_sub(l.size(), Relaxed);
+        // SAFETY: `p` came from `System` with `l`, as the caller keeps `GlobalAlloc::dealloc`'s contract.
         unsafe { System.dealloc(p, l) }
     }
     unsafe fn realloc(&self, p: *mut u8, l: Layout, new: usize) -> *mut u8 {
         LIVE.fetch_sub(l.size(), Relaxed);
         grew(new);
+        // SAFETY: `p` came from `System` with `l`, as the caller keeps `GlobalAlloc::realloc`'s contract.
         unsafe { System.realloc(p, l, new) }
     }
 }
