@@ -18,9 +18,6 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: lantern-vector
 finish-args:
-  # The shared updater inspects and updates this installation via flatpak-spawn --host.
-  - --talk-name=org.freedesktop.Flatpak
-  - --filesystem=xdg-data/Lantern/versions:ro
   # Keep identical to io.github.bluetwinklez.lantern-vector.bundle.yml (the release bundle); comments there.
   - --share=ipc
   - --socket=wayland
@@ -34,8 +31,6 @@ finish-args:
   # The user's CUPS settings, read-only: their default printer and saved options (lpoptions)
   # and a print server named in their client.conf, which lp reaches over the network.
   - --filesystem=~/.cups:ro
-  # Network for the update check against GitHub releases.
-  - --share=network
   # Cursor theme: without the cursor-shape protocol (e.g. GNOME 46) winit loads the theme itself.
   # The sandbox sets no XCURSOR_PATH and ships no cursor themes, so the pointer would turn invisible
   # over the window. The host's themes are mounted under /run/host (#2450).

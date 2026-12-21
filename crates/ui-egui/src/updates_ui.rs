@@ -21,6 +21,23 @@ const fn app_updates_allowed_for(identity: crate::os_window::LaunchIdentity) -> 
     crate::os_window::stable_services_for(identity)
 }
 
+/// Is this process inside a Flatpak sandbox? Its updates come through the software center, not from the app.
+#[cfg(not(target_arch = "wasm32"))]
+fn in_flatpak() -> bool {
+    std::path::Path::new("/.flatpak-info").exists()
+}
+
+/// What Check for Updates says where the app does not update itself: a Flatpak's updates come through the software
+/// center, a nightly's from Lantern.
+#[cfg(not(target_arch = "wasm32"))]
+fn no_self_update_notice(flatpak: bool) -> String {
+    if flatpak {
+        "Updates come through your software center.".to_string()
+    } else {
+        tl!("Lantern Vector Nightly's updates come from Lantern.").to_string()
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) struct Runtime {
     /// This build's updater, built on first use: a check, the check at start or a test. It stays
@@ -48,7 +65,7 @@ impl Runtime {
     fn for_identity(identity: crate::os_window::LaunchIdentity) -> Self {
         Self {
             updater: None,
-            allowed: app_updates_allowed_for(identity),
+            allowed: app_updates_allowed_for(identity) && !in_flatpak(),
             startup_wait: None,
             drawn_frame: None,
             counted_frame: None,
@@ -131,7 +148,7 @@ pub(crate) fn check(app: &mut LanternVectorApp) -> Result<Value, String> {
                 if !h.is_open::<HostedAlert>() {
                     h.open(HostedAlert::new(Alert::new(
                         tl!("Lantern Vector Updates").to_string(),
-                        tl!("Lantern Vector Nightly's updates come from Lantern.").to_string(),
+                        no_self_update_notice(in_flatpak()),
                     )));
                 }
             });
@@ -692,6 +709,14 @@ mod tests {
         app.start_pending_update();
         assert!(app.updates_rt.updater.is_none(), "a pass or the exit hook built an updater");
         assert!(app.updates_rt.updater().is_some(), "a use builds the updater");
+    }
+
+    /// A Flatpak is updated by the software center, not by the app.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_flatpak_says_updates_come_through_the_software_center() {
+        assert_eq!(no_self_update_notice(true), "Updates come through your software center.");
+        assert_ne!(no_self_update_notice(false), no_self_update_notice(true));
     }
 
     /// A nightly keeps no updater: its check points at Lantern, and no frame or exit
