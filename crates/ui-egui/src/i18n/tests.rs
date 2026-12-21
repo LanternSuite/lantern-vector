@@ -1430,6 +1430,44 @@ fn reported_messages() -> std::collections::BTreeSet<String> {
     messages
 }
 
+/// The rows of a catalog's text whose context is `@msg` or `@msgplural`, as (context, English).
+fn message_rows(catalog: &str) -> std::collections::BTreeSet<(&str, &str)> {
+    let row = |line: &str| -> Option<(usize, usize)> {
+        let context = line.find('\t')?;
+        let source = context + 1 + line.get(context + 1..)?.find('\t')?;
+        ["@msg", "@msgplural"].contains(&line.get(..context)?).then_some((context, source))
+    };
+    catalog.lines().filter_map(|line| row(line).map(|(a, b)| (&line[..a], &line[a + 1..b]))).collect()
+}
+
+/// The languages of [`COMPLETE_MESSAGES`] that still lack some of the message rows the others have.
+const SHORT_OF_MESSAGES: &[&str] = &["ar", "fa", "gu"];
+
+/// The catalogs whose shared message rows every complete catalog has. A row only some of them have is a message under an
+/// older wording.
+const FULL_CATALOGS: &[&str] =
+    &["cs", "da", "de", "es", "fr", "hu", "it", "ja", "ko", "nl", "pl", "pt-br", "ru", "tr", "uk", "zh-hans", "zh-hant"];
+
+/// A message row that all of [`FULL_CATALOGS`] have is in every other complete catalog too, so no language falls behind.
+/// The languages in [`SHORT_OF_MESSAGES`] are the ones left to fill.
+#[test]
+fn every_complete_catalog_has_the_same_message_rows() {
+    let catalogs = unpacked();
+    let rows = |code: &str| catalogs.iter().find(|(c, ..)| *c == code).map(|(_, _, text)| message_rows(text)).expect("a bundled catalog");
+    let mut wanted = rows("de");
+    for code in FULL_CATALOGS {
+        let have = rows(code);
+        wanted.retain(|row| have.contains(row));
+    }
+    assert!(wanted.len() > 4000, "only {} shared message rows", wanted.len());
+    let mut missing = vec![];
+    for code in COMPLETE_MESSAGES.iter().filter(|c| !SHORT_OF_MESSAGES.contains(c)) {
+        let have = rows(code);
+        missing.extend(wanted.iter().filter(|row| !have.contains(*row)).map(|(context, english)| format!("{code}: {context} {english}")));
+    }
+    assert!(missing.is_empty(), "{} message rows missing:\n{}", missing.len(), missing.join("\n"));
+}
+
 /// The untranslated report checks the messages of the effects and of the crates whose errors the
 /// engine and the effects pass on.
 #[test]
