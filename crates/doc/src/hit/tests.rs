@@ -3774,3 +3774,94 @@ fn hovers_past_many_paths_read_their_anchors_once() {
     assert_eq!(measured_control_anchors() - before, first, "later hovers read no anchor");
     assert!(hit_at(&d, 25.0, 25.0, HitOptions::default()).is_some(), "a square is still hit");
 }
+
+/// `n` small rectangles in rows of 250, 10 points apart, some without a fill, on the first layer of a new document.
+fn crowded(n: usize) -> Document {
+    let mut d = Document::new(2600.0, 10.0 * (n / 250 + 1) as f64);
+    let layer = d.layers[0].id;
+    for i in 0..n {
+        let (x, y) = (10.0 * (i % 250) as f64, 10.0 * (i / 250) as f64);
+        let fill = if i % 7 == 0 { Paint::None } else { Paint::solid(Color::BLACK) };
+        let look = Appearance::basic(fill, Paint::solid(Color::BLACK), 1.0);
+        let id = d.alloc_id();
+        d.insert(Some(layer), usize::MAX, Node::path(id, shapes::rectangle(Rect::new(x, y, x + 8.0, y + 8.0)), look)).unwrap();
+    }
+    d
+}
+
+/// How many children the hit tests of `f` looked at, with its result.
+fn visited<R>(f: impl FnOnce() -> R) -> (R, usize) {
+    VISITED.with(|v| v.set(0));
+    let r = f();
+    (r, VISITED.with(std::cell::Cell::get))
+}
+
+/// Hovering over a layer of 50,000 objects looks at fewer than 1 % of them.
+#[test]
+fn a_hover_over_many_objects_looks_at_few_of_them() {
+    let d = crowded(50_000);
+    for p in [Point::new(1254.0, 1004.0), Point::new(9.0, 9.0), Point::new(-500.0, -500.0)] {
+        let (_, looked_at) = visited(|| hit_test(&d, p, INTERIORS));
+        assert!(looked_at < 500, "{looked_at} of 50000 objects at {p:?}");
+    }
+    let (hit, _) = visited(|| hit_test(&d, Point::new(1254.0, 1004.0), INTERIORS));
+    assert!(hit.is_some(), "the object under the pointer is hit");
+}
+
+/// The indexed hit tests find what a scan of every child finds: at random points, over paths, compound paths, groups,
+/// guides, hidden and locked objects and objects with effects, and after an edit of one object.
+#[test]
+fn indexed_hits_equal_a_scan_of_every_child() {
+    let mut seed = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut next = move || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % 100_000) as f64 / 100_000.0
+    };
+    for round in 0..3 {
+        let mut d = Document::new(400.0, 400.0);
+        let layer = d.layers[0].id;
+        for i in 0..600 {
+            let (x, y, w, h) = (next() * 380.0, next() * 380.0, next() * 40.0, next() * 40.0);
+            let shape = || shapes::rectangle(Rect::new(x, y, x + w, y + h));
+            let fill = if i % 3 == 0 { Paint::None } else { Paint::solid(Color::BLACK) };
+            let look = Appearance::basic(fill, Paint::solid(Color::BLACK), next() * 6.0);
+            let id = d.alloc_id();
+            let mut n = Node::path(id, shape(), look);
+            match i % 11 {
+                0 => n.visible = false,
+                1 => n.locked = true,
+                2 => n.appearance.effects.push(crate::Effect { id: "none".into(), params: serde_json::json!({}), visible: true }),
+                3 => {
+                    let group = d.alloc_id();
+                    n = Node::group(group, vec![Arc::new(n)]);
+                }
+                _ => {}
+            }
+            d.insert(Some(layer), usize::MAX, n).unwrap();
+        }
+        for step in 0..2 {
+            for _ in 0..150 {
+                let p = Point::new(next() * 420.0 - 10.0, next() * 420.0 - 10.0);
+                let all = |f: &dyn Fn() -> Vec<NodeId>| {
+                    let indexed = f();
+                    SCAN_ALL.with(|s| s.set(true));
+                    let scanned = f();
+                    SCAN_ALL.with(|s| s.set(false));
+                    assert_eq!(indexed, scanned, "round {round}, step {step}, at {p:?}");
+                };
+                for opt in [SELECTING, INTERIORS, HitOptions { outline: true, ..SELECTING }] {
+                    all(&|| hit_test(&d, p, opt).map(|h| h.leaf).into_iter().collect());
+                    all(&|| hit_test_visible(&d, p, opt).map(|h| h.leaf).into_iter().collect());
+                    all(&|| objects_at(&d, p, opt, None));
+                    all(&|| leaves_at(&d, p, opt).into_iter().map(|h| h.leaf).collect());
+                    all(&|| locked_objects_at(&d, p, opt));
+                }
+            }
+            // An object moved over the others is found where it is now.
+            let moved = d.layers[0].children().unwrap()[4].id;
+            d.node_mut(moved).unwrap().transform(lantern_vector_geom::Affine::translate((37.0, 21.0)), false);
+        }
+    }
+}

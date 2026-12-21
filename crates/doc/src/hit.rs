@@ -5,11 +5,11 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::ops::ControlFlow;
 use std::rc::Rc;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, Weak};
 
 use lantern_vector_geom::hit::{fill_contains, stroke_contains};
 use lantern_vector_geom::kurbo::ParamCurveNearest;
-use lantern_vector_geom::{BezPath, FillRule, PathData, PathSeg, Point, Rect};
+use lantern_vector_geom::{BezPath, FillRule, FlatBvh, PathData, PathSeg, Point, Rect};
 
 use crate::{AppearanceItem, Document, Node, NodeId, NodeKind, StrokeAlign, SymbolBoxes};
 
@@ -796,7 +796,8 @@ fn objects_at_layer(layer: &Node, p: Point, opt: HitOptions, symbols: &SymbolBox
             return true;
         }
     }
-    for (i, c) in children.iter().enumerate().rev() {
+    for i in hit_order(layer, children, p, Some(opt.tol)) {
+        let Some(c) = children.get(i) else { continue };
         if !may_hit(layer, i, c, p, opt, symbols, true) || seen.contains(&c.id) {
             continue;
         }
@@ -952,7 +953,7 @@ fn leaves_in(
     if parent.clips() || drawn_art(symbols, parent, opt.outline).is_some() {
         return false;
     }
-    for i in hit_order(parent, children, p) {
+    for i in hit_order(parent, children, p, Some(opt.tol)) {
         if hits.len() >= MAX_LEAVES_AT {
             return true;
         }
@@ -1050,7 +1051,7 @@ fn locked_children(parent: &Node, p: Point, opt: HitOptions, symbols: &SymbolBox
     if parent.clips() && !edits_inside(parent, opt.scope) && children.first().is_some_and(|clip| !clip_contains(clip, p, opt.outline)) {
         return;
     }
-    for i in hit_order(parent, children, p) {
+    for i in hit_order(parent, children, p, Some(opt.tol)) {
         if out.len() >= MAX_LOCKED_AT {
             return;
         }
@@ -1368,6 +1369,8 @@ pub fn clip_regions(clip: &Node) -> Vec<(lantern_vector_geom::BezPath, lantern_v
 /// hidden, when it can't be edited (`editable_only`), when it is the part of a Shaper group that
 /// isn't shown, or when `p` is outside its reach.
 fn may_hit(parent: &Node, i: usize, c: &Node, p: Point, opt: HitOptions, symbols: &SymbolBoxes, editable_only: bool) -> bool {
+    #[cfg(test)]
+    VISITED.with(|v| v.set(v.get() + 1));
     if !may_reach(parent, i, c, opt, editable_only) {
         return false;
     }
@@ -1515,7 +1518,7 @@ fn hit_children(
     {
         return None;
     }
-    for i in hit_order(parent, children, p) {
+    for i in hit_order(parent, children, p, Some(opt.tol)) {
         let Some(c) = children.get(i) else { continue };
         if !may_hit(parent, i, c, p, opt, symbols, editable_only) || skip(c.id) {
             continue;
@@ -1656,7 +1659,7 @@ fn art_hit(n: &Node, p: Point, opt: HitOptions, symbols: &SymbolBoxes, accept: &
                     return false;
                 }
             }
-            hit_order(n, children, p).any(|i| {
+            hit_order(n, children, p, None).any(|i| {
                 let _mask = (i == 0 && n.clips()).then(InMask::set);
                 children.get(i).is_some_and(|c| !shaper_hides(n, i, None) && art_hit(c, p, opt, symbols, accept))
             })
@@ -1665,11 +1668,93 @@ fn art_hit(n: &Node, p: Point, opt: HitOptions, symbols: &SymbolBoxes, accept: &
     }
 }
 
+/// A parent with fewer children than this is searched one child at a time: comparing the children with the index's costs
+/// about as much.
+const INDEXED_CHILDREN: usize = 256;
+
+/// How many parents' indexes [`children_near`] keeps on each thread.
+const INDEXES_KEPT: usize = 4;
+
+/// The boxes of one parent's children, for [`children_near`], with weak pointers to the children they were measured
+/// from. While a weak pointer to a child's allocation is held, nothing else can be at that address, and the child can't
+/// be changed in place, so any edit of a child, and any child added, removed or moved, gives a list the index does not
+/// match.
+struct ChildIndex {
+    children: Vec<Weak<Node>>,
+    boxes: FlatBvh,
+}
+
+impl ChildIndex {
+    fn is_of(&self, children: &[Arc<Node>]) -> bool {
+        self.children.len() == children.len() && self.children.iter().zip(children).all(|(w, c)| std::ptr::eq(w.as_ptr(), Arc::as_ptr(c)))
+    }
+}
+
+thread_local! {
+    /// The indexes [`children_near`] keeps, the latest first.
+    static CHILD_INDEXES: RefCell<Vec<ChildIndex>> = const { RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+thread_local! {
+    /// How many children [`may_hit`] looked at on this thread.
+    static VISITED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Whether [`children_near`] leaves no child out, for the tests that compare with a scan of every child.
+    static SCAN_ALL: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The box [`cull_reach`] measures `c` by when it follows from `c` alone: a path or compound path that holds no effect
+/// and no symbol. `None` for every other object, whose box takes what else the document holds (symbols, live art) and is
+/// measured at each click.
+fn own_reach(c: &Node) -> Option<Rect> {
+    let control = match &c.kind {
+        NodeKind::Path { path, .. } => path.control_bounds(),
+        NodeKind::Compound { children, .. } if children.iter().all(|m| m.path_data().is_some()) => {
+            children.iter().filter_map(|m| m.path_data().and_then(PathData::control_bounds)).reduce(|a, b| a.union(b))
+        }
+        _ => return None,
+    };
+    let more = |n: &Node| has_own_effects(n) || matches!(n.kind, NodeKind::SymbolInstance { .. });
+    if c.try_walk(&mut |n| if more(n) { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }).is_break() {
+        return None;
+    }
+    let o = c.appearance.outset();
+    control.map(|b| b.inflate(o, o))
+}
+
+/// The positions, in ascending order, of the `children` whose reach grown by `tol` can hold `p`: every child that
+/// [`may_hit`] lets through is among them, and most others are not. `None` for a parent of few children
+/// ([`INDEXED_CHILDREN`]), which are tried one by one. The index is built again when a child has changed.
+fn children_near(children: &[Arc<Node>], p: Point, tol: f64) -> Option<Vec<usize>> {
+    if children.len() < INDEXED_CHILDREN {
+        return None;
+    }
+    #[cfg(test)]
+    if SCAN_ALL.get() {
+        return None;
+    }
+    let near = Rect::from_points(p, p).inflate(tol.max(0.0), tol.max(0.0));
+    CHILD_INDEXES.with_borrow_mut(|kept| {
+        match kept.iter().position(|index| index.is_of(children)) {
+            Some(i) => kept[..=i].rotate_right(1),
+            None => {
+                let boxes = FlatBvh::build(children.iter().map(|c| own_reach(c)));
+                kept.insert(0, ChildIndex { children: children.iter().map(Arc::downgrade).collect(), boxes });
+                kept.truncate(INDEXES_KEPT);
+            }
+        }
+        kept.first().map(|index| index.boxes.query_rect(near))
+    })
+}
+
 /// The order a click at `p` tries the children of `parent` in, front first: their stacking order
 /// from the top, except that in an Intertwine group the members are tried in the order they are
-/// drawn at `p`, from the top ([`crate::intertwine::tier_at`]).
-fn hit_order<'a>(parent: &Node, children: &'a [std::sync::Arc<Node>], p: Point) -> impl Iterator<Item = usize> + 'a {
-    let mut order: Vec<usize> = (0..children.len()).rev().collect();
+/// drawn at `p`, from the top ([`crate::intertwine::tier_at`]). With `within`, a click's tolerance, for a caller that
+/// asks [`may_hit`] of each, children it would turn down for their reach can be left out ([`children_near`]).
+fn hit_order(parent: &Node, children: &[Arc<Node>], p: Point, within: Option<f64>) -> impl Iterator<Item = usize> + use<> {
+    let near = within.and_then(|tol| children_near(children, p, tol));
+    let mut order: Vec<usize> = near.unwrap_or_else(|| (0..children.len()).collect());
+    order.reverse();
     if matches!(parent.kind, NodeKind::Intertwine { .. }) {
         let tier = |i: usize| children.get(i).map_or(0, |c| crate::intertwine::tier_at(c, p));
         order.sort_by_cached_key(|i| std::cmp::Reverse((tier(*i), *i)));
