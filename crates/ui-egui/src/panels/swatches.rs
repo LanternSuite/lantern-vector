@@ -415,9 +415,9 @@ fn active_swatch(app: &LanternVectorApp) -> Option<String> {
     }
 }
 
-/// The paint command params that apply swatch `name` (`paint.setFill`).
-fn swatch_params(d: &Document, name: &str) -> Value {
-    if d.swatch(name).is_some_and(|s| s.paint.is_none()) { json!({"none": true}) } else { json!({"swatch": name}) }
+/// The paint command params that apply swatch `name` (`paint.setFill`), which the document holds as `found`.
+fn swatch_params(found: Option<&Swatch>, name: &str) -> Value {
+    if found.is_some_and(|s| s.paint.is_none()) { json!({"none": true}) } else { json!({"swatch": name}) }
 }
 
 /// Apply a clicked swatch to the active proxy (`alt`: the inactive one). An Alt-click on a color swatch with a gradient
@@ -426,8 +426,9 @@ fn swatch_params(d: &Document, name: &str) -> Value {
 /// tint of.
 fn apply(app: &mut LanternVectorApp, name: &str, alt: bool) {
     let Some(d) = app.session.active().map(|st| &st.doc) else { return };
-    let mut params = swatch_params(d, name);
-    let color = if name == REGISTRATION { Paint::registration().color() } else { d.swatch(name).and_then(|s| s.paint.color()) };
+    let found = d.swatch(name);
+    let mut params = swatch_params(found, name);
+    let color = if name == REGISTRATION { Paint::registration().color() } else { found.and_then(|s| s.paint.color()) };
     let link = d.swatch_link(name);
     if let Some(c) = color {
         super::color_guide::choose_linked_base(app, c, link);

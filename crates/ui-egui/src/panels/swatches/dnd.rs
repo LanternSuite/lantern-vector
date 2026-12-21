@@ -60,14 +60,15 @@ impl Drop {
 /// The drag a row of `key` starts in document `start`, moving rows `names`. Colour groups have no
 /// paint of their own (the chip under the pointer draws Registration's mark for Registration).
 pub(super) fn drag_of(start: &DragStart, key: &SwatchKey, names: Vec<String>) -> PanelDrag {
-    let d = &start.doc;
     let name = name_of(key);
+    // Through the index: the panel makes a payload for each row it draws.
+    let found = start.index.swatch(&start.doc, name);
     let (paint, params, unlinked_process_color) = match key {
-        SwatchKey::Swatch(_) if name == REGISTRATION => (Paint::registration(), swatch_params(d, name), false),
-        SwatchKey::Swatch(_) => match d.swatch(name) {
+        SwatchKey::Swatch(_) if name == REGISTRATION => (Paint::registration(), swatch_params(found, name), false),
+        SwatchKey::Swatch(_) => match found {
             Some(w) => {
                 let process = !w.global && !w.spot && matches!(w.paint, Paint::Solid { swatch: None, .. });
-                (w.paint.clone(), swatch_params(d, name), process)
+                (w.paint.clone(), swatch_params(found, name), process)
             }
             None => (Paint::None, Value::Null, false),
         },
