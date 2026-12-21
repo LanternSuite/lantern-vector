@@ -1178,12 +1178,19 @@ impl SaveJob {
                 let name = |(path, _): &(String, std::borrow::Cow<'_, [u8]>)| {
                     if self.redact_paths { super::file_name(path) } else { path.clone() }
                 };
-                let progress = json!({
-                    "committed": files[..i].iter().map(&name).collect::<Vec<_>>(),
-                    "failed": name(&files[i]),
-                    "pending": files[i + 1..].iter().map(&name).collect::<Vec<_>>(),
+                let list = |files: &[(String, std::borrow::Cow<'_, [u8]>)]| files.iter().map(&name).collect::<Vec<_>>().join(", ");
+                // Some of the files are in place: the message says which, and what is not. A read-only place keeps its
+                // kind, so Save As elsewhere is still offered.
+                let message = format!(
+                    "{error}. {i} of {} files were saved ({}); not saved: {}.",
+                    files.len(),
+                    list(&files[..i]),
+                    list(&files[i..]),
+                );
+                return Err(match error {
+                    EngineError::ReadOnlyLocation(_) => EngineError::ReadOnlyLocation(message),
+                    _ => EngineError::Other(message),
                 });
-                return Err(EngineError::Other(format!("{error}. Partial save: {progress}")));
             }
         }
         let bytes = files.first().map_or(0, |f| f.1.len());
