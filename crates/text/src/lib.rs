@@ -628,6 +628,37 @@ pub fn caret_position(layout: &TextLayout, byte: usize) -> (Point, Point) {
     (pos + up * line.ascent, pos - up * line.descent)
 }
 
+/// The two halves of the caret at `byte` where left-to-right and right-to-left type meet on a line, as (top, bottom)
+/// segments: what is typed there next goes to one place or the other by its direction. The first half, the upper one,
+/// stands where type of the line's direction goes, the second, the lower one, where type of the other direction goes.
+/// `None` where the caret has one place ([`caret_position`]): inside a run, at a line's ends, and where both are at the
+/// same point.
+pub fn split_caret(layout: &TextLayout, byte: usize) -> Option<[(Point, Point); 2]> {
+    let line = layout.lines.get(layout.line_of(byte))?;
+    let glyphs = layout.glyphs.get(line.glyph_start..line.glyph_end)?;
+    let after = glyphs.iter().find(|g| g.len > 0 && g.byte == byte)?;
+    let i = glyphs.iter().position(|g| g.len > 0 && g.byte + g.len == byte)?;
+    let before = glyphs.get(i)?;
+    if before.rtl == after.rtl || before.warichu.is_some() || after.warichu.is_some() {
+        return None;
+    }
+    // Where the type before the caret ends: at its left end when it runs right to left.
+    let (origin, advance) = match cluster_extent(layout, glyphs, i) {
+        Some((left, right)) => (Point::new(left, before.origin.y), right - left),
+        None => (before.origin, before.advance),
+    };
+    let along = dir(before.angle);
+    let at = origin + along * if before.rtl { 0.0 } else { advance };
+    let up = Vec2::new(along.y, -along.x);
+    let end = (at + up * line.ascent, at - up * line.descent);
+    let start = caret_position(layout, byte);
+    if (start.0 - end.0).hypot() <= 1e-3 {
+        return None;
+    }
+    let (own, other) = if before.rtl == line.rtl { (end, start) } else { (start, end) };
+    Some([(own.0, own.0.midpoint(own.1)), (other.0.midpoint(other.1), other.1)])
+}
+
 /// Byte offset nearest to the text-space point `p` (for clicking/dragging with the Type tool).
 pub fn hit_byte(layout: &TextLayout, p: Point) -> usize {
     if layout.on_path {

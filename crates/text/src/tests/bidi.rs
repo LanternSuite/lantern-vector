@@ -195,6 +195,24 @@ fn lines_of_clusters(lines: &[&[(usize, usize, f64)]], rtl: bool) -> TextLayout 
     l
 }
 
+/// Between left-to-right and right-to-left type the caret shows both places: where more of the line's direction goes and
+/// where the other goes. Inside a run and at the line's ends it is one line.
+#[test]
+fn the_caret_splits_where_the_direction_changes() {
+    // `ab` left to right, then two right-to-left letters (bytes 2..4 and 4..6): byte 4 is drawn before byte 2.
+    let mut l = lines_of_clusters(&[&[(0, 1, 10.0), (1, 1, 10.0), (4, 2, 10.0), (2, 2, 10.0)]], false);
+    for g in &mut l.glyphs {
+        g.rtl = g.byte >= 2;
+    }
+    let [own, other] = split_caret(&l, 2).expect("a direction boundary");
+    assert_eq!((own.0.x, own.1.x), (20.0, 20.0), "more Latin goes after `b`");
+    assert_eq!((other.0.x, other.1.x), (40.0, 40.0), "more Hebrew goes at the right of the first letter");
+    assert!(own.0.y < own.1.y && own.1.y == other.0.y && other.0.y < other.1.y, "an upper and a lower half: {own:?} {other:?}");
+    for byte in [0, 1, 4, 6] {
+        assert_eq!(split_caret(&l, byte), None, "byte {byte}");
+    }
+}
+
 fn arrow_steps(l: &TextLayout, from: usize, right: bool, steps: usize) -> Vec<usize> {
     let mut caret = from;
     (0..steps)

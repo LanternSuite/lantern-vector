@@ -640,8 +640,15 @@ impl Tool for TypeTool {
                 }
             }
         } else if a == b {
-            let (p, q) = lantern_vector_text::caret_position(&lay, self.caret.min(len));
-            o.push(Overlay::Line { a: t.xf * p, b: t.xf * q, color: [0, 0, 0], dashed: false });
+            let at = self.caret.min(len);
+            // Where left-to-right and right-to-left type meet, the caret stands in two halves.
+            let parts = match lantern_vector_text::split_caret(&lay, at) {
+                Some(halves) => halves.to_vec(),
+                None => vec![lantern_vector_text::caret_position(&lay, at)],
+            };
+            for (p, q) in parts {
+                o.push(Overlay::Line { a: t.xf * p, b: t.xf * q, color: [0, 0, 0], dashed: false });
+            }
         } else {
             for q in lantern_vector_text::selection_quads(&lay, a, b) {
                 o.push(Overlay::Highlight { quad: q.map(|p| t.xf * p), color: [60, 120, 255, 90] });
