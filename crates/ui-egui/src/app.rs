@@ -707,11 +707,8 @@ impl LanternVectorApp {
         }
         crate::language_packs::tick(self, ctx);
         if self.session.plugins_loading() {
-            if self.session.poll_plugin_loads() {
-                ctx.request_repaint_after(std::time::Duration::from_millis(50));
-            } else {
-                ctx.request_repaint();
-            }
+            // Finished or not, the next look comes later: a load in progress never asks for the next frame at once.
+            ctx.request_repaint_after(plugin_load_repaint_delay(self.session.poll_plugin_loads()));
         }
         // In the next frame's first pass, as production's one-pass frames did: a second pass of the frame that asked
         // for it (one a background run's result can bring) doesn't open it early.
@@ -1034,5 +1031,23 @@ fn tone(level: Level) -> Tone {
         Level::Success => Tone::Good,
         Level::Warning => Tone::Warn,
         Level::Error => Tone::Bad,
+    }
+}
+
+/// How long until the next look at the plug-ins that are loading: soon after one finished (the next may be ready),
+/// a little later while none did.
+fn plugin_load_repaint_delay(finished_one: bool) -> std::time::Duration {
+    std::time::Duration::from_millis(if finished_one { 50 } else { 100 })
+}
+
+#[cfg(test)]
+mod plugin_load_repaint_tests {
+    use super::*;
+
+    #[test]
+    fn a_plugin_load_in_progress_asks_for_a_delayed_repaint_never_an_immediate_one() {
+        for finished in [false, true] {
+            assert!(plugin_load_repaint_delay(finished) >= std::time::Duration::from_millis(50));
+        }
     }
 }
