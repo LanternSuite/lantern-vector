@@ -1309,6 +1309,21 @@ fn the_art_on_the_canvas_is_described_to_screen_readers() {
     assert!(h.nodes.iter().any(|(_, n)| n.role() == Role::Group && n.label() == Some(layer.as_str()) && inside(n)), "the layer holds them");
 }
 
+/// In Arabic and Persian the window runs right to left: the Tools panel stands at the right of the canvas and the
+/// panels at its left; in English it is the other way round.
+#[test]
+fn a_right_to_left_interface_mirrors_the_docks() {
+    for (language, mirrored) in [("en", false), ("ar", true), ("fa", true)] {
+        let mut h = Harness::new();
+        h.app.session.prefs.interface_language = language.into();
+        h.frames(4);
+        let canvas = h.canvas().center().x;
+        let column = |panel: &str| column_rect(&h.app, panel).unwrap_or_else(|| panic!("{language}: {panel} is docked")).center().x;
+        let (tools, layers) = (column(crate::toolbar::TOOLS), column("layers"));
+        assert_eq!((tools > canvas, layers < canvas), (mirrored, mirrored), "{language}: tools {tools}, canvas {canvas}, layers {layers}");
+    }
+}
+
 /// The tabs of a docked group that does not fit them are reached from the keyboard through the strip's More tabs menu:
 /// Tab moves key focus onto the strip, Alt+Down opens the menu with the focus on its first row, the arrow keys move
 /// through its rows, Escape closes it and gives the focus back to the strip, and Enter shows the picked panel, with

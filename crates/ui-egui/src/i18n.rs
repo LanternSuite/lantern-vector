@@ -281,6 +281,11 @@ fn current_index() -> &'static AtomicUsize {
     }
 }
 
+/// The way the interface in `lang` runs: right to left for Arabic and Persian.
+pub fn direction(lang: Lang) -> lantern::i18n::Direction {
+    if i18n().rtl(lang) { lantern::i18n::Direction::Rtl } else { lantern::i18n::Direction::Ltr }
+}
+
 /// Set the UI language for drawing (the shell calls this once per frame from the preference), so
 /// widgets can translate without every call site carrying a language around.
 pub fn set_current(lang: Lang) {

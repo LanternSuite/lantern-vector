@@ -19,7 +19,8 @@ pub(crate) enum Edge {
     Right,
 }
 
-// PLAN: left and right map to the Start and End edges as in a left-to-right window; a command run outside a pass has no direction to read.
+// Left and right are the Start and End edges, as `side` and `left` / `right` are in the other panel commands: in a window
+// that runs right to left (Arabic, Persian) `left` names the dock at the right.
 impl Edge {
     /// The side's name in `window.panels.peek` and `ui.docking`.
     pub(super) fn id(self) -> &'static str {

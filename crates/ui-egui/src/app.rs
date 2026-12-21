@@ -536,6 +536,8 @@ impl LanternVectorApp {
         // The canvas steps through the zoom stops of the current window's display.
         let mut root = root_env(&self.session.prefs, native_ppp, self.print_ppi());
         root.scale = Scale::new(self.ui_scaling());
+        // Arabic and Persian mirror the window: the bars, the docks, the panels and the dialogs start at the right.
+        root.direction = i18n::direction(lang);
         if self.os_access.high_contrast {
             root = root.contrast(ContrastChoice::High);
         }
