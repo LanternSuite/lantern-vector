@@ -20,6 +20,8 @@ use std::cell::{Cell, Ref, RefCell, RefMut};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
+use lantern::ui::primitives::textures::{LoadedPicture, ThumbRender};
+
 use crate::LanternVectorApp;
 
 /// Raised by the host when the window's graphics device is lost (from any thread), read on the UI
@@ -144,12 +146,71 @@ pub(crate) fn doc_image(size_px: [usize; 2], build: impl FnOnce(f64, f64) -> Opt
     Some(crate::canvas::color_image_owned(img))
 }
 
-/// `region` of `doc` rendered on white, its longest side `px` pixels (artboard and page
+/// `region` of `doc` rendered by `r` on white, its longest side `px` pixels (artboard and page
 /// thumbnails).
-pub(crate) fn region_image(doc: &lantern_vector_doc::Document, region: lantern_vector_geom::Rect, px: u32) -> egui::ColorImage {
+pub(crate) fn region_image(
+    r: &mut lantern_vector_render::Renderer,
+    doc: &lantern_vector_doc::Document,
+    region: lantern_vector_geom::Rect,
+    px: u32,
+) -> egui::ColorImage {
     let scale = f64::from(px) / region.width().max(region.height()).max(1.0);
-    let img = RENDERER.with(|r| r.borrow_mut().render_region_words(doc, region, scale, true));
-    crate::canvas::color_image_owned(img)
+    crate::canvas::color_image_owned(r.render_region_words(doc, region, scale, true))
+}
+
+/// Whether [`picture`] renders as it is asked for: in unit tests (they look at the interface right after the frame that
+/// asks) and with `LANTERN_VECTOR_SYNC_RENDER` set, as [`crate::thumb_worker::ThumbWorker::spawn`].
+fn renders_at_once() -> bool {
+    #[cfg(test)]
+    if counters::IN_BACKGROUND.with(Cell::get) {
+        return false;
+    }
+    cfg!(test) || std::env::var_os("LANTERN_VECTOR_SYNC_RENDER").is_some()
+}
+
+/// The picture `render` makes, on a background job, through the color settings that are active now, so a heavy one
+/// never stalls a frame; no picture when it makes none. `render` owns what it reads.
+pub(crate) fn picture(render: impl FnOnce(&mut lantern_vector_render::Renderer) -> Option<egui::ColorImage> + Send + 'static) -> ThumbRender {
+    if renders_at_once() {
+        #[cfg(test)]
+        counters::UI_RENDERS.with(|n| n.set(n.get() + 1));
+        return RENDERER.with(|r| render(&mut r.borrow_mut())).map_or(ThumbRender::Blank, ThumbRender::Ready);
+    }
+    let cms = lantern_vector_color::cms::active();
+    ThumbRender::Later(Box::new(move |_| {
+        let image = lantern_vector_color::cms::with_active(cms, || RENDERER.with(|r| render(&mut r.borrow_mut())));
+        Ok(image.map_or(LoadedPicture::Blank, LoadedPicture::Image))
+    }))
+}
+
+/// Where the pictures of [`picture`] were rendered, for the tests that check none is rendered on the UI thread.
+#[cfg(test)]
+pub(crate) mod counters {
+    use std::cell::Cell;
+
+    thread_local! {
+        /// While set, [`super::picture`] gives this thread's pictures to background jobs, as the app does.
+        pub(super) static IN_BACKGROUND: Cell<bool> = const { Cell::new(false) };
+        /// The pictures rendered on this thread as they were asked for.
+        pub(crate) static UI_RENDERS: Cell<usize> = const { Cell::new(0) };
+    }
+
+    /// While it lives, this thread's pictures are made by background jobs; [`UI_RENDERS`] starts at 0.
+    pub(crate) struct Background(());
+
+    impl Background {
+        pub(crate) fn new() -> Self {
+            IN_BACKGROUND.with(|b| b.set(true));
+            UI_RENDERS.with(|n| n.set(0));
+            Self(())
+        }
+    }
+
+    impl Drop for Background {
+        fn drop(&mut self) {
+            IN_BACKGROUND.with(|b| b.set(false));
+        }
+    }
 }
 
 #[cfg(test)]

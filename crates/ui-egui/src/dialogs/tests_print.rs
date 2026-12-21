@@ -1656,6 +1656,29 @@ fn printer_discovery_runs_off_the_ui_thread() {
     assert_eq!(listed_here.get(), 0);
 }
 
+/// The preview's art is rendered by a background job: the UI thread renders none, blank paper shows until the first
+/// picture is there, and an edit keeps the last picture until the job has made the new one.
+#[test]
+fn the_preview_art_is_rendered_by_a_background_job() {
+    let (mut app, _, _, jobs) = discovery_app(MockPrint(Jobs::default()).printers());
+    let _background = crate::graphics::counters::Background::new();
+    let ctx = ctx(&app);
+    app.run("file.print", json!({})).unwrap();
+    pump(&mut app);
+    pump(&mut app);
+    assert_eq!(super::print::kept_art(&ctx), 1, "blank paper until the art is rendered");
+    assert!(jobs.run_all() > 0, "the art waits on a background job");
+    pump(&mut app);
+    assert_eq!(super::print::kept_art(&ctx), 2, "the art has arrived");
+    app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 50, "height": 40})).unwrap();
+    pump(&mut app);
+    assert_eq!(super::print::kept_art(&ctx), 2, "the art before the edit stays");
+    assert!(jobs.run_all() > 0, "the edited art waits on a background job");
+    pump(&mut app);
+    assert_eq!(super::print::kept_art(&ctx), 2, "the edited art takes its place");
+    assert_eq!(crate::graphics::counters::UI_RENDERS.with(std::cell::Cell::get), 0, "no picture is rendered on the UI thread");
+}
+
 /// While the printer discovery runs, Done keeps the settings and PDF File saves, and a held Print to a printer waits.
 #[test]
 fn done_and_pdf_file_work_while_printers_are_found() {

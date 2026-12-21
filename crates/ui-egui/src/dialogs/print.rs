@@ -34,11 +34,15 @@ use lantern::ui::patterns::form_dialogs::{DialogFields, FieldValue, Param, Param
 use lantern::ui::patterns::presets::{NamedPresetEvent, PresetError, PresetRow};
 use lantern::ui::pickers::{Anchor9, ReferencePoint, ReferencePointLook};
 use lantern::ui::primitives::IconSpec;
+use lantern::ui::primitives::textures::{
+    CachedTexture, Priority, Revision, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails,
+};
 use lantern::ui::runtime::env::{LengthUnits, UnitKind, WordRows};
 use lantern::ui::shell::WindowDialogs;
 use lantern::ui::text::{LinkMode, LinkedFields, NumberField, SelectableText};
 use serde_json::{Map, Value, json};
 use lantern_vector_color::cms::Intent;
+use lantern_vector_doc::Document;
 use lantern_vector_engine::cmd::printpresets::DEFAULT_PRESET;
 use lantern_vector_geom::Rect as DRect;
 use lantern_vector_pdf::{
@@ -98,7 +102,7 @@ pub(crate) struct PrintDialogs {
 }
 
 /// What the pump keeps of the open dialog: what the answer needs after the framework has answered, and the
-/// texture and preview the dialog shows until the document or the settings change.
+/// preview the dialog shows until the document or the settings change.
 struct Open {
     id: DialogId,
     mode: PrintMode,
@@ -107,8 +111,6 @@ struct Open {
     preset: String,
     /// The saved preset the editor edits (empty: a new one).
     editing: String,
-    /// The picture of the art, with what it was made for.
-    art: Option<(ArtKey, egui::TextureHandle)>,
     /// `print.preview` of the settings and document it was run for.
     preview: Option<(Stamp, Arc<Result<Value, String>>)>,
     /// The printer row's driver controls, as the dialog was last given them.
@@ -128,8 +130,36 @@ struct Open {
 /// The document (uid, revision) and the settings a cached preview belongs to.
 type Stamp = (String, (u64, u64));
 
-/// The document (uid, revision), layers, area and size a picture of the art was made for.
-type ArtKey = (u64, u64, PrintLayers, [u64; 4], u32);
+/// A picture of the preview: the paper shown until the first picture of an area is there, or the art of an area (its
+/// corners as `f64` bits) of the document with this uid. The last picture of an area stays until its new one is ready.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum ArtKey {
+    Paper,
+    Art { document: u64, area: [u64; 4] },
+}
+
+/// Renders the art of `area` as it prints: only the layers that print, over the artboards' background colors.
+struct ArtPicture {
+    doc: Arc<Document>,
+    revision: u64,
+    layers: PrintLayers,
+    area: DRect,
+}
+
+impl ThumbSource<ArtKey> for ArtPicture {
+    fn revision(&self, _: &ArtKey, _: &ThumbRequest) -> Revision {
+        Revision::of(&(self.revision, self.layers.id()))
+    }
+
+    fn render(&self, _: &ArtKey, request: &ThumbRequest) -> ThumbRender {
+        let (doc, layers, area, side) = (self.doc.clone(), self.layers, self.area, request.side);
+        graphics::picture(move |r| {
+            let mut doc = doc.with_artboard_fills(0..doc.artboards.len()).unwrap_or_else(|| (*doc).clone());
+            lantern_vector_pdf::keep_layers(&mut doc.layers, layers);
+            Some(graphics::region_image(r, &doc, area, side))
+        })
+    }
+}
 
 /// What the pump took from the dialog this pass.
 struct Drained {
@@ -368,7 +398,6 @@ fn start(
         document,
         preset,
         editing,
-        art: None,
         preview: None,
         driver,
         papers: (printer, papers),
@@ -768,7 +797,7 @@ fn serve(app: &mut LanternVectorApp, ctx: &egui::Context, dialogs: &WindowDialog
         }
     }
     let has_doc = app.session.active().is_some();
-    let sheet = pv.as_ref().ok().and_then(|v| print_sheet(app, open, v, d.sheet, &d.settings));
+    let sheet = pv.as_ref().ok().and_then(|v| print_sheet(app, v, d.sheet, &d.settings));
     let message = match pv {
         _ if sheet.is_some() => None,
         _ if !has_doc => Some(tl!("Open a document to preview its pages")),
@@ -922,7 +951,7 @@ fn egui_rect(r: &DRect) -> egui::Rect {
 }
 
 /// The sheet the preview shows: sheet `index` (clamped to the pages there are) of the `print.preview` reply `pv`.
-fn print_sheet(app: &mut LanternVectorApp, open: &mut Open, pv: &Value, index: usize, settings: &Value) -> Option<PrintSheet> {
+fn print_sheet(app: &LanternVectorApp, pv: &Value, index: usize, settings: &Value) -> Option<PrintSheet> {
     let sheets = pv["sheets"].as_array()?;
     let sheet = sheets.get(index.min(sheets.len().checked_sub(1)?))?;
     let paper = egui::vec2(sheet["width"].as_f64().unwrap_or(0.0) as f32, sheet["height"].as_f64().unwrap_or(0.0) as f32);
@@ -935,7 +964,7 @@ fn print_sheet(app: &mut LanternVectorApp, open: &mut Open, pv: &Value, index: u
     let at = |x: f64, y: f64| egui::pos2((a * x + c * y + e) as f32, (b * x + d * y + f) as f32);
     let image = egui::Rect::from_points(&[at(area.x0, area.y0), at(area.x1, area.y0), at(area.x1, area.y1), at(area.x0, area.y1)]);
     let layers = serde_json::from_value::<PrintLayers>(settings["printLayers"].clone()).unwrap_or(PrintLayers::VisiblePrintable);
-    let texture = art_texture(app, open, layers, area)?;
+    let texture = art_texture(app, layers, area)?;
     // With copies per sheet, `copies` holds each copy's artboard on the page.
     let copies: Vec<egui::Rect> =
         sheet["copies"].as_array().map(|a| a.iter().filter_map(rect_of).map(|r| egui_rect(&r)).collect()).unwrap_or_default();
@@ -961,7 +990,7 @@ fn print_sheet(app: &mut LanternVectorApp, open: &mut Open, pv: &Value, index: u
     };
     let size = format!("{} × {}", unit.number(f64::from(paper.x)), unit.format(f64::from(paper.y)));
     let readout = format!("{}\n{size} · {scale}", what.join(" · "));
-    let mut out = PrintSheet::new(paper, image, egui::load::SizedTexture::new(texture.id(), texture.size_vec2()), readout.into())
+    let mut out = PrintSheet::new(paper, image, texture.sized(), readout.into())
         .count(count)
         .outlines(outlines);
     // The imageable area inside the device's margin.
@@ -1004,23 +1033,25 @@ fn round2(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
-/// The art of `area` as it prints (only the layers that print); kept until the document, the layers or the area change.
-fn art_texture(app: &mut LanternVectorApp, open: &mut Open, layers: PrintLayers, area: DRect) -> Option<egui::TextureHandle> {
+/// The art of `area` as it prints (only the layers that print): made again on a background job when the document, the
+/// layers or the area change, the picture before it, else blank paper, shown until then.
+fn art_texture(app: &LanternVectorApp, layers: PrintLayers, area: DRect) -> Option<CachedTexture> {
     let st = app.session.active()?;
-    let key: ArtKey = (st.uid, st.revision, layers, [area.x0, area.y0, area.x1, area.y1].map(f64::to_bits), ART_PX as u32);
-    if let Some((k, tex)) = &open.art
-        && *k == key
-    {
-        return Some(tex.clone());
-    }
-    // The artboards' background colors print behind the art.
-    let mut doc = st.doc.with_artboard_fills(0..st.doc.artboards.len()).unwrap_or_else(|| (*st.doc).clone());
-    lantern_vector_pdf::keep_layers(&mut doc.layers, layers);
-    let image = graphics::region_image(&doc, area, ART_PX as u32);
-    let ctx = app.ui_ctx.clone()?;
-    let tex = ctx.load_texture("print-preview-art", image, egui::TextureOptions::LINEAR);
-    open.art = Some((key, tex.clone()));
-    Some(tex)
+    let ctx = app.ui_ctx.as_ref()?;
+    let thumbs = Thumbnails::<ArtKey>::in_context(ctx, "print-preview-art", ThumbnailOptions::new().max_side(ART_PX as u32).jobs(app.jobs()));
+    let key = ArtKey::Art { document: st.uid, area: [area.x0, area.y0, area.x1, area.y1].map(f64::to_bits) };
+    let source = ArtPicture { doc: st.doc.clone(), revision: st.revision, layers, area };
+    let state = thumbs.state(ctx, &source, &key, &ThumbRequest::exact(ART_PX as f32, 1.0), Priority::VISIBLE);
+    Some(state.shown().unwrap_or_else(|| {
+        let paper = || egui::ColorImage::filled([1, 1], egui::Color32::WHITE);
+        thumbs.cache().get_or_put(ctx, ArtKey::Paper, Revision::new(0), paper)
+    }))
+}
+
+/// How many pictures the preview keeps on `ctx`: the blank paper, once it was shown, and each area's art.
+#[cfg(test)]
+pub(super) fn kept_art(ctx: &egui::Context) -> usize {
+    Thumbnails::<ArtKey>::in_context(ctx, "print-preview-art", ThumbnailOptions::new()).cache().statistics(ctx).entries
 }
 
 // ---------- sections ----------
