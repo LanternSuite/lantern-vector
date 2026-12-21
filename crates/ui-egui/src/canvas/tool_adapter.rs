@@ -42,6 +42,7 @@ const CLOSE_BRACKET: &[Chord] = &[Chord::plain(Key::CloseBracket)];
 const PLANES: &[Chord] =
     &[Chord::plain(Key::Num1), Chord::plain(Key::Num2), Chord::plain(Key::Num3), Chord::plain(Key::Num4), Chord::plain(Key::Num5)];
 const TAB: &[Chord] = &[Chord::plain(Key::Tab)];
+const TAB_BOTH_WAYS: &[Chord] = &[Chord::plain(Key::Tab), Chord::new(lantern::keymap::Mods::SHIFT, Key::Tab)];
 const HOME_END: &[Chord] = &[Chord::plain(Key::Home), Chord::plain(Key::End)];
 const LETTER_E: &[Chord] = &[Chord::plain(Key::E)];
 
@@ -139,6 +140,66 @@ pub(crate) fn tool_enter(app: &mut LanternVectorApp, mods: Mods, view: ViewInfo)
         crate::shortcuts::note_tool_use(app);
     }
     opened
+}
+
+/// Whether Tab and the arrows go on through the art: a selection tool is active and the keyboard, not a press, moved the
+/// focus onto the canvas, which still has it.
+fn walks_art(app: &LanternVectorApp, ctx: &egui::Context) -> bool {
+    app.canvas.by_keys
+        && app.ui.screen_mode != 3
+        && lantern_vector_tools::catalog::is_selection_tool(app.session.tool_id())
+        && !app.session.tool_busy()
+        && crate::doc_windows::current(app).is_some_and(|win| lantern::ui::runtime::focus::has(ctx, super::canvas_id(win)))
+}
+
+/// Selects the next object in stacking order (`back`: the one before), round and round, or the first (the last) with
+/// nothing selected. With Direct Selection it goes through the anchors of a selected path before the next object → the
+/// command it runs and its params; `None` when there is nothing to select.
+fn next_art(st: &lantern_vector_engine::DocState, anchors: bool, back: bool) -> Option<(&'static str, serde_json::Value)> {
+    let selected = &st.selection.objects;
+    if anchors
+        && let [id] = selected.as_slice()
+        && let Some(path) = st.doc.node(*id).and_then(|n| n.path_data())
+    {
+        let all: Vec<(usize, usize)> = path.anchors().map(|(subpath, anchor, _)| (subpath, anchor)).collect();
+        let at = st.selection.partial(*id).and_then(|some| some.first()).and_then(|first| all.iter().position(|a| a == first));
+        let next = match (at, back) {
+            (None, false) => all.first(),
+            (Some(at), false) => all.get(at + 1),
+            (Some(at), true) => at.checked_sub(1).and_then(|at| all.get(at)),
+            (None, true) => None,
+        };
+        if let Some((subpath, anchor)) = next {
+            return Some(("select.anchors", json!({"id": id.0, "anchors": [[subpath, anchor]], "mode": "set"})));
+        }
+        // Back from the first anchor: the path as a whole.
+        if at.is_some() && back {
+            return Some(("select.set", json!({"ids": [id.0]})));
+        }
+    }
+    let art = match st.isolation.and_then(|id| st.doc.node(id)) {
+        Some(within) if within.is_container() => within.layer_art(true),
+        Some(_) => return None,
+        None => st.doc.selectable_art(),
+    };
+    let n = art.len();
+    let next = match (selected.first().and_then(|id| art.iter().position(|a| a == id)), back) {
+        (Some(at), false) => (at + 1) % n,
+        (Some(at), true) => (at + n - 1) % n,
+        (None, false) => 0,
+        (None, true) => n.checked_sub(1)?,
+    };
+    art.get(next).map(|id| ("select.set", json!({"ids": [id.0]})))
+}
+
+/// Runs [`next_art`] for the active document.
+fn walk_art(app: &mut LanternVectorApp, back: bool) {
+    let anchors = app.session.tool_id() == "directSelection";
+    if let Some((command, params)) = app.session.active().and_then(|st| next_art(st, anchors, back))
+        && let Err(e) = app.run(command, params)
+    {
+        app.status(e);
+    }
 }
 
 /// The session as a tool for one pass. The host's trait takes `&self` for the cursor and the claims, which the
@@ -488,6 +549,7 @@ impl CanvasTool for SessionTool<'_> {
             (false, true, ..) => CLOSE_BRACKET,
             _ if claim(&mut app, EngineKey::Digit(1)) => PLANES,
             _ if claim(&mut app, EngineKey::Tab) => TAB,
+            _ if walks_art(&app, &self.ctx) => TAB_BOTH_WAYS,
             _ if claim(&mut app, EngineKey::Home) => HOME_END,
             // The Extend Path tool's E cycles its shape with no drag running too.
             _ if claim(&mut app, EngineKey::Letter('e')) => LETTER_E,
@@ -532,6 +594,15 @@ impl CanvasTool for SessionTool<'_> {
                 if self.send_key(k, tool_mods(*mods, space)) || self.busy_key(k) {
                     return true;
                 }
+                // With the keyboard on the canvas and nothing selected, an arrow selects: Right and Down the first object,
+                // Left and Up the last.
+                let mut app = self.app();
+                let none = app.session.active().is_some_and(|st| !st.selection.has_objects_or_guides());
+                if none && mods.is_none() && walks_art(&app, &self.ctx) {
+                    walk_art(&mut app, matches!(arrow, Key::Left | Key::Up));
+                    return true;
+                }
+                drop(app);
                 // An arrow an application command is bound to runs it, as production's keymap ran it first: the
                 // canvas takes every arrow, so no shortcut runs it otherwise. One it leaves moves the selection, with
                 // Backtick held only its pattern paint. A panel's own arrows (a page preview's) are not the canvas's.
@@ -592,6 +663,10 @@ impl CanvasTool for SessionTool<'_> {
                 true
             }
             ToolKey::Kept(chord) => {
+                if chord.key == Key::Tab && walks_art(&self.app(), &self.ctx) && !self.app().session.tool_claims_key(EngineKey::Tab, self.view) {
+                    walk_art(&mut self.app(), chord.mods.shift);
+                    return true;
+                }
                 engine_key(*chord).is_some_and(|(k, shift)| self.send_key(k, Mods { shift, ..held }) || self.busy_key(k)) || self.again(*chord)
             }
             ToolKey::AltTap => self.send_key(EngineKey::AltTap, held),

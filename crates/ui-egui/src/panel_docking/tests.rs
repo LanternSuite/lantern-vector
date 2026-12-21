@@ -1231,6 +1231,51 @@ fn f6_moves_the_focus_through_the_canvas_and_the_panels() {
     assert!(!panels_shown(&h.app), "after a press on the canvas Tab hides the panels as before");
 }
 
+/// With the keyboard on the canvas an arrow selects the first object, Tab and Shift+Tab go to the next and the one
+/// before, and the arrows then move it. With Direct Selection Tab goes through the path's anchors, and an arrow moves the
+/// one selected.
+#[test]
+fn the_keyboard_selects_and_moves_objects_and_anchors() {
+    use egui::{Key, Modifiers};
+
+    let mut h = Harness::new();
+    let mut rect = |x: f64| {
+        let made = h.app.run("shape.rectangle", json!({"x": x, "y": 10, "width": 50, "height": 30})).unwrap();
+        lantern_vector_doc::NodeId(made["id"].as_u64().unwrap())
+    };
+    let (a, b) = (rect(10.0), rect(100.0));
+    h.app.run("select.none", json!({})).unwrap();
+    h.app.select_tool("selection");
+    h.frames(2);
+    let selected = |h: &Harness| h.app.session.active().unwrap().selection.objects.clone();
+    let left = |h: &Harness, id| h.app.session.active().unwrap().doc.node(id).unwrap().geometric_bounds().unwrap().x0;
+
+    h.press(Key::F6, Modifiers::NONE);
+    h.press(Key::ArrowRight, Modifiers::NONE);
+    assert_eq!((selected(&h), left(&h, a)), (vec![a], 10.0), "the first arrow selects and moves nothing");
+    h.press(Key::Tab, Modifiers::NONE);
+    assert_eq!(selected(&h), vec![b], "Tab goes on to the next object");
+    h.press(Key::Tab, Modifiers::NONE);
+    assert_eq!(selected(&h), vec![a], "and from the last to the first");
+    h.press(Key::Tab, Modifiers::SHIFT);
+    assert_eq!(selected(&h), vec![b], "Shift+Tab goes back");
+    h.press(Key::ArrowRight, Modifiers::NONE);
+    assert!(left(&h, b) > 100.0, "an arrow moves the selected object");
+
+    h.app.select_tool("directSelection");
+    h.app.run("select.set", json!({"ids": [a.0]})).unwrap();
+    h.frames(2);
+    let anchor = |h: &Harness| h.app.session.active().unwrap().selection.partial(a).map(|some| some.iter().copied().collect::<Vec<_>>());
+    let at = |h: &Harness, i: usize| h.app.session.active().unwrap().doc.node(a).unwrap().path_data().unwrap().anchors().nth(i).unwrap().2.p;
+    h.press(Key::Tab, Modifiers::NONE);
+    assert_eq!(anchor(&h), Some(vec![(0, 0)]), "Tab goes into the path's anchors");
+    h.press(Key::Tab, Modifiers::NONE);
+    assert_eq!(anchor(&h), Some(vec![(0, 1)]));
+    let before = (at(&h, 0), at(&h, 1));
+    h.press(Key::ArrowDown, Modifiers::NONE);
+    assert!(at(&h, 0) == before.0 && at(&h, 1).y > before.1.y, "the arrow moves that anchor alone: {before:?}");
+}
+
 /// The tabs of a docked group that does not fit them are reached from the keyboard through the strip's More tabs menu:
 /// Tab moves key focus onto the strip, Alt+Down opens the menu with the focus on its first row, the arrow keys move
 /// through its rows, Escape closes it and gives the focus back to the strip, and Enter shows the picked panel, with
