@@ -204,8 +204,9 @@ struct Menus {
     choices: BTreeMap<&'static str, Choices>,
     /// The artboards' names.
     names: Vec<String>,
-    /// The artboards' thumbnails (empty unless a legacy `.ai` save can pick artboards).
-    thumbs: Vec<Option<egui::TextureHandle>>,
+    /// The document's uid and revision, which its artboards' pictures are asked for by (`None` unless a legacy `.ai`
+    /// save can pick artboards).
+    pictures: Option<(u64, u64)>,
     /// The document, for the file each checked artboard is saved to; it cannot go stale while the
     /// modal dialog is open.
     doc: Option<Arc<Document>>,
@@ -425,19 +426,21 @@ fn boards_picker(ui: &mut egui::Ui, fields: &mut DialogFields, menus: &Menus) ->
             }
             // PLAN: assumed TileGrid::show_items(ui, &source, &mut |key, _| tile) as the framework's stories call it;
             // the checks arrive as `CollectionEvent::Item(key, TilePartEvent::Check { .. })` in `response.events`.
+            let ctx = ui.ctx().clone();
             let grid = TileGrid::new(tl!("Artboards")).checks(true).max_rows(BOARD_ROWS).show_items(ui, &Boards(n), &mut |i, _| {
                 let on = boards.get(*i).copied().unwrap_or(false);
                 let mut tile = Tile::new(menus.names.get(*i).cloned().unwrap_or_default()).check(if on { ToggleState::On } else { ToggleState::Off });
                 if let Some(file) = files.get(*i).cloned().flatten() {
                     tile = tile.detail(file);
                 }
-                match menus.thumbs.get(*i).cloned().flatten() {
+                let picture = menus.pictures.zip(menus.doc.as_ref()).and_then(|(key, doc)| export_for_screens::artboard_thumb(&ctx, key, doc, *i));
+                match picture {
                     Some(tex) => {
                         let size = tex.size_vec2();
                         // The thumbnail's pixel size is at most a few hundred: it fits `u16`.
                         let aspect = ThumbAspect::new(size.x.max(1.0) as u16, size.y.max(1.0) as u16);
                         tile.thumb(aspect, move |cx, rect| {
-                            cx.picture(tex.id(), rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), 0.0);
+                            cx.picture(tex.id, rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), 0.0);
                         })
                     }
                     None => tile,
@@ -575,9 +578,7 @@ pub(crate) fn open(app: &mut LanternVectorApp, action: &str, f: &'static Format,
     if let Some(st) = app.session.active() {
         menus.names = st.doc.artboards.iter().map(|a| a.name.clone()).collect();
         menus.doc = Some(st.doc.clone());
-    }
-    if menus.names.len() > 1 && listed.iter().any(|g| g.id == "ai") {
-        menus.thumbs = (0..menus.names.len()).map(|i| export_for_screens::artboard_thumb(app, &ctx, i)).collect();
+        menus.pictures = (menus.names.len() > 1 && listed.iter().any(|g| g.id == "ai")).then_some((st.uid, st.revision));
     }
     let mut values = menus.values.get(f.id).cloned().unwrap_or_default();
     values.insert("__pick".into(), json!(pick));

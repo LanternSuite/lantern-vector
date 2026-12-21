@@ -181,8 +181,6 @@ pub struct CanvasCache {
     pub(crate) css_shown: Option<(crate::panels::css_properties::CssKey, Arc<crate::panels::css_properties::Shown>)>,
     /// The SVG Options dialog's SVG code, for every input it reads (compared with `==`).
     pub(crate) svg_code: Option<(crate::dialogs::svg_options::SvgCodeKey, Arc<str>)>,
-    /// The Export for Screens dialog's artboard thumbnails, for (document uid, revision).
-    pub artboard_thumbs: Option<ArtboardThumbsCache>,
     /// The families the document uses, for the document's fonts key.
     pub document_families: Option<(FontsKey, Arc<[String]>)>,
     /// The families installed lately: the font generation, when it was asked, the families and
@@ -332,9 +330,6 @@ pub type PrintTilingCache = ((u64, u64), std::sync::Arc<Vec<lantern_vector_pdf::
 /// [`CanvasCache::shape_angle`]: the selected live shape's angle, for (document uid, revision, kind
 /// of shape).
 pub type ShapeAngleCache = ((u64, u64, std::mem::Discriminant<lantern_vector_doc::LiveShape>), Option<f64>);
-
-/// [`CanvasCache::artboard_thumbs`]: the artboard thumbnails of (document uid, revision).
-pub type ArtboardThumbsCache = ((u64, u64), Vec<Option<egui::TextureHandle>>);
 
 /// [`CanvasCache::recently_added`]: the font generation, when it was asked, the families and the
 /// newest install time among them.

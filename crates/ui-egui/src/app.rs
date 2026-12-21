@@ -192,7 +192,6 @@ impl LanternVectorApp {
                 svg_info: None,
                 css_shown: None,
                 svg_code: None,
-                artboard_thumbs: None,
                 document_families: None,
                 recently_added: None,
                 caret_kerning: None,

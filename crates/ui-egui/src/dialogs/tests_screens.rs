@@ -308,6 +308,43 @@ fn painted(shapes: &[egui::epaint::ClippedShape], texture: egui::TextureId) -> O
     out
 }
 
+/// The artboard pictures the open dialog shows.
+fn pictures(app: &LanternVectorApp) -> Vec<Option<lantern::ui::primitives::textures::CachedTexture>> {
+    let id = lantern::ui::dialog::dialog_id(export_for_screens::KIND);
+    app.dialogs()
+        .and_then(|dialogs| dialogs.with(|host| host.get_mut_by_id::<export_for_screens::ExportForScreensDialog>(id).map(|d| d.thumbs.clone())))
+        .expect("the dialog is open")
+}
+
+/// The artboard pictures are rendered by background jobs: none on the UI thread, when the dialog opens or after an
+/// edit, whose picture takes the place of the one before it once its job has run.
+#[test]
+fn the_artboard_pictures_are_rendered_by_background_jobs() {
+    use lantern::ui::primitives::textures::CachedTexture;
+    let (mut app, _) = app(2, false);
+    let _background = crate::graphics::counters::Background::new();
+    let ctx = app.ui_ctx.clone().expect("a test app has a window");
+    // Frames until every picture is one of its own for the document as it is, or a minute has passed.
+    let arrive = |app: &mut LanternVectorApp| -> Vec<CachedTexture> {
+        let started = std::time::Instant::now();
+        while started.elapsed().as_secs() < 60 {
+            frame(app);
+            if export_for_screens::pictures_ready(app, &ctx) {
+                return pictures(app).into_iter().flatten().collect();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        panic!("the pictures arrive");
+    };
+    open(&mut app);
+    assert_eq!(arrive(&mut app).len(), 2, "each artboard has its picture");
+    app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 30, "height": 20})).unwrap();
+    frame(&mut app);
+    assert!(pictures(&app).iter().all(Option::is_some), "the pictures before the edit stay until the new ones are ready");
+    assert_eq!(arrive(&mut app).len(), 2, "the pictures of the edited document are there");
+    assert_eq!(crate::graphics::counters::UI_RENDERS.with(std::cell::Cell::get), 0, "no picture is rendered on the UI thread");
+}
+
 /// The grid's tiles and the list's thumbnails are square; an artboard of another shape keeps its
 /// proportions in them.
 #[test]
@@ -319,8 +356,8 @@ fn an_artboards_picture_keeps_its_proportions() {
         frame(&mut app);
         let ctx = app.ui_ctx.clone().expect("a test app has a window");
         let out = crate::testing::part_frame(&mut app, &ctx, Default::default(), |app, ui| app.ui(ui));
-        let tex = app.canvas.artboard_thumbs.as_ref().and_then(|(_, thumbs)| thumbs.first().cloned().flatten()).expect("the artboard has a picture");
-        let drawn = painted(&out.shapes, tex.id()).expect("the artboard's picture is drawn");
+        let tex = pictures(&app).first().copied().flatten().expect("the artboard has a picture");
+        let drawn = painted(&out.shapes, tex.id).expect("the artboard's picture is drawn");
         let (picture, shown) = (tex.size_vec2(), drawn.size());
         assert!(picture.x > picture.y, "the 60×40 pt artboard is wider than high");
         assert!((shown.x / shown.y - picture.x / picture.y).abs() < 0.02, "{view}: a {picture:?} picture is drawn {shown:?}");

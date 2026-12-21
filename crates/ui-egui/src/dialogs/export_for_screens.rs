@@ -44,6 +44,9 @@ use lantern::ui::display::{Shade, Text};
 use lantern::ui::layout_components::{Row, Stack};
 use lantern::ui::list::{List, ListRow, ThumbAspect, ThumbSize, ToggleCell, ToggleState};
 use lantern::ui::patterns::form_dialogs::{FormDialog, PathRow};
+use lantern::ui::primitives::textures::{
+    CachedTexture, Priority, Revision, TextureBudget, TextureStoreOptions, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions, Thumbnails,
+};
 use lantern::ui::primitives::{ContentPainterCx, fit_rect};
 use lantern::ui::runtime::env::Label;
 use lantern::ui::runtime::focus::Initial;
@@ -51,7 +54,7 @@ use lantern::ui::style::SurfaceKind;
 use lantern::ui::tabs::{Tab, TabKind, TabStrip};
 use lantern::ui::text::TextField;
 use lantern::ui::tile_grid::{Tile, TileGrid, TilePartEvent};
-use egui::{Context, TextureHandle, Ui};
+use egui::{Context, Ui};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use lantern_vector_doc::{Document, ExportAsset};
@@ -211,7 +214,7 @@ pub fn open(app: &mut LanternVectorApp) {
     });
     let Value::Object(fields) = fields else { return };
     let Some(ctx) = app.ui_ctx.clone() else { return };
-    let (doc, thumbs) = document_view(app, &ctx);
+    let (doc, thumbs) = (document_view(app), board_pictures(app, &ctx));
     let dialog = ExportForScreensDialog {
         fields,
         doc,
@@ -507,34 +510,65 @@ enum Renamed {
     Asset(u64),
 }
 
-/// A small rendering of artboard `i` of the active document, kept for the document's revision.
-pub(super) fn artboard_thumb(app: &mut LanternVectorApp, ctx: &Context, i: usize) -> Option<TextureHandle> {
-    let st = app.session.active()?;
-    let key = (st.uid, st.revision);
-    let (doc, n) = (Arc::clone(&st.doc), st.doc.artboards.len());
-    let rect = doc.artboards.get(i)?.rect;
-    let memo = app.canvas.artboard_thumbs.get_or_insert_with(|| (key, Vec::new()));
-    if memo.0 != key {
-        *memo = (key, Vec::new());
-    }
-    memo.1.resize(n, None);
-    if let Some(tex) = memo.1.get(i).cloned().flatten() {
-        return Some(tex);
-    }
-    let tex = ctx.load_texture(format!("ab-thumb-{i}"), crate::graphics::region_image(&doc, rect, THUMB_PX), egui::TextureOptions::LINEAR);
-    if let Some(slot) = memo.1.get_mut(i) {
-        *slot = Some(tex.clone());
-    }
-    Some(tex)
+/// The artboard a picture shows: its document's uid and its id, so the picture before an edit stays until the new one
+/// is ready.
+type BoardKey = (u64, u32);
+
+/// Renders the small picture of the artboard at `rect` of `doc`.
+struct BoardPicture<'a> {
+    doc: &'a Arc<Document>,
+    revision: u64,
+    rect: lantern_vector_geom::Rect,
 }
 
-/// The active document as the dialog shows it (with its uid and revision) and its artboards'
-/// thumbnails.
-fn document_view(app: &mut LanternVectorApp, ctx: &Context) -> (Option<Shown>, Vec<Option<TextureHandle>>) {
-    let Some(st) = app.session.active() else { return (None, Vec::new()) };
-    let shown = Shown { key: (st.uid, st.revision), reverts: st.reverts, doc: Arc::clone(&st.doc) };
-    let thumbs = (0..shown.doc.artboards.len()).map(|i| artboard_thumb(app, ctx, i)).collect();
-    (Some(shown), thumbs)
+impl ThumbSource<BoardKey> for BoardPicture<'_> {
+    fn revision(&self, _: &BoardKey, _: &ThumbRequest) -> Revision {
+        Revision::new(self.revision)
+    }
+
+    fn render(&self, _: &BoardKey, request: &ThumbRequest) -> ThumbRender {
+        let (doc, rect, side) = (Arc::clone(self.doc), self.rect, request.side);
+        crate::graphics::picture(move |r| Some(crate::graphics::region_image(r, &doc, rect, side)))
+    }
+}
+
+/// The artboard pictures of `ctx`, with room for every artboard a document can hold.
+fn board_thumbs(ctx: &Context) -> Thumbnails<BoardKey> {
+    let store = TextureStoreOptions::thumbnails().budget(TextureBudget::new(64 << 20, 4096));
+    Thumbnails::in_context(ctx, "artboard-pictures", ThumbnailOptions::new().store(store))
+}
+
+/// A small picture of artboard `i` of `doc`, the document with this (uid, revision), made on a background job: the
+/// picture before an edit, or `None`, until it is ready.
+pub(super) fn artboard_thumb(ctx: &Context, key: (u64, u64), doc: &Arc<Document>, i: usize) -> Option<CachedTexture> {
+    let board = doc.artboards.get(i)?;
+    let source = BoardPicture { doc, revision: key.1, rect: board.rect };
+    let request = ThumbRequest::exact(THUMB_PX as f32, 1.0);
+    board_thumbs(ctx).state(ctx, &source, &(key.0, board.id), &request, Priority::VISIBLE).shown()
+}
+
+/// The pictures of the active document's artboards, asked for in every pass that shows them.
+fn board_pictures(app: &LanternVectorApp, ctx: &Context) -> Vec<Option<CachedTexture>> {
+    let Some(st) = app.session.active() else { return Vec::new() };
+    (0..st.doc.artboards.len()).map(|i| artboard_thumb(ctx, (st.uid, st.revision), &st.doc, i)).collect()
+}
+
+/// Whether the picture of every artboard of the active document is there for the document as it is now.
+#[cfg(test)]
+pub(super) fn pictures_ready(app: &LanternVectorApp, ctx: &Context) -> bool {
+    use lantern::ui::primitives::textures::TextureState;
+    app.session.active().is_some_and(|st| {
+        st.doc.artboards.iter().all(|board| {
+            let source = BoardPicture { doc: &st.doc, revision: st.revision, rect: board.rect };
+            let request = ThumbRequest::exact(THUMB_PX as f32, 1.0);
+            matches!(board_thumbs(ctx).state(ctx, &source, &(st.uid, board.id), &request, Priority::VISIBLE), TextureState::Ready(_))
+        })
+    })
+}
+
+/// The active document as the dialog shows it, with its uid and revision.
+fn document_view(app: &LanternVectorApp) -> Option<Shown> {
+    app.session.active().map(|st| Shown { key: (st.uid, st.revision), reverts: st.reverts, doc: Arc::clone(&st.doc) })
 }
 
 /// The document the dialog shows, as the pump last gave it.
@@ -555,7 +589,7 @@ pub(crate) struct ExportForScreensDialog {
     /// The web build: the files download.
     web: bool,
     /// The artboards' thumbnails, from the pump.
-    thumbs: Vec<Option<TextureHandle>>,
+    pub(super) thumbs: Vec<Option<CachedTexture>>,
     /// The format presets (`[{name, builtIn, settings}]`), from the pump.
     presets: Value,
     /// The PDF preset names Format Settings offers, from the pump.
@@ -632,9 +666,9 @@ impl ExportForScreensDialog {
         let caption = |at: usize| format!("{}  {}", at + 1, items.0.get(at).map_or("", |(_, name)| name.as_str()));
         let thumbs = &self.thumbs;
         // The artboard keeps its proportions, centered in the tile or the row's thumbnail.
-        let paint = |at: usize, cx: &ContentPainterCx, rect: egui::Rect| match thumbs.get(at).cloned().flatten() {
+        let paint = |at: usize, cx: &ContentPainterCx, rect: egui::Rect| match thumbs.get(at).copied().flatten() {
             Some(tex) => {
-                cx.picture(tex.id(), fit_rect(rect, tex.size_vec2()), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), 0.0)
+                cx.picture(tex.id, fit_rect(rect, tex.size_vec2()), egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), 0.0)
             }
             None => {
                 cx.painter.rect_filled(rect, 0.0, egui::Color32::WHITE);
@@ -1067,13 +1101,20 @@ pub(crate) fn pump(app: &mut LanternVectorApp, ctx: &Context) {
     }) else {
         return;
     };
-    if shown != key {
-        let (doc, thumbs) = document_view(app, ctx);
-        dialogs.with(|host| {
-            if let Some(d) = host.get_mut_by_id::<ExportForScreensDialog>(id) {
-                (d.doc, d.thumbs) = (doc, thumbs);
-            }
-        });
+    let doc = (shown != key).then(|| document_view(app));
+    // The pictures are asked for in every pass: background jobs make them, and the ones no pass asks for are dropped.
+    let thumbs = board_pictures(app, ctx);
+    let moved = dialogs.with(|host| {
+        let Some(d) = host.get_mut_by_id::<ExportForScreensDialog>(id) else { return false };
+        if let Some(doc) = doc {
+            d.doc = doc;
+        }
+        let moved = d.thumbs != thumbs;
+        d.thumbs = thumbs;
+        moved
+    });
+    if moved {
+        ctx.request_repaint();
     }
     if let Some(pick) = pending
         && let Some(mut fields) = dialogs.with(|host| host.get_mut_by_id::<ExportForScreensDialog>(id).map(|d| std::mem::take(&mut d.fields)))
