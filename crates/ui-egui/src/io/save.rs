@@ -477,7 +477,7 @@ fn write_step(app: &mut LanternVectorApp, uid: u64, path: &str, target: SaveTarg
     }
     let first = plan(app, mode, &acknowledged(&params))?;
     let answered = path.to_string();
-    let path = with_picked_type(&answered, &suggested, picked_ext.as_deref(), first.format, mode);
+    let path = with_picked_type(&answered, &suggested, picked_ext.as_deref(), first.format, mode, &|p| file_exists(app, p));
     // The flow ends here: the questions and options dialogs that follow run on the path alone.
     app.saves.release(uid);
     if portal_renamed(&answered, &path) {
@@ -870,6 +870,11 @@ fn replaces_unasked(
     Ok(file_asks::ask_replace(app, &path.clone(), picked, move |app| then(app, path)))
 }
 
+/// Is there a file at `path`, as the host tells (`false` where it cannot)?
+fn file_exists(app: &LanternVectorApp, path: &str) -> bool {
+    !is_web(app) && app.services.exists.as_ref().is_some_and(|exists| exists(path))
+}
+
 /// `path` as typed in a save panel: kept when it ends in `ext` or its extension names a format
 /// `keeps` takes, else with `.ext` added.
 fn with_extension(path: &str, ext: &str, keeps: impl Fn(&Format) -> bool) -> String {
@@ -987,11 +992,17 @@ pub fn remember_active_artboard(app: &mut LanternVectorApp) {
 /// save format, or a template format for Save as Template, `mode`). An extension that names
 /// another format (`card.png`, or `card.ait` in Save As) is replaced with `f`'s, and `f`'s is
 /// added to any other path (`notes.v2` becomes `notes.v2.lvector`).
-fn with_save_extension(path: &str, f: &Format, mode: SaveMode) -> String {
+fn with_save_extension(path: &str, f: &Format, mode: SaveMode, exists: &dyn Fn(&str) -> bool) -> String {
     let formats = if mode == SaveMode::Template { TEMPLATE_FORMATS } else { SAVE_FORMATS };
     let has = fileio::extension(path);
     if fileio::format_for_name(path).is_some_and(|g| !formats.contains(&g.id)) {
         return std::path::Path::new(path).with_extension(f.extensions[0]).to_string_lossy().into_owned();
+    }
+    // A legacy-named native file that is there, picked in the panel, is the one to replace (with its own marker, as
+    // Save does): it is not saved as a new `.lvector` beside it.
+    let legacy = matches!(has.as_str(), lantern_vector_format::PREVIOUS_EXTENSION | lantern_vector_format::LEGACY_EXTENSION | "vctemplate");
+    if legacy && matches!(f.id, "vectorcraft" | "template") && exists(path) {
+        return path.to_string();
     }
     let ext = canonical_native_extension(&has);
     if ext != has.as_str() {
@@ -1016,10 +1027,10 @@ fn canonical_native_extension(ext: &str) -> &str {
 /// place. A path that ends in the suggested name's extension (any letter case or a legacy native
 /// extension for the same format) gets the picked type's extension if it belongs to a different
 /// type. Without a picked type, or with one the panel did not offer, [`with_save_extension`] with `f`.
-fn with_picked_type(path: &str, suggested: &str, picked: Option<&str>, f: &Format, mode: SaveMode) -> String {
+fn with_picked_type(path: &str, suggested: &str, picked: Option<&str>, f: &Format, mode: SaveMode, exists: &dyn Fn(&str) -> bool) -> String {
     let formats = if mode == SaveMode::Template { TEMPLATE_FORMATS } else { SAVE_FORMATS };
     let Some(g) = picked.and_then(fileio::format).filter(|g| formats.contains(&g.id)) else {
-        return with_save_extension(path, f, mode);
+        return with_save_extension(path, f, mode, exists);
     };
     let typed_ext = fileio::extension(path);
     let suggested_ext = fileio::extension(suggested);
@@ -1027,7 +1038,7 @@ fn with_picked_type(path: &str, suggested: &str, picked: Option<&str>, f: &Forma
     if !typed_ext.is_empty() && typed_ext == canonical_native_extension(&suggested_ext) && !g.extensions.contains(&typed_ext) {
         return std::path::Path::new(path).with_extension(g.extensions[0]).to_string_lossy().into_owned();
     }
-    with_save_extension(path, g, mode)
+    with_save_extension(path, g, mode, exists)
 }
 
 /// Write every file of an export (one per artboard, linked images) for the destination `path`.
@@ -1162,7 +1173,7 @@ pub(super) fn save_suggesting(
         };
         return start_flow(app, &first, Start { mode, params: p, ask_options, target, retry: None, name, directory, retrying });
     }
-    let picked = with_picked_type(&name, &name, None, first.format, mode);
+    let picked = with_picked_type(&name, &name, None, first.format, mode, &|p| file_exists(app, p));
     finish_picked(app, mode, p, ask_options, &picked, retrying)
 }
 

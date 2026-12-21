@@ -414,6 +414,25 @@ fn a_name_given_its_extension_asks_before_replacing_a_file_there() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A legacy-named file picked in Save As is the one replaced, with its old marker: no `.lvector` appears beside it.
+#[test]
+fn save_as_onto_an_existing_legacy_name_replaces_that_file() {
+    let (mut app, picker, dir) = on_disk("legacy");
+    let old = dir.join("Poster.vectorcraft");
+    std::fs::write(&old, b"the old poster").unwrap();
+    save_with(&mut app, &picker, "file.save", json!({}), (&in_dir(&dir, "Poster.vectorcraft"), None));
+    assert!(replace_asked(&app).is_none(), "the panel asked about this file itself");
+    assert_ne!(std::fs::read(&old).unwrap(), b"the old poster", "the old file is replaced");
+    assert!(!dir.join("Poster.lvector").exists(), "no new-named file is made beside it");
+    assert_eq!(app.session.active().unwrap().path.as_deref(), Some(old.to_string_lossy().as_ref()));
+    // A legacy name that is not there still becomes the new name.
+    let (mut app, picker, dir2) = on_disk("legacy-new");
+    save_with(&mut app, &picker, "file.save", json!({}), (&in_dir(&dir2, "Fresh.vectorcraft"), None));
+    assert!(dir2.join("Fresh.lvector").exists() && !dir2.join("Fresh.vectorcraft").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&dir2);
+}
+
 /// A name given its extension writes at once when no file is there, and a name typed with its
 /// extension writes at once too (the save panel checked that file itself).
 #[test]
