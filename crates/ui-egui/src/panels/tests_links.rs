@@ -92,13 +92,13 @@ fn app(dir: &Folder) -> (LanternVectorApp, u64, u64) {
 
 type Rig = Harness<'static, LanternVectorApp>;
 
-/// The Links panel of `app` in a headless window, after two settled frames.
+/// The Links panel of `app` in a headless window, after two settled frames; each of its controls has a name.
 fn rig(app: LanternVectorApp) -> Rig {
-    let mut h = Harness::builder()
-        .with_size(vec2(280.0, 500.0))
-        .with_accessibility_check(false)
-        .build_ui_state(|ui, app: &mut LanternVectorApp| super::links::show(app, ui), app);
+    let mut h =
+        Harness::builder().with_size(vec2(280.0, 500.0)).build_ui_state(|ui, app: &mut LanternVectorApp| super::links::show(app, ui), app);
     h.run_steps(2);
+    // `run_steps` leaves the check to the test.
+    h.check_accessibility();
     h
 }
 

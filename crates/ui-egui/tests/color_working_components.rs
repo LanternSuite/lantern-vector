@@ -86,8 +86,7 @@ fn harness(
     embed::install(&ctx, lantern::ui::testing::install_spec(), &lantern_vector_ui_egui::ui_fonts()).unwrap();
     app.adopt_context(&ctx);
     embed::before_input(&ctx, |out| app.frame_input(out));
-    let mut harness =
-        Harness::builder().with_size(size).with_accessibility_check(false).with_context(ctx).build_ui_state(move |ui, app| pass(ui, app), app);
+    let mut harness = Harness::builder().with_size(size).with_context(ctx).build_ui_state(move |ui, app| pass(ui, app), app);
     input(&mut harness);
     harness
 }
@@ -99,12 +98,14 @@ fn input(harness: &mut Harness<'static, LanternVectorApp>) {
     embed::before_input(&ctx, |out| harness.state_mut().frame_input(out));
 }
 
-/// `n` frames of `harness`, each followed by the app's input.
+/// `n` frames of `harness`, each followed by the app's input; every control they leave shown has a name.
 fn frames(harness: &mut Harness<'static, LanternVectorApp>, n: usize) {
     for _ in 0..n {
         harness.step();
         input(harness);
     }
+    // `step` leaves the check to the test.
+    harness.check_accessibility();
 }
 
 /// The picker's R, G and B fields show the stored RGB components in every working profile.
