@@ -15,7 +15,8 @@
   ],
   "payloads": [
     "lantern-vector-cli.exe",
-    "lantern-vector.exe"
+    "lantern-vector.exe",
+    "lantern_vector_thumbnail_handler.dll"
   ],
   "registry": [
     [

@@ -77,7 +77,7 @@ if (-not $SkipBuild) {
   [Environment]::SetEnvironmentVariable($flagVar, '-C target-feature=+crt-static')
   # Fail the build (rather than warn) if the icon/VERSIONINFO can't be embedded.
   $env:LANTERN_VECTOR_REQUIRE_WINRES = '1'
-  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p lantern-vector -p lantern-vector-cli --target $Target }
+  Invoke-Native "cargo build ($Target)" { cargo build --release --locked -p lantern-vector -p lantern-vector-cli -p lantern-vector-thumbnail-handler --target $Target }
 }
 
 $Bin = Join-Path $TargetDir "$Target\release"
@@ -113,9 +113,13 @@ foreach ($check in @(@('lantern-vector.exe', 2), @('lantern-vector-cli.exe', 3))
 $Stage = Join-Path $TargetDir "windows-package\$Arch"
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item (Join-Path $Bin 'lantern-vector.exe'), (Join-Path $Bin 'lantern-vector-cli.exe') $Stage
+# The MSI registers the thumbnail handler; the portable zip, which registers nothing, leaves it out.
+$Handler = 'lantern_vector_thumbnail_handler.dll'
+$h = Get-PeHeader (Join-Path $Bin $Handler)
+if ($h.Machine -ne $Machine) { throw "$Handler is for machine 0x$('{0:X}' -f $h.Machine), expected 0x$('{0:X}' -f $Machine) ($Arch)" }
+Copy-Item (Join-Path $Bin 'lantern-vector.exe'), (Join-Path $Bin 'lantern-vector-cli.exe'), (Join-Path $Bin $Handler) $Stage
 
-& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'lantern-vector.exe') (Join-Path $Stage 'lantern-vector-cli.exe')
+& (Join-Path $PSScriptRoot 'sign.ps1') (Join-Path $Stage 'lantern-vector.exe') (Join-Path $Stage 'lantern-vector-cli.exe') (Join-Path $Stage $Handler)
 
 # Documentation and dependency licences shared by the MSI and portable ZIP.
 $Docs = Join-Path $Stage 'docs'

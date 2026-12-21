@@ -41,6 +41,25 @@ fn the_class_id_string_and_number_are_the_same_id() {
     assert_eq!(grouped, CLSID);
 }
 
+/// The installer registers the handler as `regsvr32` does: the same values, for every extension, old and new.
+#[test]
+fn the_installer_registers_the_handler_for_every_extension() {
+    let wxs = include_str!("../../../packaging/windows/lantern-vector.wxs");
+    let attribute = |row: &str, name: &str| row.split_once(&format!(" {name}=\"")).and_then(|(_, rest)| rest.split_once('"')).map(|(v, _)| v.to_string());
+    let rows: Vec<(String, Option<String>, String)> = wxs
+        .lines()
+        .filter(|line| line.contains("<RegistryValue") && line.contains("Software\\Classes\\"))
+        .map(|line| {
+            assert_eq!(attribute(line, "Root").as_deref(), Some("HKMU"), "{line}");
+            let key = attribute(line, "Key").unwrap();
+            (key.trim_start_matches("Software\\Classes\\").to_string(), attribute(line, "Name"), attribute(line, "Value").unwrap())
+        })
+        .collect();
+    let want: Vec<(String, Option<String>, String)> =
+        registry_values("[#LanternVectorThumbnailHandler]").into_iter().map(|v| (v.key, v.name.map(str::to_string), v.data)).collect();
+    assert_eq!(rows, want);
+}
+
 #[test]
 fn registration_names_the_dll_and_the_handler_of_every_extension() {
     let values = registry_values("C:\\Program Files\\Lantern Vector\\lantern_vector_thumbnail_handler.dll");
