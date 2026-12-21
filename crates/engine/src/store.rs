@@ -54,7 +54,7 @@ use lantern_vector_plugins::safe_mode;
 use lantern_vector_plugins::storage::{self, Meter, Storage, StorageError};
 
 use crate::Session;
-use crate::cmd::pdfcmds::{PRESET_FORMAT, PresetFile};
+use crate::cmd::pdfcmds::{PRESET_EXTS, PRESET_FORMAT, PresetFile};
 
 pub mod grant_keys;
 
@@ -762,7 +762,8 @@ impl Session {
     pub fn attach_pdf_preset_store(&mut self, dir: PathBuf) {
         if dir.is_dir() {
             self.prefs.pdf_presets = load_presets(&dir);
-            self.pdf_preset_dir = Some(dir);
+            self.pdf_preset_dir = Some(dir.clone());
+            self.migrate_legacy_pdf_presets(&dir);
         } else {
             self.pdf_preset_dir = Some(dir);
             for preset in self.prefs.pdf_presets.clone() {
@@ -777,6 +778,12 @@ impl Session {
     /// the two names differ only in case, the old file is written and then renamed to the new name;
     /// when that rename fails, the old file gets its content back. Without a store, nothing happens.
     pub(crate) fn store_pdf_preset(&self, old_name: Option<&str>, preset: &PdfPreset) {
+        self.write_pdf_preset(old_name, preset, true);
+    }
+
+    /// [`Session::store_pdf_preset`]; `drop_legacy`: the legacy-named files of the preset (and of `old_name`) go once
+    /// the new file is written.
+    fn write_pdf_preset(&self, old_name: Option<&str>, preset: &PdfPreset, drop_legacy: bool) {
         let Some(dir) = &self.pdf_preset_dir else { return };
         let mut clean = preset.clone();
         clean.settings.clear_passwords();
@@ -788,6 +795,12 @@ impl Session {
                 return;
             }
         };
+        // A legacy-named file of the preset is replaced by the new one once that is written.
+        let legacy: Vec<String> = [Some(clean.name.as_str()), old_name]
+            .into_iter()
+            .flatten()
+            .flat_map(|n| PRESET_EXTS.iter().filter(|e| **e != PRESET_FORMAT).map(move |e| format!("{}.{e}", file_stem(n))))
+            .collect();
         match old_name.map(|o| format!("{}.{PRESET_FORMAT}", file_stem(o))).filter(|old| *old != file) {
             // Names equal in any case get file names that differ only in case. A file system that
             // ignores case holds them as one file, which removing the old name would delete.
@@ -813,12 +826,46 @@ impl Session {
                 put(dir, &file, &bytes);
             }
         }
+        if drop_legacy && dir.join(&file).is_file() {
+            for old in &legacy {
+                take(dir, old);
+            }
+        }
     }
 
-    /// Remove the preset `name` from the store.
+    /// Remove the preset `name` from the store, under both file names (the new one and the legacy one).
     pub(crate) fn unstore_pdf_preset(&self, name: &str) {
         if let Some(dir) = &self.pdf_preset_dir {
-            take(dir, &format!("{}.{PRESET_FORMAT}", file_stem(name)));
+            for ext in PRESET_EXTS {
+                take(dir, &format!("{}.{ext}", file_stem(name)));
+            }
+        }
+    }
+
+    /// Write every preset the legacy-named files of `dir` held under the new file name, then remove a legacy file once
+    /// each of its presets is in a new-named file (a preset that is not loaded, a damaged or foreign one, keeps its
+    /// file).
+    fn migrate_legacy_pdf_presets(&self, dir: &Path) {
+        for path in PRESET_EXTS.iter().filter(|e| **e != PRESET_FORMAT).flat_map(|e| list_files(dir, e)) {
+            let Ok(file) = read_capped(&path, MAX_PRESET_FILE).and_then(|b| serde_json::from_slice::<PresetFile>(&b).map_err(|e| e.to_string())) else {
+                continue;
+            };
+            let mut all = !file.presets.is_empty();
+            for held in &file.presets {
+                let name = held.name.trim();
+                let Some(preset) = self.prefs.pdf_presets.iter().find(|p| p.name.eq_ignore_ascii_case(name)) else {
+                    all = false;
+                    continue;
+                };
+                let new = dir.join(format!("{}.{PRESET_FORMAT}", file_stem(&preset.name)));
+                if !new.is_file() {
+                    self.write_pdf_preset(None, preset, false);
+                }
+                all &= new.is_file();
+            }
+            if all && let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                take(dir, name);
+            }
         }
     }
 
@@ -2662,10 +2709,11 @@ fn signed_grants(dir: &Path, file: &Result<GrantsFile, GrantsError>) -> BTreeMap
 /// built-in preset, at most [`MAX_STORE_FILES`].
 fn load_presets(dir: &Path) -> Vec<PdfPreset> {
     let mut presets: Vec<PdfPreset> = vec![];
-    for path in list_files(dir, PRESET_FORMAT) {
+    // The new file names first, so a preset kept under both names loads from the new one.
+    for path in PRESET_EXTS.iter().flat_map(|e| list_files(dir, e)) {
         let file = read_capped(&path, MAX_PRESET_FILE).and_then(|bytes| serde_json::from_slice::<PresetFile>(&bytes).map_err(|e| e.to_string()));
         let file = match file {
-            Ok(f) if f.format == PRESET_FORMAT => f,
+            Ok(f) if PRESET_EXTS.contains(&f.format.as_str()) => f,
             Ok(f) => {
                 log::warn!("skipping {}: not a PDF presets file (format `{}`)", path.display(), f.format);
                 continue;

@@ -271,3 +271,32 @@ fn stored_profiles_register_again_and_removing_one_removes_its_copy() {
     assert!(s.execute("color.removeProfile", &json!({"name": cms::SRGB})).is_err(), "built-in profiles stay");
     s.execute("color.removeProfile", &json!({"name": other})).unwrap();
 }
+
+/// A preset folder written before the rename holds `.vcpdfpresets` files: they load, are migrated to the new name,
+/// and deleting the preset removes whichever names it has.
+#[test]
+fn a_legacy_named_preset_file_loads_migrates_and_deletes_under_both_names() {
+    let root = fresh_dir("legacy-presets");
+    let dir = root.join("PDF Presets");
+    let mut a = Session::new();
+    a.attach_pdf_preset_store(dir.clone());
+    a.execute("pdf.preset.save", &json!({"name": "Press", "description": "for the printer", "preset": "Press Quality"})).unwrap();
+    // The file as an older version named it.
+    let stem = file_stem("Press");
+    let new = dir.join(format!("{stem}.lvectorpdfpresets"));
+    let old = dir.join(format!("{stem}.vcpdfpresets"));
+    let text = std::fs::read_to_string(&new).unwrap().replace("lvectorpdfpresets", "vcpdfpresets");
+    std::fs::remove_file(&new).unwrap();
+    std::fs::write(&old, text).unwrap();
+
+    let mut b = Session::new();
+    b.attach_pdf_preset_store(dir.clone());
+    assert_eq!(saved_names(&mut b), ["Press"], "the legacy file's preset is listed");
+    assert!(new.is_file(), "it is migrated to the new name");
+    assert!(!old.exists(), "the legacy file is gone once migrated");
+
+    // A legacy file next to its new one (a downgrade and upgrade) goes with the preset.
+    std::fs::write(&old, std::fs::read(&new).unwrap()).unwrap();
+    b.execute("pdf.preset.delete", &json!({"name": "Press"})).unwrap();
+    assert!(!new.exists() && !old.exists(), "deleting removes both names");
+}
