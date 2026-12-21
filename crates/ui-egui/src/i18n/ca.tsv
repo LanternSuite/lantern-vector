@@ -9294,3 +9294,1769 @@ file-filter	Applications	Aplicacions
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}; l’origen de les regles, també fora del llenç, s’ha restablert
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}; l’origen de les regles, també fora del llenç, s’ha restablert
+	Level:	Nivell:
+	Click to edit	Feu clic per editar
+	Double-click to edit	Feu doble clic per editar
+	Highlight Font Name	Ressalta el nom del tipus de lletra
+	Highlight Kerning	Ressalta el quern
+	Highlight Tracking	Ressalta l’espaiat
+	Load Character Styles…	Carrega els estils de caràcter…
+	Load Paragraph Styles…	Carrega els estils de paràgraf…
+	Load All Styles…	Carrega tots els estils…
+	New Character Style…	Estil de caràcter nou…
+	New Paragraph Style…	Estil de paràgraf nou…
+	Next Document	Document següent
+	Previous Document	Document anterior
+	Auto-Smooth	Suavitzat automàtic
+	Smooth…	Suavitza…
+	Toggle Line Composer	Commuta el compositor de línies
+	Switch Units	Canvia les unitats
+	Unselected Artwork	Dibuix no seleccionat
+@msg	`fontHeightReference` must be "emBox", "capHeight", "xHeight" or "icfBox"	`fontHeightReference` ha de ser "emBox", "capHeight", "xHeight" o "icfBox"
+@msg	`top` and `below` can't both be true	`top` i `below` no poden ser tots dos certs
+@msg	a process color can't colorize a grayscale image with transparency: use a spot color, black or white	un color de procés no pot acolorir una imatge en escala de grisos amb transparència: useu un color planer, negre o blanc
+@msg	the Smooth slider is not open	el control lliscant de Suavitza no és obert
+@msg	missing id	falta l’identificador
+@msg	the open dialog has no Reset	el diàleg obert no té Restableix
+@msg	nothing selected is in a group	no hi ha res seleccionat dins d’un grup
+@msg	the object is hidden or locked	l’objecte és amagat o bloquejat
+@msg	the object is outside the isolated group	l’objecte és fora del grup aïllat
+@msg	type objects can't be isolated	els objectes de text no es poden aïllar
+@msg	stop editing the opacity mask first	atureu primer l’edició de la màscara d’opacitat
+	Remove from Shaper Group	Treu del grup de Shaper
+@msg	source must be the id of a Shaper Group's original shape	source ha de ser l’identificador de la forma original d’un grup de Shaper
+@msg	group must be the id of a Shaper Group	group ha de ser l’identificador d’un grup de Shaper
+@msg	the shape is not an editable original shape of that Shaper Group	la forma no és una forma original editable d’aquest grup de Shaper
+	Auto-Centered	Centrat automàticament
+	Auto-Between	Entre automàtic
+	Auto-Sliced	Tallat automàticament
+	Auto-Overlap	Superposició automàtica
+@msg	the PCX file is cut short	el fitxer PCX està truncat
+@msg	the PCX file's header is damaged	la capçalera del fitxer PCX està malmesa
+@msg	PCX files with {bits}-bit pixels in {planes} planes can't be read	no es poden llegir fitxers PCX amb píxels de {bits} bits en {planes} plans
+	Expand Appearance first (Object › Expand Appearance)	Expandiu primer l’aparença (Objecte › Expandeix l’aparença)
+@msg	'caller', 'callee' and 'arguments' cannot be used on strict mode functions	'caller', 'callee' i 'arguments' no es poden usar en funcions de mode estricte
+@msg	Boolean.prototype.{name} was called on a value that is not a Boolean	Boolean.prototype.{name} s’ha cridat amb un valor que no és un booleà
+@msg	CMYK images whose samples couldn't be read in CMYK were imported in RGB	les imatges CMYK les mostres de les quals no s’han pogut llegir en CMYK s’han importat en RGB
+@msg	Cannot write to the location of “{name}”; choose where to save it	No es pot escriure a la ubicació de «{name}»; trieu on desar-lo
+@msg	DCS files can only be placed linked: use File › Place with Link on	els fitxers DCS només es poden col·locar enllaçats: useu Fitxer › Col·loca amb Enllaç activat
+@msg	Date.prototype method called on a value that is not a Date object	S’ha cridat un mètode de Date.prototype amb un valor que no és un objecte Date
+@msg	Error.prototype.toString was called on a value that is not an object	Error.prototype.toString s’ha cridat amb un valor que no és un objecte
+@msg	Function.prototype.toString was called on a value that is not a function	Function.prototype.toString s’ha cridat amb un valor que no és una funció
+@msg	Import SVG Filter reads SVG files, not SVGZ	Importa filtre SVG llegeix fitxers SVG, no SVGZ
+@msg	JSON.parse: {why} (at offset {at})	JSON.parse: {why} (a la posició {at})
+@msg	JSON.stringify cannot write a structure that contains itself	JSON.stringify no pot escriure una estructura que es conté a si mateixa
+@msg	Namespace.prototype.toString needs a Namespace	Namespace.prototype.toString necessita un Namespace
+@msg	New Document profiles need the preferences folder, which this run doesn't have	Els perfils de Document nou necessiten la carpeta de preferències, que aquesta execució no té
+@msg	Number.prototype.{name} was called on a value that is not a number	Number.prototype.{name} s’ha cridat amb un valor que no és un nombre
+@msg	Object.create's prototype must be an object or null	el prototip d’Object.create ha de ser un objecte o null
+@msg	Object.{function} was given a value that is not an object	Object.{function} ha rebut un valor que no és un objecte
+@msg	QName.prototype.toString needs a QName	QName.prototype.toString necessita un QName
+@msg	RegExp.prototype.{name} was called on a value that is not a RegExp object	RegExp.prototype.{name} s’ha cridat amb un valor que no és un objecte RegExp
+@msg	Stencil Bridges: the selected art is too large or too detailed to bridge	Ponts de plantilla: l’art seleccionat és massa gran o massa detallat per fer-hi ponts
+@msg	String.prototype.toString was called on a value that is not a string	String.prototype.toString s’ha cridat amb un valor que no és una cadena
+@msg	The {name} profile could not be read, so the new document has the default settings: {reason}	No s’ha pogut llegir el perfil {name}, de manera que el document nou té els paràmetres predeterminats: {reason}
+@msg	Trap: more than {_1} pairs of objects lie close enough to trap, or too many objects share a horizontal range; trap fewer objects at a time	Trapping: hi ha més de {_1} parelles d’objectes prou properes per fer trapping, o massa objectes comparteixen un interval horitzontal; feu trapping de menys objectes alhora
+@msg	Weed Box and Lines: no weeding line fits outside the art, and the weed box is off	Caixa i línies de neteja: cap línia de neteja cap fora de l’art, i la caixa de neteja és desactivada
+@msg	\\ at end of pattern	\\ al final del patró
+@msg	`alignOn` cannot be empty	`alignOn` no pot ser buit
+@msg	`alignOn` must be a string	`alignOn` ha de ser una cadena
+@msg	`align` must be a string	`align` ha de ser una cadena
+@msg	`answer` for this {kind} dialog must be one of: {_1}	`answer` d’aquest diàleg de {kind} ha de ser un de: {_1}
+@msg	`artboard` must be the index of an artboard of the document	`artboard` ha de ser l’índex d’un tauler del document
+@msg	`artboardsAt` must be [x, y]	`artboardsAt` ha de ser [x, y]
+@msg	`artboards` names an artboard the document does not have	`artboards` esmenta un tauler que el document no té
+@msg	`artboards` names an artboard twice	`artboards` esmenta un tauler dues vegades
+@msg	`at` must be [x, y] (got {at})	`at` ha de ser [x, y] (s’ha rebut {at})
+@msg	`beside` needs `side`	`beside` necessita `side`
+@msg	`code` must be a whole number	`code` ha de ser un nombre enter
+@msg	`colorMode` must be one of rgb, cmyk	`colorMode` ha de ser un de rgb, cmyk
+@msg	`colors` does not apply to the {name} reduction	`colors` no s’aplica a la reducció {name}
+@msg	`colors` must be a whole number from 2 to 256	`colors` ha de ser un nombre enter de 2 a 256
+@msg	`colors` must be at least 9 for the uniform reduction	`colors` ha de ser com a mínim 9 per a la reducció uniforme
+@msg	`colors` must be between 1 and {MAX_THEME_COLORS} (got {n})	`colors` ha d’estar entre 1 i {MAX_THEME_COLORS} (s’ha rebut {n})
+@msg	`count` must be a whole number from 0 to {MAX_COUNT}	`count` ha de ser un nombre enter de 0 a {MAX_COUNT}
+@msg	`ditherAmount` must be a number from 0 to 100	`ditherAmount` ha de ser un nombre de 0 a 100
+@msg	`fidelity` must be from {lo} to {hi} pt	`fidelity` ha de ser de {lo} a {hi} pt
+@msg	`focal` and `radius` cannot be used together	`focal` i `radius` no es poden usar alhora
+@msg	`focal` must be an array of [subpath, anchor] pairs	`focal` ha de ser una matriu de parelles [subtraçat, ancoratge]
+@msg	`focal` names [{si}, {ai}], which is not an anchor of the path	`focal` esmenta [{si}, {ai}], que no és cap punt d’ancoratge del traçat
+@msg	`glyphAlternate` takes only null, which takes a glyph choice away (text.setGlyphAlternate makes one)	`glyphAlternate` només accepta null, que treu una elecció de glif (text.setGlyphAlternate en fa una)
+@msg	`group` must be one of {_1}	`group` ha de ser un de {_1}
+@msg	`group` must be the Objects on Path group of `member` and `target`	`group` ha de ser el grup Objectes sobre traçat de `member` i `target`
+@msg	`id` is an object id, not {v}	`id` és un identificador d’objecte, no {v}
+@msg	`item` needs `index`	`item` necessita `index`
+@msg	`kerningBefore` belongs to a line's first character, not to a character style (text.setRangeStyle sets it)	`kerningBefore` pertany al primer caràcter d’una línia, no a un estil de caràcter (text.setRangeStyle l’estableix)
+@msg	`kinsokuType` must be "pushInFirst", "pushOutFirst" or "pushOutOnly"	`kinsokuType` ha de ser "pushInFirst", "pushOutFirst" o "pushOutOnly"
+@msg	`leader` must be a string	`leader` ha de ser una cadena
+@msg	`max` must be 1 to {MAX_SUGGESTIONS}	`max` ha de ser d’1 a {MAX_SUGGESTIONS}
+@msg	`name` must be a name that is not empty	`name` ha de ser un nom que no sigui buit
+@msg	`name` must not be empty	`name` no pot ser buit
+@msg	`origin` must be [x, y] in points	`origin` ha de ser [x, y] en punts
+@msg	`picks` must be an array (got {v})	`picks` ha de ser una matriu (s’ha rebut {v})
+@msg	`picks` must hold 1 to {MAX_PICKS} picks (got {_1})	`picks` ha de contenir d’1 a {MAX_PICKS} seleccions (s’han rebut {_1})
+@msg	`radius` must be 0 or more	`radius` ha de ser 0 o més
+@msg	`rect` must be [x0, y0, x1, y1] (got {r})	`rect` ha de ser [x0, y0, x1, y1] (s’ha rebut {r})
+@msg	`replace` must be a string	`replace` ha de ser una cadena
+@msg	`rows` must be lists of numbers or nulls, not {r}	`rows` han de ser llistes de nombres o de nuls, no {r}
+@msg	`scale` must be a number from 0.001 to 1000	`scale` ha de ser un nombre de 0.001 a 1000
+@msg	`scope.{key}` must be a non-empty array	`scope.{key}` ha de ser una matriu no buida
+@msg	`side` must be "left", "right", "top" or "bottom"	`side` ha de ser "left", "right", "top" o "bottom"
+@msg	`side` places the artboard: leave out x, y, width and height	`side` col·loca el tauler: ometeu x, y, width i height
+@msg	`source` is the only path in series group `target`	`source` és l’únic traçat del grup de sèrie `target`
+@msg	`spacing` makes more than {MAX_COUNT} lines across the box	`spacing` fa més de {MAX_COUNT} línies a través de la caixa
+@msg	`target` must be an object of the same Objects on Path group as `member`	`target` ha de ser un objecte del mateix grup Objectes sobre traçat que `member`
+@msg	`version` must be 0 or {_1}	`version` ha de ser 0 o {_1}
+@msg	`version` must be 0 or {newest}	`version` ha de ser 0 o {newest}
+@msg	`weight` must be from 0.01 to 1000 pt	`weight` ha de ser de 0.01 a 1000 pt
+@msg	`weights` must be a list of {_1} numbers, one per row (got {v})	`weights` ha de ser una llista de {_1} nombres, un per fila (s’ha rebut {v})
+@msg	`xml` must be a string	`xml` ha de ser una cadena
+@msg	`{KEY}` entry {n} gives the paragraph at byte {start} of {_1} other indents than an entry before it	l’entrada {n} de `{KEY}` dona al paràgraf del byte {start} de {_1} altres sagnats que una entrada anterior
+@msg	`{KEY}` entry {n} must be an object	l’entrada {n} de `{KEY}` ha de ser un objecte
+@msg	`{KEY}` entry {n} sets neither `leftIndent` nor `firstLineIndent`	l’entrada {n} de `{KEY}` no estableix ni `leftIndent` ni `firstLineIndent`
+@msg	`{KEY}` entry {n}: `id` must be an object id	entrada {n} de `{KEY}`: `id` ha de ser un identificador d’objecte
+@msg	`{KEY}` entry {n}: `start` must be a byte offset	entrada {n} de `{KEY}`: `start` ha de ser un desplaçament en bytes
+@msg	`{KEY}` entry {n}: `{k}` must be a number from -{MAX_PARA} to {MAX_PARA} pt	entrada {n} de `{KEY}`: `{k}` ha de ser un nombre de -{MAX_PARA} a {MAX_PARA} pt
+@msg	`{KEY}` entry {n}: no paragraph of {_1} starts at byte {start}	entrada {n} de `{KEY}`: cap paràgraf de {_1} comença al byte {start}
+@msg	`{KEY}` entry {n}: unknown key `{k}`	entrada {n} de `{KEY}`: clau desconeguda `{k}`
+@msg	`{KEY}` entry {n}: {_1} is not a type object	entrada {n} de `{KEY}`: {_1} no és un objecte de text
+@msg	`{KEY}` is empty	`{KEY}` és buit
+@msg	`{KEY}` must be a list	`{KEY}` ha de ser una llista
+@msg	`{KEY}` takes at most {MAX_PARAGRAPH_INDENTS} entries (got {_1})	`{KEY}` admet com a màxim {MAX_PARAGRAPH_INDENTS} entrades (s’han rebut {_1})
+@msg	`{KEY}` takes no `{other}` beside it	`{KEY}` no admet `{other}` al seu costat
+@msg	`{base}` is larger than {_1} MB	`{base}` és més gran que {_1} MB
+@msg	`{base}` is not in the DCS file's folder	`{base}` no és a la carpeta del fitxer DCS
+@msg	`{key}` holds more than {MAX_EDIT_WORDS} words	`{key}` conté més de {MAX_EDIT_WORDS} paraules
+@msg	`{key}` must be 0 or more	`{key}` ha de ser 0 o més
+@msg	`{key}` must be [x, y] numbers	`{key}` ha de ser nombres [x, y]
+@msg	`{key}` must be a list of words	`{key}` ha de ser una llista de paraules
+@msg	`{key}` must be a list, not {v}	`{key}` ha de ser una llista, no {v}
+@msg	`{key}` must be a number or null, not {v}	`{key}` ha de ser un nombre o nul, no {v}
+@msg	`{key}` must be a whole number of 0 or more	`{key}` ha de ser un nombre enter de 0 o més
+@msg	`{key}` must be from {lo} to {hi}, not {v}	`{key}` ha de ser de {lo} a {hi}, no {v}
+@msg	`{key}` must be one of auto, always, never	`{key}` ha de ser un de auto, always, never
+@msg	`{key}` must be one of miter, round, bevel	`{key}` ha de ser un de miter, round, bevel
+@msg	`{key}` must be one word of at most {_1} characters	`{key}` ha de ser una paraula d’un màxim de {_1} caràcters
+@msg	`{key}` must hold single words of at most {_1} characters	`{key}` ha de contenir paraules soltes d’un màxim de {_1} caràcters
+@msg	`{key}` must name an object attached to the path of an Objects on Path group	`{key}` ha d’anomenar un objecte unit al traçat d’un grup Objectes sobre traçat
+@msg	`{key}` names an object that is hidden or locked	`{key}` esmenta un objecte que és amagat o bloquejat
+@msg	`{name}` is a file of its own, which can only be found next to the DCS file's path	`{name}` és un fitxer independent, que només es pot trobar al costat del camí del fitxer DCS
+@msg	`{name}`: {_1}: {e}	`{name}`: {_1}: {e}
+@msg	`{u}` is no Unicode character	`{u}` no és cap caràcter Unicode
+@msg	`{word}` isn't in the custom dictionary	`{word}` no és al diccionari personalitzat
+@msg	a CMap has too many mappings	un CMap té massa assignacions
+@msg	a \\u escape needs four hexadecimal digits	un escapament \\u necessita quatre dígits hexadecimals
+@msg	a comma in an XPath expression must separate function arguments	una coma en una expressió XPath ha de separar arguments de funció
+@msg	a document holds at most {_1} SVG filters	un document admet com a màxim {_1} filtres SVG
+@msg	a document with unsaved changes has no recovery copy	un document amb canvis no desats no té còpia de recuperació
+@msg	a font's data is too large	les dades d’un tipus de lletra són massa grans
+@msg	a font's subroutines are too large	les subrutines d’un tipus de lletra són massa grans
+@msg	a function declaration without a name	una declaració de funció sense nom
+@msg	a host value has too many entries	un valor del servidor té massa entrades
+@msg	a host value is nested too deep	un valor del servidor està imbricat massa profundament
+@msg	a namespace declaration uses a reserved prefix or URI	una declaració d’espai de noms usa un prefix o URI reservat
+@msg	a namespace qualifier is undefined	un qualificador d’espai de noms no és definit
+@msg	a namespace with an empty URI cannot have a prefix	un espai de noms amb un URI buit no pot tenir prefix
+@msg	a number has no digits	un nombre no té dígits
+@msg	a number's exponent has no digits	l’exponent d’un nombre no té dígits
+@msg	a number's fraction has no digits	la fracció d’un nombre no té dígits
+@msg	a property descriptor cannot have both a value or writable and a get or set	un descriptor de propietat no pot tenir alhora un valor o writable i un get o set
+@msg	a property descriptor must be an object	un descriptor de propietat ha de ser un objecte
+@msg	a property's {name} must be a function or undefined	el {name} d’una propietat ha de ser una funció o undefined
+@msg	a stream in it would decode to more than 256 MB, or its decode parameters can't be applied	un flux que conté es descodificaria a més de 256 MB, o no es poden aplicar els seus paràmetres de descodificació
+@msg	a string holds a control character	una cadena conté un caràcter de control
+@msg	a string holds an escape sequence JSON does not have	una cadena conté una seqüència d’escapament que JSON no té
+@msg	a string is not closed	una cadena no està tancada
+@msg	an SVG filter is named by its id: give `xml` with `name`	un filtre SVG s’identifica pel seu id: indiqueu `xml` amb `name`
+@msg	an XML element has two attributes with the same name	un element XML té dos atributs amb el mateix nom
+@msg	an XML value cannot be inserted into itself or its descendants	un valor XML no es pot inserir en si mateix ni en els seus descendents
+@msg	an XML value's children cannot be assigned by position	els fills d’un valor XML no es poden assignar per posició
+@msg	an XML value's children cannot be deleted by position	els fills d’un valor XML no es poden suprimir per posició
+@msg	an XMLList converts to XML only when it has one item	un XMLList només es converteix en XML quan té un element
+@msg	an XPath node test is missing	falta una prova de node XPath
+@msg	an XPath operand is missing	falta un operand XPath
+@msg	an XPath operator is missing	falta un operador XPath
+@msg	an XPath predicate or step cannot follow here	un predicat o pas XPath no pot seguir aquí
+@msg	an XPath predicate or step follows a value that is not a node-set	un predicat o pas XPath segueix un valor que no és un conjunt de nodes
+@msg	an XPath step is missing	falta un pas XPath
+@msg	an image couldn't be decoded and is missing from the picture	una imatge no s’ha pogut descodificar i falta a la imatge
+@msg	an image of {w} × {h} pixels is too large to convert (at most {_1} pixels)	una imatge de {w} × {h} píxels és massa gran per convertir-la (com a màxim {_1} píxels)
+@msg	area type in a thread cannot use Dynamic Text: {frames}	el text d’àrea d’un fil no pot usar Text dinàmic: {frames}
+@msg	at least one row that isn't excluded needs a weight above 0	almenys una fila no exclosa necessita un pes superior a 0
+@msg	blend must be a mode name	blend ha de ser un nom de mode
+@msg	both sides of an XPath | must select nodes	els dos costats d’un | XPath han de seleccionar nodes
+@msg	canceled	cancel·lat
+@msg	character dimensions cannot be represented with the source text transform	les dimensions dels caràcters no es poden representar amb la transformació del text d’origen
+@msg	character dimensions cannot be represented with the target text transform	les dimensions dels caràcters no es poden representar amb la transformació del text de destinació
+@msg	continuation must be an array of path chunks	continuation ha de ser una matriu de fragments de traçat
+@msg	continuation requires points	continuation necessita punts
+@msg	each path chunk must contain 1 to 4096 points	cada fragment de traçat ha de contenir d’1 a 4096 punts
+@msg	each pick is {{at: [x, y]}} or {{rect: [x0, y0, x1, y1]}} (got {v})	cada selecció és {{at: [x, y]}} o {{rect: [x0, y0, x1, y1]}} (s’ha rebut {v})
+@msg	each weight must be a number of 0 or more (got {v})	cada pes ha de ser un nombre de 0 o més (s’ha rebut {v})
+@msg	finally table {t} out of range	la taula finally {t} és fora de l’interval
+@msg	flags cannot be given with a RegExp object	no es poden indicar indicadors amb un objecte RegExp
+@msg	function declaration index out of range	l’índex de declaració de funció és fora de l’interval
+@msg	give `char`, `text`, `code` or `unicode`	indiqueu `char`, `text`, `code` o `unicode`
+@msg	give `count` or `spacing`, not both	indiqueu `count` o `spacing`, no tots dos
+@msg	give `name`, an SVG filter's name	indiqueu `name`, el nom d’un filtre SVG
+@msg	give `path`, an SVG file, or `svg`, SVG text	indiqueu `path`, un fitxer SVG, o `svg`, text SVG
+@msg	give `xml`, one SVG <filter> element	indiqueu `xml`, un element <filter> SVG
+@msg	give exactly one of `path`, `data` and `dataBase64`	indiqueu exactament un de `path`, `data` i `dataBase64`
+@msg	give index or indexes, not both	indiqueu index o indexes, no tots dos
+@msg	give opacity or blend	indiqueu l’opacitat o la fusió
+@msg	handler at {_1} expects {_2} values but its range starts with {d}	el gestor a {_1} espera {_2} valors, però el seu interval comença amb {d}
+@msg	handler depth too large	profunditat de gestor massa gran
+@msg	handler range {_1}..{_2} out of range	l’interval de gestor {_1}..{_2} és fora de l’interval
+@msg	hiddenLayers must be true or false	hiddenLayers ha de ser true o false
+@msg	hvcC	hvcC
+@msg	images in a spot ink whose samples couldn't be read were imported in RGB	les imatges d’una tinta plana les mostres de les quals no s’han pogut llegir s’han importat en RGB
+@msg	images past the most pixels one file may hold were left out	s’han omès les imatges que superen el màxim de píxels que pot contenir un fitxer
+@msg	images too large to read were left out	s’han omès les imatges massa grans per llegir
+@msg	indexes may hold at most {MAX_GUIDE_INDEXES} entries	indexes pot contenir com a màxim {MAX_GUIDE_INDEXES} entrades
+@msg	indexes must be an array of guide indexes	indexes ha de ser una matriu d’índexs de guies
+@msg	instruction out of range	instrucció fora de l’interval
+@msg	instruction {pc} ({op}) pops below the stack	la instrucció {pc} ({op}) treu per sota de la pila
+@msg	instruction {pc} reached with stack depths {seen} and {d}	s’ha arribat a la instrucció {pc} amb profunditats de pila {seen} i {d}
+@msg	invalid group	grup no vàlid
+@msg	invalid object id {v}: expected a non-negative integer	identificador d’objecte {v} no vàlid: s’esperava un enter no negatiu
+@msg	invalid regular expression flag '{_1}'	l’indicador d’expressió regular '{_1}' no és vàlid
+@msg	invalid regular expression: {m}	expressió regular no vàlida: {m}
+@msg	invalid time value	valor de temps no vàlid
+@msg	it draws its image through a clipping path	dibuixa la seva imatge a través d’un traçat de retall
+@msg	it draws no image	no dibuixa cap imatge
+@msg	it is larger than {MAX_DICTIONARY_FILE_BYTES} bytes	és més gran que {MAX_DICTIONARY_FILE_BYTES} bytes
+@msg	it isn't a file	no és un fitxer
+@msg	it names {_1} plates, and at most {MAX_PLATES} are read	esmenta {_1} plaques, i se’n llegeixen com a màxim {MAX_PLATES}
+@msg	its art is too long or too detailed for a head	el seu art és massa llarg o massa detallat per a un cap
+@msg	its art paints nothing	el seu art no pinta res
+@msg	its image is too large to read	la seva imatge és massa gran per llegir-la
+@msg	its plates are too large: more than {MAX_SAMPLES} pixels together	les seves plaques són massa grans: més de {MAX_SAMPLES} píxels en total
+@msg	its plates are too large: {_1} plates of {w} × {h} pixels	les seves plaques són massa grans: {_1} plaques de {w} × {h} píxels
+@msg	its plates can't be kept together	les seves plaques no es poden mantenir juntes
+@msg	its shapes could not be combined into one	les seves formes no s’han pogut combinar en una
+@msg	jump to {pc}, past the end	salt a {pc}, més enllà del final
+@msg	legacyNameEncoding must be one of {_1}	legacyNameEncoding ha de ser un de {_1}
+@msg	localize: the first argument must be a localization object or a string	localize: el primer argument ha de ser un objecte de localització o una cadena
+@msg	missing `picks`	falta `picks`
+@msg	missing `word`	falta `word`
+@msg	needs a closing quote after the name	cal unes cometes de tancament després del nom
+@msg	needs a name	cal un nom
+@msg	needs a name of at most 64 bytes	cal un nom d’un màxim de 64 bytes
+@msg	needs a name of letters, digits and _, or a quoted name	cal un nom de lletres, xifres i _, o un nom entre cometes
+@msg	needs a name without control characters	cal un nom sense caràcters de control
+@msg	nesting too deep	imbricació massa profunda
+@msg	no HP-GL format	cap format HP-GL
+@msg	no New Document profile called `{shown}` ({_1})	cap perfil de Document nou anomenat `{shown}` ({_1})
+@msg	no SVG filter at index {k}	cap filtre SVG a l’índex {k}
+@msg	no arrowheads file here	aquí no hi ha cap fitxer de puntes de fletxa
+@msg	no character has code {code}	cap caràcter té el codi {code}
+@msg	no custom arrowhead {name} (see stroke.arrowheads.list)	no hi ha cap punta de fletxa personalitzada {name} (vegeu stroke.arrowheads.list)
+@msg	no file to open	no hi ha cap fitxer per obrir
+@msg	no instructions	cap instrucció
+@msg	no layer to rename	no hi ha cap capa per canviar de nom
+@msg	no random numbers ({e})	no hi ha nombres aleatoris ({e})
+@msg	no selected or given object has a visible 3D effect	cap objecte seleccionat o indicat té un efecte 3D visible
+@msg	no symbol named `{_1}`	no hi ha cap símbol anomenat `{_1}`
+@msg	node {_1} already has the text variable `{_2}`	el node {_1} ja té la variable de text `{_2}`
+@msg	not a DCS file	no és un fitxer DCS
+@msg	not a RegExp object	no és un objecte RegExp
+@msg	not a regular expression	no és una expressió regular
+@msg	not an action set: the text doesn't start with /version and a number	no és un conjunt d’accions: el text no comença amb /version i un nombre
+@msg	nothing to repeat	res a repetir
+@msg	object {_1} needs a 3D effect	l’objecte {_1} necessita un efecte 3D
+@msg	object {_1}: a hollow Extrude & Bevel has no caps: turn on Cap to map a graphic	objecte {_1}: una Extrusió i bisell buida no té tapes: activeu Tapa per aplicar-hi un gràfic
+@msg	object {_1}: with a depth of 0 the object has one face: map its graphics onto the front	objecte {_1}: amb una profunditat de 0 l’objecte té una cara: apliqueu-ne els gràfics al davant
+@msg	object {_1}: {_2}	objecte {_1}: {_2}
+@msg	object {_1}: {e}	objecte {_1}: {e}
+@msg	object {_1}: {name} at index {index} has no lighting presets; set its lights with effect.setParams	objecte {_1}: {name} a l’índex {index} no té ajustos predefinits d’il·luminació; establiu-ne els llums amb effect.setParams
+@msg	opacity must be a number	l’opacitat ha de ser un nombre
+@msg	operand too large	operand massa gran
+@msg	path chunks must share their boundary point	els fragments de traçat han de compartir el seu punt límit
+@msg	pdfCompatible: false needs the artboards to keep the editable artwork when useArtboards is false	pdfCompatible: false necessita que els taulers conservin el dibuix editable quan useArtboards és false
+@msg	point x must be a number	la x del punt ha de ser un nombre
+@msg	point y must be a number	la y del punt ha de ser un nombre
+@msg	points must be [x,y] pairs	els punts han de ser parelles [x,y]
+@msg	points must be finite canvas points	els punts han de ser punts de llenç finits
+@msg	range out of order in character class	interval desordenat en una classe de caràcters
+@msg	reduce of an empty array with no initial value	reduce d’una matriu buida sense valor inicial
+@msg	regular expression flag '{_1}' given twice	l’indicador d’expressió regular '{_1}' s’ha indicat dues vegades
+@msg	sampled text would exceed the canvas (coordinates out of range)	el text mostrejat superaria el llenç (coordenades fora de l’interval)
+@msg	select an SVG filter	seleccioneu un filtre SVG
+@msg	select an object with a 3D effect	seleccioneu un objecte amb un efecte 3D
+@msg	select an object with a 3D effect, or give its id in ids	seleccioneu un objecte amb un efecte 3D, o indiqueu-ne l’identificador a ids
+@msg	select one layer, group or object to rename	seleccioneu una capa, un grup o un objecte per canviar-ne el nom
+@msg	select the art to weed	seleccioneu l’art que cal netejar
+@msg	select type on a path or area type	seleccioneu text sobre un traçat o text d’àrea
+@msg	source text transform is collapsed or unrepresentable	la transformació del text d’origen és col·lapsada o no es pot representar
+@msg	table must be true or false	table ha de ser true o false
+@msg	takes one name	admet un sol nom
+@msg	target text transform is collapsed or unrepresentable	la transformació del text de destinació és col·lapsada o no es pot representar
+@msg	that makes too many pieces (at most 100000) or dash steps: simplify the dash pattern or make the dashes longer	això fa massa trossos (com a màxim 100000) o passos de guions: simplifiqueu el patró de guions o feu els guions més llargs
+@msg	the Layers panel is not shown	el tauler Capes no es mostra
+@msg	the Layers panel's search, filter or Show Layers Only hides its row	la cerca, el filtre o Mostra només les capes del tauler Capes amaga la seva fila
+@msg	the Objects on Path group is hidden or locked	el grup Objectes sobre traçat està amagat o bloquejat
+@msg	the SVG file is larger than {MAX_IMPORT_BYTES} bytes	el fitxer SVG és més gran de {MAX_IMPORT_BYTES} bytes
+@msg	the XML operation needs an XML or XMLList value	l’operació XML necessita un valor XML o XMLList
+@msg	the XPath expression does not evaluate to a node-set	l’expressió XPath no s’avalua com a conjunt de nodes
+@msg	the XPath expression ends early	l’expressió XPath acaba abans d’hora
+@msg	the XPath expression has an unmatched )	l’expressió XPath té un ) sense parella
+@msg	the XPath expression has an unmatched ]	l’expressió XPath té un ] sense parella
+@msg	the XPath expression has an unmatched closing bracket	l’expressió XPath té un parèntesi o claudàtor de tancament sense parella
+@msg	the XPath expression selects a namespace node, which is not an XML value	l’expressió XPath selecciona un node d’espai de noms, que no és un valor XML
+@msg	the XPath expression selects the root node, which is not an XML value	l’expressió XPath selecciona el node arrel, que no és un valor XML
+@msg	the XPath function {name} needs a node-set	la funció XPath {name} necessita un conjunt de nodes
+@msg	the XPath function {name} takes the wrong number of arguments	la funció XPath {name} rep un nombre incorrecte d’arguments
+@msg	the XPath name functions need a node-set	les funcions de nom d’XPath necessiten un conjunt de nodes
+@msg	the XPath prefix {shown} is not bound to a namespace	el prefix XPath {shown} no està enllaçat a cap espai de noms
+@msg	the XPath variable ${shown} is not bound	la variable XPath ${shown} no està enllaçada
+@msg	the artwork is too large for EPS: what follows 256 MB of PostScript was left out	l’art és massa gran per a EPS: s’ha omès el que ve després dels 256 MB de PostScript
+@msg	the bitmaps hold more pixels than one file may	els mapes de bits contenen més píxels dels que pot tenir un fitxer
+@msg	the code runs past its last instruction	el codi s’executa més enllà de la seva darrera instrucció
+@msg	the curve tolerance must be from 0.01 to 10 points	la tolerància de la corba ha d’estar entre 0.01 i 10 punts
+@msg	the custom dictionary couldn't be saved to {_1}: {e}	no s’ha pogut desar el diccionari personalitzat a {_1}: {e}
+@msg	the custom dictionary {_1} can't be read ({why}), so it is left as it is	no es pot llegir el diccionari personalitzat {_1} ({why}), per la qual cosa es deixa tal com està
+@msg	the document already has an SVG filter named {name}	el document ja té un filtre SVG anomenat {name}
+@msg	the document has another SVG filter named {name}: use svgFilter.apply, or svgFilter.define with `replace` to edit it	el document té un altre filtre SVG anomenat {name}: feu servir svgFilter.apply, o svgFilter.define amb `replace` per editar-lo
+@msg	the document has no SVG filter named {name}	el document no té cap filtre SVG anomenat {name}
+@msg	the document has no SVG filter named {r}	el document no té cap filtre SVG anomenat {r}
+@msg	the document has no color swatches	el document no té cap mostra de color
+@msg	the document's swatches hold {_1} colors; the document reduction takes at most 255	les mostres del document contenen {_1} colors; la reducció del document admet com a màxim 255
+@msg	the file isn't valid SVG: {e}	el fitxer no és un SVG vàlid: {e}
+@msg	the file names no plate	el fitxer no esmenta cap placa
+@msg	the guide is hidden or locked	la guia està amagada o bloquejada
+@msg	the method needs an XML value	el mètode necessita un valor XML
+@msg	the parameters or body do not form one function	els paràmetres o el cos no formen una sola funció
+@msg	the pasted SVG filter {name} draws differently from the document's filter of that name, and no free name fits it	el filtre SVG enganxat {name} es dibuixa de manera diferent del filtre del document amb aquest nom, i no hi ha cap nom lliure que s’hi adapti
+@msg	the pen table holds more than 255 pens	la taula de plomes conté més de 255 plomes
+@msg	the plates can't be kept	les plaques no es poden conservar
+@msg	the position table does not match the instructions	la taula de posicions no coincideix amb les instruccions
+@msg	the prompt's text is longer than {MAX_PROMPT_BYTES} bytes	el text de la sol·licitud és més llarg de {MAX_PROMPT_BYTES} bytes
+@msg	the radix must be between 2 and 36	la base ha d’estar entre 2 i 36
+@msg	the selected art is nested more than {MAX_DEPTH} levels deep	l’art seleccionat està imbricat a més de {MAX_DEPTH} nivells de profunditat
+@msg	the selected art is too large to measure	l’art seleccionat és massa gran per mesurar-lo
+@msg	the selection has no outlines to weed around	la selecció no té contorns al voltant dels quals fer el buidatge
+@msg	the value bind was called on is not a function	el valor sobre el qual s’ha cridat bind no és una funció
+@msg	the value is not a valid XML name	el valor no és un nom XML vàlid
+@msg	the value is not an XML attribute name	el valor no és un nom d’atribut XML
+@msg	the value is not an XML name	el valor no és un nom XML
+@msg	the weeding lines cross the art's outlines too many times to measure; use fewer lines	les línies de buidatge creuen massa vegades els contorns de l’art per mesurar-ho; feu servir menys línies
+@msg	the weeding lines pass too close to too many outline segments to measure; use fewer lines or a smaller gap	les línies de buidatge passen massa a prop de massa segments de contorn per mesurar-ho; feu servir menys línies o un espai més petit
+@msg	the weeding lines would be more than {max_pieces} pieces	les línies de buidatge generarien més de {max_pieces} peces
+@msg	the {_1} plate lies outside the file	la placa {_1} queda fora del fitxer
+@msg	this warp's points can't be edited: use Reset with Mesh first	els punts d’aquesta deformació no es poden editar: primer feu servir Restableix amb malla
+@msg	toExponential() digits must be between 0 and 20	els dígits de toExponential() han d’estar entre 0 i 20
+@msg	toFixed() digits must be between 0 and 20	els dígits de toFixed() han d’estar entre 0 i 20
+@msg	toISOString is not a function	toISOString no és una funció
+@msg	toPrecision() argument must be between 1 and 21	l’argument de toPrecision() ha d’estar entre 1 i 21
+@msg	toSource: a getter cannot be written as source	toSource: un getter no es pot escriure com a codi font
+@msg	toSource: an array with properties besides its elements, a property that is not enumerable or another prototype cannot be written as source	toSource: una matriu amb propietats a part dels seus elements, una propietat no enumerable o un altre prototip no es pot escriure com a codi font
+@msg	toSource: an object with a property that is not enumerable, or whose prototype is not Object.prototype, cannot be written as source	toSource: un objecte amb una propietat no enumerable, o amb un prototip diferent d’Object.prototype, no es pot escriure com a codi font
+@msg	toSource: the source is too long	toSource: el codi font és massa llarg
+@msg	toSource: the value contains itself	toSource: el valor es conté a si mateix
+@msg	toSource: the value has too many entries	toSource: el valor té massa entrades
+@msg	toSource: the value is nested too deep	toSource: el valor està imbricat a massa profunditat
+@msg	toString is not a function	toString no és una funció
+@msg	too many quantifiers	massa quantificadors
+@msg	unknown dither `{d}` (diffusion, pattern, noise or none)	tramat desconegut `{d}` (diffusion, pattern, noise o none)
+@msg	unknown panel `{panel}`	panell desconegut `{panel}`
+@msg	unknown parameter `{key}`	paràmetre desconegut `{key}`
+@msg	unknown reduction `{reduction}` (selective, perceptual, adaptive, web, gray, blackWhite, uniform or document)	reducció desconeguda `{reduction}` (selective, perceptual, adaptive, web, gray, blackWhite, uniform o document)
+@msg	unmatched ')'	')' sense parella
+@msg	unterminated character class	classe de caràcters sense tancar
+@msg	unterminated group	grup sense tancar
+@msg	wordGap and lineGap need area type in the selection	wordGap i lineGap necessiten text d’àrea a la selecció
+@msg	xpath needs its variables as an object	xpath necessita les variables com a objecte
+@msg	xpath needs the expression as a string	xpath necessita l’expressió com a cadena
+@msg	{GRANT_NOT_REMOVED}, and its settings and cache can't be moved back from {_1} to {_2}: {e}	{GRANT_NOT_REMOVED}, i la seva configuració i memòria cau no es poden tornar a moure de {_1} a {_2}: {e}
+@msg	{_1} is not a folder: {e}	{_1} no és una carpeta: {e}
+@msg	{_1}: {_2} and {_3} are in the way	{_1}: {_2} i {_3} hi fan nosa
+@msg	{code}: {0}	{code}: {0}
+@msg	{dir}: {e}	{dir}: {e}
+@msg	{k}: a custom arrowhead's path needs an area to fill and at most {most} anchors and {most} subpaths, each anchor within {far} head units of its tip	{k}: el traçat d’una punta de fletxa personalitzada necessita una àrea per omplir i com a màxim {most} punts d’ancoratge i {most} subtraçats, cada punt a menys de {far} unitats de punta del seu extrem
+@msg	{k}: bad custom arrowhead path: {e}	{k}: traçat de punta de fletxa personalitzada no vàlid: {e}
+@msg	{k}: bad custom arrowhead: {e}	{k}: punta de fletxa personalitzada no vàlida: {e}
+@msg	{k}: custom must be a name	{k}: custom ha de ser un nom
+@msg	{path}: copy takes a DCS file only when its plates are inside it; relink to it where its plate files are	{path}: la còpia només accepta un fitxer DCS quan les seves plaques hi són dins; torneu a enllaçar-lo allà on hi ha els fitxers de les plaques
+@msg	{path}: larger than {_1} MB	{path}: més gran de {_1} MB
+@msg	{shown} is not an XPath 1.0 function	{shown} no és una funció d’XPath 1.0
+@msg	{v} names no layer or sublayer	{v} no esmenta cap capa ni subcapa
+@msg	{what} is not a function	{what} no és una funció
+@msg	{what} would print more than {MAX_COPIES_PER_SHEET} copies on a sheet: scale it up	{what} imprimiria més de {MAX_COPIES_PER_SHEET} còpies en un full: amplieu-lo
+@msg	{what} {i} out of range	{what} {i} fora de l’interval
+@msg	A profile supports one Revolve effect. Edit the existing effect's options instead.	Un perfil admet un sol efecte de Revolució. Editeu les opcions de l’efecte existent.
+@msg	Add Points at Crossings: a path went missing	Afegeix punts als encreuaments: ha desaparegut un traçat
+@msg	CSS options: {e}	Opcions de CSS: {e}
+@msg	CSV has a header but no data rows	El CSV té capçalera però cap fila de dades
+@msg	CSV holds NUL bytes: save it as UTF-8, or as UTF-16 with a byte-order mark	El CSV conté bytes NUL: deseu-lo com a UTF-8, o com a UTF-16 amb una marca d’ordre de bytes
+@msg	CSV is empty	El CSV és buit
+@msg	CSV is larger than {MAX_CSV_BYTES} bytes	El CSV és més gran de {MAX_CSV_BYTES} bytes
+@msg	CSV is not UTF-16	El CSV no és UTF-16
+@msg	CSV is not UTF-8	El CSV no és UTF-8
+@msg	CSV would be larger than {MAX_CSV_BYTES} bytes	El CSV superaria els {MAX_CSV_BYTES} bytes
+@msg	Choose original artwork, not a dimension's generated paths	Trieu l’art original, no els traçats generats d’una cota
+@msg	Contour: select paths or shapes	Contorn: seleccioneu traçats o formes
+@msg	Contour: the Offset Path effect is not available	Contorn: l’efecte Desplaça el traçat no està disponible
+@msg	Create needs fills, strokes or both	Crea necessita ompliments, traços o tots dos
+@msg	DXF options: {e}	Opcions de DXF: {e}
+@msg	DXF scale must be a positive number up to {_1}, not {scale}	L’escala DXF ha de ser un nombre positiu fins a {_1}, no {scale}
+@msg	DXF {field} `{s}`: {allowed}	DXF {field} `{s}`: {allowed}
+@msg	Dimension is locked or hidden	La cota està bloquejada o amagada
+@msg	Dimension mode does not match its source	El mode de cota no coincideix amb el seu origen
+@msg	Draw Inside needs exactly one selected path, compound path or text	Dibuixa a dins necessita exactament un traçat, traçat compost o text seleccionat
+@msg	EPS Save writes all artwork: use document.export for selected-only EPS	Desa com a EPS escriu tot l’art: feu servir document.export per a un EPS només amb la selecció
+@msg	EPS flattener: {e}	Aplanador d’EPS: {e}
+@msg	EPS options: {e}	Opcions d’EPS: {e}
+@msg	EPS {field} `{s}`: {allowed}	EPS {field} `{s}`: {allowed}
+@msg	Export for Screens writes png, png8, jpg, webp, gif, tiff, bmp, tga, psd, svg, svgz, pdf, eps, ai or lantern-vector	Exporta per a pantalles escriu png, png8, jpg, webp, gif, tiff, bmp, tga, psd, svg, svgz, pdf, eps, ai o lantern-vector
+@msg	Flare click coordinates must be finite numbers	Les coordenades del clic de la resplendor han de ser nombres finits
+@msg	HTML Text applies to object slices of type only	Text HTML només s’aplica als talls d’objecte de tipus text
+@msg	Identify Objects By is XML ID: the name must be a valid XML ID (start with a letter, underscore or colon; no spaces)	Identifica els objectes per és ID XML: el nom ha de ser un ID XML vàlid (comença amb una lletra, un guió baix o dos punts; sense espais)
+@msg	Image Trace failed: internal error: its thread stopped (please report this bug)	El traçat d’imatge ha fallat: error intern: el seu fil s’ha aturat (informeu d’aquest error)
+@msg	Image Trace failed: {e}	El traçat d’imatge ha fallat: {e}
+@msg	Image Trace finished, but its document was closed	El traçat d’imatge ha acabat, però el seu document s’ha tancat
+@msg	Image Trace finished, but the image or its settings changed meanwhile: trace it again	El traçat d’imatge ha acabat, però la imatge o la seva configuració ha canviat mentrestant: torneu a traçar-la
+@msg	Invalid dimension offset	Desplaçament de cota no vàlid
+@msg	Invalid point	Punt no vàlid
+@msg	Join: a subpath went missing	Uneix: ha desaparegut un subtraçat
+@msg	Lock Workspace is not available in Lantern Vector	Bloqueja l’espai de treball no està disponible a Lantern Vector
+@msg	Move Panel to New Window is not available: floating panels stay in the main window	Mou el panell a una finestra nova no està disponible: els panells flotants es queden a la finestra principal
+@msg	Offset Path: the path is too complex to offset	Desplaça el traçat: el traçat és massa complex per desplaçar-lo
+@msg	Offset Path: {e}	Desplaça el traçat: {e}
+@msg	PDF content is incomplete or exceeds the reader's limits; no document was imported	El contingut del PDF és incomplet o supera els límits del lector; no s’ha importat cap document
+@msg	PDF flattener: {e}	Aplanador de PDF: {e}
+@msg	PDF options: {e}	Opcions de PDF: {e}
+@msg	Recolor Artwork is no longer open	Recolora l’art ja no està obert
+@msg	SVG is not UTF-8, UTF-16 or ISO 8859-1	L’SVG no és UTF-8, UTF-16 ni ISO 8859-1
+@msg	Save writes one artboard: name one, or export several with document.export	Desa escriu un sol tauler: indiqueu-ne un, o exporteu-ne diversos amb document.export
+@msg	Select a dimension first	Seleccioneu primer una cota
+@msg	Select dimensions to update	Seleccioneu les cotes que cal actualitzar
+@msg	Select only dimensions	Seleccioneu només cotes
+@msg	Select two or more objects, or a group	Seleccioneu dos o més objectes, o un grup
+@msg	Shaper needs 1–64 source paths	Shaper necessita d’1 a 64 traçats d’origen
+@msg	Switch x/y is for scatter graphs	Intercanvia x/y és per a gràfics de dispersió
+@msg	Text options: {e}	Opcions de text: {e}
+@msg	`align` is start, center or end	`align` és start, center o end
+@msg	`anchors` must be an array of [subpath, anchor] pairs	`anchors` ha de ser una matriu de parells [subtraçat, punt d’ancoratge]
+@msg	`anchors` must list anchor indices (0, 1, 2…), not {k}	`anchors` ha de llistar índexs de punts d’ancoratge (0, 1, 2…), no {k}
+@msg	`anchors` must list anchor indices (0, 1, 2…), not {v}	`anchors` ha de llistar índexs de punts d’ancoratge (0, 1, 2…), no {v}
+@msg	`artboards` must be a list of artboard indices	`artboards` ha de ser una llista d’índexs de taulers
+@msg	`asset` is the asset id (see assets.list)	`asset` és l’identificador del recurs (vegeu assets.list)
+@msg	`at` must be a byte offset	`at` ha de ser un desplaçament en bytes
+@msg	`autoLeading` must be a number	`autoLeading` ha de ser un nombre
+@msg	`background` must be "", "matte" or #rrggbb	`background` ha de ser "", "matte" o #rrggbb
+@msg	`burasagari` must be "none", "standard" or "forced"	`burasagari` ha de ser "none", "standard" o "forced"
+@msg	`center` must be [x, y]	`center` ha de ser [x, y]
+@msg	`charAlign` must be "romanBaseline", "emBoxTop", "emBoxCenter", "emBoxBottom", "icfTop" or "icfBottom"	`charAlign` ha de ser "romanBaseline", "emBoxTop", "emBoxCenter", "emBoxBottom", "icfTop" o "icfBottom"
+@msg	`charDirection` must be "default", "leftToRight" or "rightToLeft"	`charDirection` ha de ser "default", "leftToRight" o "rightToLeft"
+@msg	`clearStroke` requires `stroke: false`, `ids: []` and no `stop`	`clearStroke` requereix `stroke: false`, `ids: []` i cap `stop`
+@msg	`clear` must be a list of type object ids, not {v}	`clear` ha de ser una llista d’identificadors d’objectes de text, no {v}
+@msg	`clear` must list type objects; {_1} is not one	`clear` ha de llistar objectes de text; {_1} no n’és cap
+@msg	`clear` must not list `id`	`clear` no ha de llistar `id`
+@msg	`color` needs a `rule` to make the theme from	`color` necessita una `rule` per crear-ne el tema
+@msg	`colors` is empty	`colors` és buit
+@msg	`columnType` is vertical, uniform, repeating or sliding	`columnType` és vertical, uniform, repeating o sliding
+@msg	`columns` must be a whole number 1..50	`columns` ha de ser un nombre enter d’1 a 50
+@msg	`commands` must not be empty	`commands` no pot ser buit
+@msg	`contents` goes with `to`	`contents` va amb `to`
+@msg	`corners` must be sharp, round or square, not `{other}`	`corners` ha de ser sharp, round o square, no `{other}`
+@msg	`corners` must list anchor indices (0, 1, 2…), not {v}	`corners` ha de llistar índexs de punts d’ancoratge (0, 1, 2…), no {v}
+@msg	`count` must be a whole number from 1 to 100	`count` ha de ser un nombre enter d’1 a 100
+@msg	`dataBase64` is larger than the module limit	`dataBase64` supera el límit del mòdul
+@msg	`dataBase64` is not valid base64	`dataBase64` no és base64 vàlid
+@msg	`defaultsOnly` cannot be combined with `ids`, `reverse` or `append`	`defaultsOnly` no es pot combinar amb `ids`, `reverse` o `append`
+@msg	`defaultsOnly` cannot be combined with `ids`, `id` or `item`	`defaultsOnly` no es pot combinar amb `ids`, `id` o `item`
+@msg	`defaultsOnly` cannot be combined with `brush`	`defaultsOnly` no es pot combinar amb `brush`
+@msg	`depth` and `childLimit` slice the summary: pass `summary: true`	`depth` i `childLimit` retallen el resum: passeu `summary: true`
+@msg	`design` is a design name, or null for plain columns	`design` és un nom de disseny, o null per a columnes senzilles
+@msg	`design` is a design name, or null for the default marker	`design` és un nom de disseny, o null per al marcador predeterminat
+@msg	`destinationFolder` is required when destination is `folder`	`destinationFolder` és obligatori quan destination és `folder`
+@msg	`destination` must be `none`, `saveAndClose` or `folder`	`destination` ha de ser `none`, `saveAndClose` o `folder`
+@msg	`diameter` must be from 0.1 to 2500 pt	`diameter` ha de ser de 0.1 a 2500 pt
+@msg	`digits` must be one of {_1}	`digits` ha de ser un de {_1}
+@msg	`dimImages` is a percentage or false	`dimImages` és un percentatge o false
+@msg	`direction` must be "auto", "leftToRight" or "rightToLeft"	`direction` ha de ser "auto", "leftToRight" o "rightToLeft"
+@msg	`each` is the value one design stands for, more than 0	`each` és el valor que representa un disseny, més gran que 0
+@msg	`end` must be "start" or "end"	`end` ha de ser "start" o "end"
+@msg	`ends` applies to joining exactly two paths	`ends` s’aplica a la unió d’exactament dos traçats
+@msg	`event` must be one of {_1}	`event` ha de ser un de {_1}
+@msg	`every` must be "all", "odd" or "even", not {v}	`every` ha de ser "all", "odd" o "even", no {v}
+@msg	`expand` must be true or false	`expand` ha de ser true o false
+@msg	`files` must be 1 to 1000 paths of font files the last text.findFontFiles search found	`files` ha de tenir d’1 a 1000 camins de fitxers de tipus de lletra que ha trobat la darrera cerca de text.findFontFiles
+@msg	`folder` must be an absolute folder path	`folder` ha de ser un camí de carpeta absolut
+@msg	`format` must be a string	`format` ha de ser una cadena
+@msg	`format` must be one of {_1}	`format` ha de ser un de {_1}
+@msg	`fractions` is chop or scale	`fractions` és chop o scale
+@msg	`from` and `to` must differ	`from` i `to` han de ser diferents
+@msg	`from` has an empty frame	`from` té un marc buit
+@msg	`from` must be a non-negative integer	`from` ha de ser un nombre enter no negatiu
+@msg	`from` must be area type or type on a path	`from` ha de ser text d’àrea o text sobre un traçat
+@msg	`gid` must be a glyph id, not {v}	`gid` ha de ser un identificador de glif, no {v}
+@msg	`glyphAlternate` belongs to one character, not to a character style (text.setGlyphAlternate sets it)	`glyphAlternate` pertany a un sol caràcter, no a un estil de caràcter (text.setGlyphAlternate l’estableix)
+@msg	`guide` must be a guide index (guide.list)	`guide` ha de ser un índex de guia (guide.list)
+@msg	`hAlign` must be default, left, center or right	`hAlign` ha de ser default, left, center o right
+@msg	`id` must be a node id	`id` ha de ser un identificador de node
+@msg	`id` must be an object id, not {v}	`id` ha de ser un identificador d’objecte, no {v}
+@msg	`ids` must name Objects on Path groups or objects in them	`ids` ha d’esmentar grups Objectes sobre traçat o objectes que hi hagi dins
+@msg	`ids` takes at most {MAX_INSPECT_IDS} ids	`ids` admet com a màxim {MAX_INSPECT_IDS} identificadors
+@msg	`imageMap` must be none, rectangle or polygon	`imageMap` ha de ser none, rectangle o polygon
+@msg	`includeArtboardFill` must be true or false	`includeArtboardFill` ha de ser true o false
+@msg	`includeSubdirs` must be true or false	`includeSubdirs` ha de ser true o false
+@msg	`index` must be a point index	`index` ha de ser un índex de punt
+@msg	`index` must be a whole number or null	`index` ha de ser un nombre enter o null
+@msg	`indices` must be a non-empty array of item indices	`indices` ha de ser una matriu no buida d’índexs d’elements
+@msg	`items` is empty	`items` és buit
+@msg	`items` must be a list of {{id, anchors?}}, not {v}	`items` ha de ser una llista de {{id, anchors?}}, no {v}
+@msg	`items` must be an array of {{id, corners?}}, not {v}	`items` ha de ser una matriu de {{id, corners?}}, no {v}
+@msg	`kashida` must be "none", "short", "medium", "long" or "stylistic"	`kashida` ha de ser "none", "short", "medium", "long" o "stylistic"
+@msg	`kind` is one of {_1}	`kind` és un de {_1}
+@msg	`kind` must be "round", "invertedRound" or "chamfer", not {v}	`kind` ha de ser "round", "invertedRound" o "chamfer", no {v}
+@msg	`kind` must be `text`, `visibility`, `image` or `graph`	`kind` ha de ser `text`, `visibility`, `image` o `graph`
+@msg	`kind` must be a string	`kind` ha de ser una cadena
+@msg	`kind` must be image, noImage or htmlText	`kind` ha de ser image, noImage o htmlText
+@msg	`kinsoku` must be "none", "hard" or "soft"	`kinsoku` ha de ser "none", "hard" o "soft"
+@msg	`label` must be a non-empty name of at most 200 characters	`label` ha de ser un nom no buit de com a màxim 200 caràcters
+@msg	`language` must be a language name or tag, such as "Turkish" or "tr"	`language` ha de ser un nom o una etiqueta d’idioma, com ara "Turkish" o "tr"
+@msg	`leadingModel` must be "romanBaseline" or "emBoxTop"	`leadingModel` ha de ser "romanBaseline" o "emBoxTop"
+@msg	`leading` must be from 0.1 to 5000, or null for Auto	`leading` ha de ser de 0.1 a 5000, o null per a Automàtic
+@msg	`length` must be a number of at most 1000000 pt either way	`length` ha de ser un nombre de com a màxim 1000000 pt en qualsevol sentit
+@msg	`line` must be true or false	`line` ha de ser true o false
+@msg	`minAngle` ({min_angle}°) can't be more than `maxAngle` ({max_angle}°)	`minAngle` ({min_angle}°) no pot ser més gran que `maxAngle` ({max_angle}°)
+@msg	`mode` must be "handles", "straight" or "smooth"	`mode` ha de ser "handles", "straight" o "smooth"
+@msg	`mode` must be "straight", "bezier" or "arc"	`mode` ha de ser "straight", "bezier" o "arc"
+@msg	`mode` must be one of {_1}	`mode` ha de ser un de {_1}
+@msg	`mojikumi` must be "none", "yakumonoHankaku", "gyomatsuYakumonoHankaku", "gyomatsuYakumonoZenkaku", "yakumonoZenkaku" or "lineEndHalf"	`mojikumi` ha de ser "none", "yakumonoHankaku", "gyomatsuYakumonoHankaku", "gyomatsuYakumonoZenkaku", "yakumonoZenkaku" o "lineEndHalf"
+@msg	`names` is a list of preset names	`names` és una llista de noms de preajustos
+@msg	`names` lists preset names	`names` llista noms de preajustos
+@msg	`names` must be a list of names	`names` ha de ser una llista de noms
+@msg	`names` must be a list of swatch names	`names` ha de ser una llista de noms de mostres
+@msg	`names` must be an array of style names	`names` ha de ser una matriu de noms d’estils
+@msg	`new` is a design name, or true	`new` és un nom de disseny, o true
+@msg	`path` must be a folder	`path` ha de ser una carpeta
+@msg	`path` must be a path object	`path` ha de ser un objecte traçat
+@msg	`pivot` must be a whole number from 0 to 8	`pivot` ha de ser un nombre enter de 0 a 8
+@msg	`points` must be a list of [x, y] points	`points` ha de ser una llista de punts [x, y]
+@msg	`points` must be a list of point indexes	`points` ha de ser una llista d’índexs de punts
+@msg	`points` must be an array of point indices	`points` ha de ser una matriu d’índexs de punts
+@msg	`points` must be point indexes	`points` ha de ser índexs de punts
+@msg	`port` must be "in" or "out"	`port` ha de ser "in" o "out"
+@msg	`position` is above or below	`position` és above o below
+@msg	`preset` must be a string	`preset` ha de ser una cadena
+@msg	`ratio` must be from 0.1 to 0.5	`ratio` ha de ser de 0.1 a 0.5
+@msg	`rect` must be [x, y, width, height] with a positive size	`rect` ha de ser [x, y, amplada, alçada] amb una mida positiva
+@msg	`relation` must be overlap, inside or outside	`relation` ha de ser overlap, inside o outside
+@msg	`reversed` must be true or false	`reversed` ha de ser true o false
+@msg	`rotate` must be a finite number	`rotate` ha de ser un nombre finit
+@msg	`rule` must be nonZero or evenOdd	`rule` ha de ser nonZero o evenOdd
+@msg	`scale` must be a number in (0, 100]	`scale` ha de ser un nombre a (0, 100]
+@msg	`scope` must be "selection" or "document", not {other}	`scope` ha de ser "selection" o "document", no {other}
+@msg	`script` must be a string	`script` ha de ser una cadena
+@msg	`seriesIndexes` is a non-empty list of series indexes	`seriesIndexes` és una llista no buida d’índexs de sèries
+@msg	`seriesIndexes` needs a `type` or a `valueAxis`	`seriesIndexes` necessita un `type` o un `valueAxis`
+@msg	`shift` must be a number of points	`shift` ha de ser un nombre de punts
+@msg	`showCenter` must be true or false	`showCenter` ha de ser true o false
+@msg	`singleWordJustification` must be "fullJustify", "alignLeft", "alignCenter" or "alignRight"	`singleWordJustification` ha de ser "fullJustify", "alignLeft", "alignCenter" o "alignRight"
+@msg	`size` is a percentage of the base text's size, 1 to 100	`size` és un percentatge de la mida del text base, d’1 a 100
+@msg	`source` and `target` are the same object	`source` i `target` són el mateix objecte
+@msg	`source` must be `folder` or `datasets`	`source` ha de ser `folder` o `datasets`
+@msg	`spacing` must be a number	`spacing` ha de ser un nombre
+@msg	`spacing` must be a number of points, 0 or more, or "auto"	`spacing` ha de ser un nombre de punts, 0 o més, o "auto"
+@msg	`start` must be a finite number	`start` ha de ser un nombre finit
+@msg	`starts` must be an array of anchor indices (or nulls)	`starts` ha de ser una matriu d’índexs de punts d’ancoratge (o nuls)
+@msg	`status` must be linked, embedded, missing or modified, or a list of them	`status` ha de ser linked, embedded, missing o modified, o una llista d’aquests valors
+@msg	`stop` must be a stop index	`stop` ha de ser un índex de parada
+@msg	`story` styles the whole story: give no `start` or `end`	`story` dona estil a tota la història: no indiqueu `start` ni `end`
+@msg	`story` takes the whole story: give no `start` or `end`	`story` pren tota la història: no indiqueu `start` ni `end`
+@msg	`strokeMode` applies to strokes (stroke: true)	`strokeMode` s’aplica als traços (stroke: true)
+@msg	`style` must be roman or japanese	`style` ha de ser roman o japanese
+@msg	`subpaths` must be two integer indices	`subpaths` ha de ser dos índexs enters
+@msg	`symbol` must be a symbol name	`symbol` ha de ser un nom de símbol
+@msg	`target` must be "object" or "contents", not {v}	`target` ha de ser "object" o "contents", no {v}
+@msg	`tint` applies to global and spot colours	`tint` s’aplica als colors globals i plans
+@msg	`tint` goes with a global or spot `swatch`	`tint` va amb una `swatch` global o plana
+@msg	`tint` must be a number (%)	`tint` ha de ser un nombre (%)
+@msg	`tint` needs a global or spot colour	`tint` necessita un color global o pla
+@msg	`to` is already threaded	`to` ja està encadenat
+@msg	`to` is the design's new name	`to` és el nou nom del disseny
+@msg	`to` must be [x, y]	`to` ha de ser [x, y]
+@msg	`to` must be a closed path, area type or type on a path other than `from`	`to` ha de ser un traçat tancat, text d’àrea o text sobre un traçat diferent de `from`
+@msg	`to` must be a whole number	`to` ha de ser un nombre enter
+@msg	`to` takes the rows of one object's stack, not aligned rows	`to` pren les files de la pila d’un objecte, no files alineades
+@msg	`useLab` must be true or false	`useLab` ha de ser true o false
+@msg	`vAlign` must be default, top, middle, baseline or bottom	`vAlign` ha de ser default, top, middle, baseline o bottom
+@msg	`values` must be a list	`values` ha de ser una llista
+@msg	`values` must be an object	`values` ha de ser un objecte
+@msg	`values` must name hex, rgb, cmyk, lab or gray	`values` ha d’esmentar hex, rgb, cmyk, lab o gray
+@msg	`values` names a kind twice	`values` esmenta un tipus dues vegades
+@msg	`{_1}` can't be edited or removed	`{_1}` no es pot editar ni eliminar
+@msg	`{_1}` is built in and always listed	`{_1}` és integrat i sempre apareix a la llista
+@msg	`{_1}` is not a font file the last text.findFontFiles search found	`{_1}` no és un fitxer de tipus de lletra que hagi trobat la darrera cerca de text.findFontFiles
+@msg	`{_1}` would be overwritten by the package: choose a different folder or name	`{_1}` seria sobreescrit pel paquet: trieu una carpeta o un nom diferent
+@msg	`{file}` has no art to place	`{file}` no té art per col·locar
+@msg	`{file}` is over {_1} MB	`{file}` supera els {_1} MB
+@msg	`{f}` belongs to a Lantern Vector that is running	`{f}` pertany a un Lantern Vector que s’està executant
+@msg	`{f}` is the copy of a document open now	`{f}` és la còpia d’un document obert ara
+@msg	`{id}` is no writable format (see document.formats)	`{id}` no és un format d’escriptura (vegeu document.formats)
+@msg	`{id}` isn't a loaded library	`{id}` no és una biblioteca carregada
+@msg	`{key}` has no colours	`{key}` no té colors
+@msg	`{key}` is a design name	`{key}` és un nom de disseny
+@msg	`{key}` is a design name or a list of them	`{key}` és un nom de disseny o una llista de noms
+@msg	`{key}` is longer than {MAX_NAME} characters	`{key}` supera els {MAX_NAME} caràcters
+@msg	`{key}` is out of range	`{key}` és fora de l’interval
+@msg	`{key}` must be [min, desired, max] or {{min?, desired?, max?}}, in percent	`{key}` ha de ser [min, desired, max] o {{min?, desired?, max?}}, en percentatge
+@msg	`{key}` must be a non-negative integer	`{key}` ha de ser un enter no negatiu
+@msg	`{key}` must be a number {_1}..{_2}	`{key}` ha de ser un nombre de {_1} a {_2}
+@msg	`{key}` must be a whole number of at least 0, not {n}	`{key}` ha de ser un nombre enter de 0 o més, no {n}
+@msg	`{key}` must be an appearance item index (paint order) or null	`{key}` ha de ser un índex d’element d’aparença (ordre de pintat) o null
+@msg	`{key}` must be an array of asset ids (see assets.list)	`{key}` ha de ser una matriu d’identificadors de recurs (vegeu assets.list)
+@msg	`{key}` must be from 0 to 180 degrees, not {a}	`{key}` ha d’estar entre 0 i 180 graus, no {a}
+@msg	`{key}` must be from {_1} to {shift_max}	`{key}` ha d’estar entre {_1} i {shift_max}
+@msg	`{key}`: not a colour: {v}	`{key}`: no és un color: {v}
+@msg	`{k}.family` is required	`{k}.family` és obligatori
+@msg	`{k}` is a number 0..1	`{k}` és un nombre de 0 a 1
+@msg	`{k}` is true or false	`{k}` és true o false
+@msg	`{k}` must be a byte offset	`{k}` ha de ser un desplaçament en bytes
+@msg	`{k}` must be a number	`{k}` ha de ser un nombre
+@msg	`{k}` must be a number of points	`{k}` ha de ser un nombre de punts
+@msg	`{k}` must be a string	`{k}` ha de ser una cadena
+@msg	`{k}` must be a whole number	`{k}` ha de ser un nombre enter
+@msg	`{k}` must be from {lo} to {hi} for {key}	`{k}` ha d’estar entre {lo} i {hi} per a {key}
+@msg	`{k}` must be {what}, not {v}	`{k}` ha de ser {what}, no {v}
+@msg	`{l}` isn't a global or spot colour	`{l}` no és un color global ni una tinta plana
+@msg	`{m}` isn't a bitmap: use clipboard.importSvg, importPdf or importText	`{m}` no és un mapa de bits: feu servir clipboard.importSvg, importPdf o importText
+@msg	`{name}` can't be deleted	`{name}` no es pot suprimir
+@msg	`{name}` can't be duplicated	`{name}` no es pot duplicar
+@msg	`{name}` can't be edited	`{name}` no es pot editar
+@msg	`{name}` can't be edited this way	`{name}` no es pot editar d’aquesta manera
+@msg	`{name}` can't be renamed	`{name}` no es pot reanomenar
+@msg	`{name}` can't name a folder	`{name}` no pot ser el nom d’una carpeta
+@msg	`{name}` has no art to place	`{name}` no té cap art per col·locar
+@msg	`{name}` has no text to place	`{name}` no té cap text per col·locar
+@msg	`{name}` in the Word document is not UTF-8 or UTF-16 text	`{name}` del document de Word no és text UTF-8 ni UTF-16
+@msg	`{name}` in the Word document is not well-formed XML: {e}	`{name}` del document de Word no és XML ben format: {e}
+@msg	`{name}` in the Word document nests elements more than {MAX_NESTING} deep	`{name}` del document de Word imbrica elements a més de {MAX_NESTING} nivells
+@msg	`{name}` is a built-in preset and is read-only: save it under another name	`{name}` és un preajust integrat i és només de lectura: deseu-lo amb un altre nom
+@msg	`{name}` is a built-in preset: save under another name	`{name}` és un preajust integrat: deseu-lo amb un altre nom
+@msg	`{name}` is a built-in profile and stays	`{name}` és un perfil integrat i es manté
+@msg	`{name}` is a tint of `{base}`: edit `{base}` (a tint swatch only takes a new name)	`{name}` és un to de `{base}`: editeu `{base}` (una mostra de to només accepta un nom nou)
+@msg	`{name}` is a working space: choose another with edit.colorSettings first	`{name}` és un espai de treball: trieu-ne un altre amb edit.colorSettings primer
+@msg	`{name}` is built in and stays	`{name}` és integrat i es manté
+@msg	`{name}` takes a paint of its own kind (colour, gradient or pattern)	`{name}` accepta un pintat del seu mateix tipus (color, degradat o patró)
+@msg	`{n}` can't be deleted	`{n}` no es pot suprimir
+@msg	`{n}` can't be merged	`{n}` no es pot combinar
+@msg	`{n}` can't be moved	`{n}` no es pot moure
+@msg	`{n}` is not a colour swatch	`{n}` no és una mostra de color
+@msg	`{n}` isn't a solid colour	`{n}` no és un color pla
+@msg	`{n}`: colour groups hold solid colours only	`{n}`: els grups de colors només contenen colors plans
+@msg	`{other}` doesn't trace an image	`{other}` no traça cap imatge
+@msg	`{s}`: the step's references copy in more than {_1} MB of values	`{s}`: les referències del pas copien més de {_1} MB de valors
+@msg	`{tag}` is not an axis tag: a tag is four characters, such as "wght"	`{tag}` no és una etiqueta d’eix: una etiqueta té quatre caràcters, com ara "wght"
+@msg	`{to}` is empty or already used	`{to}` és buit o ja s’utilitza
+@msg	`{what}` is longer than {MAX_TEXT} bytes	`{what}` supera els {MAX_TEXT} bytes
+@msg	`{what}` must be text	`{what}` ha de ser text
+@msg	a DXF drawing has one origin: pass useArtboards: true for one drawing per artboard	un dibuix DXF té un sol origen: passeu useArtboards: true per obtenir un dibuix per tauler
+@msg	a PDF presets file with over {_1} presets	un fitxer de preajustos PDF amb més de {_1} preajustos
+@msg	a batch preview cannot switch documents	una previsualització per lots no pot canviar de document
+@msg	a brush named `{nn}` exists	ja existeix un pinzell anomenat `{nn}`
+@msg	a container of the listed objects is gone	ha desaparegut un contenidor dels objectes llistats
+@msg	a content stream can't be read	no es pot llegir un flux de contingut
+@msg	a content stream isn't a stream	un flux de contingut no és un flux
+@msg	a design holds at most {_1} objects	un disseny conté com a màxim {_1} objectes
+@msg	a design needs a name	un disseny necessita un nom
+@msg	a dictionary grew too large	un diccionari ha crescut massa
+@msg	a document keeps at most {_1} graph designs	un document conserva com a màxim {_1} dissenys de gràfic
+@msg	a document keeps at most {_1} saved selections	un document conserva com a màxim {_1} seleccions desades
+@msg	a document keeps at most {_1} views	un document conserva com a màxim {_1} vistes
+@msg	a document links at most {MAX_SVG_SCRIPTS} JavaScript files	un document enllaça com a màxim {MAX_SVG_SCRIPTS} fitxers JavaScript
+@msg	a feConvolveMatrix filter's order is {x}×{y}, which overflows the kernel-size multiply usvg makes	l’ordre d’un filtre feConvolveMatrix és {x}×{y}, cosa que desborda la multiplicació de la mida del nucli que fa usvg
+@msg	a gradient preset is already called {n}	ja hi ha un preajust de degradat anomenat {n}
+@msg	a graph has at most {_1} series, so it transposes with at most that many categories	un gràfic té com a màxim {_1} sèries, de manera que es transposa amb com a màxim aquest nombre de categories
+@msg	a layer can't be merged into its own sublayer	una capa no es pot combinar amb la seva pròpia subcapa
+@msg	a layer's form box isn't an array	el quadre de forma d’una capa no és una matriu
+@msg	a layer's form can't be read	no es pot llegir la forma d’una capa
+@msg	a layer's form has no box	la forma d’una capa no té quadre
+@msg	a layer's form has no dictionary	la forma d’una capa no té diccionari
+@msg	a legend draws at most {MAX_CHIPS} swatches	una llegenda dibuixa com a màxim {MAX_CHIPS} mostres
+@msg	a name names one asset: give multiple: false, or one object	un nom designa un sol recurs: indiqueu multiple: false, o un sol objecte
+@msg	a page can't be read	no es pot llegir una pàgina
+@msg	a page object is used by something else	un objecte de pàgina l’utilitza una altra cosa
+@msg	a page thumbnail must be RGB pixels, 1 to {THUMBNAIL_SIZE} a side (got {w} × {h})	una miniatura de pàgina ha de ser de píxels RGB, d’1 a {THUMBNAIL_SIZE} per costat (rebut {w} × {h})
+@msg	a pattern layer doesn't end what it starts	una capa de patró no acaba el que comença
+@msg	a pattern layer's colors hold something else	els colors d’una capa de patró contenen una altra cosa
+@msg	a pattern named `{n}` exists	ja existeix un patró anomenat `{n}`
+@msg	a plug-in with id {_1} is already installed	ja hi ha instal·lat un complement amb l’identificador {_1}
+@msg	a preset named `{n}` exists	ja existeix un preajust anomenat `{n}`
+@msg	a print presets file with over {_1} presets	un fitxer de preajustos d’impressió amb més de {_1} preajustos
+@msg	a profile is already called {n}	ja hi ha un perfil anomenat {n}
+@msg	a row can't go into itself	una fila no pot anar dins d’ella mateixa
+@msg	a series goes on the left or the right value axis	una sèrie va a l’eix de valors esquerre o dret
+@msg	a start must be an anchor index ≥ 0 or null	un inici ha de ser un índex d’ancoratge ≥ 0 o null
+@msg	a style named `{name}` already exists	ja existeix un estil anomenat `{name}`
+@msg	a style named `{to}` already exists	ja existeix un estil anomenat `{to}`
+@msg	a swatch needs a colour, gradient or pattern	una mostra necessita un color, un degradat o un patró
+@msg	a symbol named `{n}` already exists	ja existeix un símbol anomenat `{n}`
+@msg	a theme has 1 to {THEME_SIZE} colours	un tema té d’1 a {THEME_SIZE} colors
+@msg	a theme is already called {name} (replace: "{name}" overwrites it)	ja hi ha un tema anomenat {name} (replace: "{name}" el sobreescriu)
+@msg	a view named `{_1}` exists	ja existeix una vista anomenada `{_1}`
+@msg	a view named `{name}` exists	ja existeix una vista anomenada `{name}`
+@msg	a {_1} series can't go in a {_2} graph	una sèrie {_1} no pot anar en un gràfic {_2}
+@msg	aiVersion {v}: "pdf" (PDF-compatible, the default) or "7" (legacy .ai, version 7)	aiVersion {v}: "pdf" (compatible amb PDF, el valor predeterminat) o "7" (.ai antic, versió 7)
+@msg	already editing an opacity mask	ja s’està editant una màscara d’opacitat
+@msg	already editing another object's opacity mask	ja s’està editant la màscara d’opacitat d’un altre objecte
+@msg	already in pattern editing mode	ja sou en el mode d’edició de patrons
+@msg	an artboard is listed twice	un tauler està llistat dues vegades
+@msg	an empty artboard has no width or height to scale to	un tauler buit no té amplada ni alçada per escalar
+@msg	an image is too large for DXF and was left out	una imatge és massa gran per al DXF i s’ha omès
+@msg	an image of {_1} MB, at most {_2} MB	una imatge de {_1} MB, com a màxim {_2} MB
+@msg	an image of {declared_w} × {declared_h} pixels is too large to draw	una imatge de {declared_w} × {declared_h} píxels és massa gran per dibuixar-la
+@msg	an image of {width} × {height} pixels is too large to draw	una imatge de {width} × {height} píxels és massa gran per dibuixar-la
+@msg	an index must be a whole number	un índex ha de ser un nombre enter
+@msg	an inline graphic has no glyphs	un gràfic en línia no té glifs
+@msg	an invisible text form can't be read	no es pot llegir una forma de text invisible
+@msg	an object is missing	falta un objecte
+@msg	an object's header is missing	falta la capçalera d’un objecte
+@msg	an overprinting form can't be read	no es pot llegir una forma de sobreimpressió
+@msg	an unread object has no readable bounds	un objecte no llegit no té uns límits llegibles
+@msg	an unread object holds a frame of threaded type	un objecte no llegit conté un marc de text enllaçat
+@msg	an unread object is missing from its layer	falta a la seva capa un objecte no llegit
+@msg	anchor `smooth` must be true or false	`smooth` de l’ancoratge ha de ser true o false
+@msg	anchor `{key}` must be [x, y]	`{key}` de l’ancoratge ha de ser [x, y]
+@msg	anchor `{key}` must be a number	`{key}` de l’ancoratge ha de ser un nombre
+@msg	angles must be a list as long as pins (degrees or null)	angles ha de ser una llista tan llarga com pins (graus o null)
+@msg	appearance must be flat|center|edge	appearance ha de ser flat|center|edge
+@msg	apply is "fill" or "stroke", not `{other}`	apply és "fill" o "stroke", no `{other}`
+@msg	area must be a closed polygon of 3 to 100000 [x, y] points	area ha de ser un polígon tancat de 3 a 100000 punts [x, y]
+@msg	area type needs a path that encloses an area	el text d’àrea necessita un traçat que delimiti una àrea
+@msg	area type {_1} is named twice	el text d’àrea {_1} s’anomena dues vegades
+@msg	arrowAlign must be extend|tip, got {o}	arrowAlign ha de ser extend|tip, s’ha rebut {o}
+@msg	arrowScale must be [start, end]	arrowScale ha de ser [start, end]
+@msg	artboard is a 0-based index	artboard és un índex que comença a 0
+@msg	artboard must be a 0-based index	artboard ha de ser un índex que comenci a 0
+@msg	artboard {i} doesn't print	el tauler {i} no s’imprimeix
+@msg	artboardLayout.columns must be 1 or more	artboardLayout.columns ha de ser 1 o més
+@msg	artboardLayout.layout must be gridByRow, gridByColumn, row or column	artboardLayout.layout ha de ser gridByRow, gridByColumn, row o column
+@msg	artboardLayout.rightToLeft must be true or false	artboardLayout.rightToLeft ha de ser true o false
+@msg	artboardLayout.spacing must be 0–{MAX_SPACING} pt	artboardLayout.spacing ha d’estar entre 0 i {MAX_SPACING} pt
+@msg	artboards must be a non-empty list	artboards ha de ser una llista no buida
+@msg	artboards must be a number	artboards ha de ser un nombre
+@msg	asset `{_1}` has no art to export	el recurs `{_1}` no té cap art per exportar
+@msg	at most {MAX_KEYWORDS} keywords	com a màxim {MAX_KEYWORDS} paraules clau
+@msg	at most {MAX_MATCHES} matches are kept	es conserven com a màxim {MAX_MATCHES} coincidències
+@msg	at most {MAX_POINTS} points	com a màxim {MAX_POINTS} punts
+@msg	at most {MAX_QUEUE} files	com a màxim {MAX_QUEUE} fitxers
+@msg	at must be [x, y]	at ha de ser [x, y]
+@msg	at/rect lie outside the canvas	at/rect queden fora del llenç
+@msg	attribute must be size|leading|tracking|kerning|baselineShift	attribute ha de ser size|leading|tracking|kerning|baselineShift
+@msg	attrs must be an object	attrs ha de ser un objecte
+@msg	automation path rejected: the folder's name isn't valid text	camí d’automatització rebutjat: el nom de la carpeta no és text vàlid
+@msg	automation path rejected: {_1} isn't valid text	camí d’automatització rebutjat: {_1} no és text vàlid
+@msg	automation path rejected: {why}: {path}	camí d’automatització rebutjat: {why}: {path}
+@msg	axis must be "vertical", "horizontal" or an angle in degrees, not `{given}`	axis ha de ser "vertical", "horizontal" o un angle en graus, no `{given}`
+@msg	backgroundContents must be transparent or white	backgroundContents ha de ser transparent o white
+@msg	bad AES key	clau AES incorrecta
+@msg	bad `runs`: {e}	`runs` incorrecte: {e}
+@msg	bad arrowScale	arrowScale incorrecte
+@msg	bad base64	base64 incorrecte
+@msg	bad color {c}	color {c} incorrecte
+@msg	bad colour	color incorrecte
+@msg	bad colour in `colors`	color incorrecte a `colors`
+@msg	bad colour {v}	color {v} incorrecte
+@msg	bad colour {v} in groupColors	color {v} incorrecte a groupColors
+@msg	bad cross-reference entry	entrada de referència creuada incorrecta
+@msg	bad cross-reference table	taula de referències creuades incorrecta
+@msg	bad current colour {v}	color actual {v} incorrecte
+@msg	bad dataBase64	dataBase64 incorrecte
+@msg	bad edit	edició incorrecta
+@msg	bad fill {v}	emplenament {v} incorrecte
+@msg	bad fit: {e}	ajust incorrecte: {e}
+@msg	bad model {other} (keep, new or document)	model {other} incorrecte (keep, new o document)
+@msg	bad new colour {v}	color nou {v} incorrecte
+@msg	bad object	objecte incorrecte
+@msg	bad object number	número d’objecte incorrecte
+@msg	bad offset	desplaçament incorrecte
+@msg	bad path data: {e}	dades de traçat incorrectes: {e}
+@msg	bad point {v}: expected [x, y] or [x, y, pressure]	punt {v} incorrecte: s’esperava [x, y] o [x, y, pressure]
+@msg	bad reference	referència incorrecta
+@msg	bad trailer size	mida del tràiler incorrecta
+@msg	bad {k} colour	color {k} incorrecte
+@msg	batches cannot nest	els lots no es poden imbricar
+@msg	bind something to a variable first	primer lligueu alguna cosa a una variable
+@msg	bleed must be 0–{MAX_BLEED} pt: a number, [top, bottom, left, right] or {{top, bottom, left, right}}	bleed ha d’estar entre 0 i {MAX_BLEED} pt: un nombre, [top, bottom, left, right] o {{top, bottom, left, right}}
+@msg	brush must be a name or null	brush ha de ser un nom o null
+@msg	by must be a number	by ha de ser un nombre
+@msg	can't add page thumbnails: {why}	no es poden afegir miniatures de pàgina: {why}
+@msg	can't add the editing data for other apps: {why}	no es poden afegir les dades d’edició per a altres aplicacions: {why}
+@msg	can't edit the written PDF: {why}	no es pot editar el PDF escrit: {why}
+@msg	can't encrypt the PDF: {why}	no es pot xifrar el PDF: {why}
+@msg	can't linearise the PDF: {why}	no es pot linealitzar el PDF: {why}
+@msg	can't open `{_1}`: {_2}	no es pot obrir `{_1}`: {_2}
+@msg	can't open `{_1}`: {e}	no es pot obrir `{_1}`: {e}
+@msg	can't open `{name}`: not a format Lantern Vector reads (see document.formats)	no es pot obrir `{name}`: no és un format que el Lantern Vector llegeixi (vegeu document.formats)
+@msg	can't place `{name}`: not a format Lantern Vector reads (see document.formats)	no es pot col·locar `{name}`: no és un format que el Lantern Vector llegeixi (vegeu document.formats)
+@msg	can't read back the written PDF: {e}	no es pot tornar a llegir el PDF escrit: {e}
+@msg	can't read this Word document: {why}	no es pot llegir aquest document de Word: {why}
+@msg	can't write .{e} images: use .png, .jpg, .gif, .webp, .tif or .bmp	no es poden escriure imatges .{e}: feu servir .png, .jpg, .gif, .webp, .tif o .bmp
+@msg	can't write PDF layers, overprint or invisible text: {why}	no es poden escriure capes de PDF, sobreimpressió ni text invisible: {why}
+@msg	can't write the file's copyright: {why}	no es pot escriure el copyright del fitxer: {why}
+@msg	can't write the file's modification date: {why}	no es pot escriure la data de modificació del fitxer: {why}
+@msg	can't write the pages' user units: {why}	no es poden escriure les unitats d’usuari de les pàgines: {why}
+@msg	cannot distort a zero-size or non-finite bounding box	no es pot distorsionar un quadre delimitador de mida zero o no finita
+@msg	cannot move an object into itself	no es pot moure un objecte dins d’ell mateix
+@msg	case must be upper|lower|title|sentence	case ha de ser upper|lower|title|sentence
+@msg	category `{c}`: one of {_1}	categoria `{c}`: una de {_1}
+@msg	center must be [x, y]	center ha de ser [x, y]
+@msg	choose at least one artboard	trieu com a mínim un tauler
+@msg	choose at least one status	trieu com a mínim un estat
+@msg	clip must be true or false	clip ha de ser true o false
+@msg	clippingMask must be true or false	clippingMask ha de ser true o false
+@msg	closed must be a boolean	closed ha de ser un booleà
+@msg	collapsed must be true or false	collapsed ha de ser true o false
+@msg	color.profile: no RGB or CMYK profile is called “{profile}”	color.profile: no hi ha cap perfil RGB ni CMYK anomenat “{profile}”
+@msg	colorMode must be rgb or cmyk, not `{m}`	colorMode ha de ser rgb o cmyk, no `{m}`
+@msg	colorModel must be {own} (the document's mode), grayscale or bitmap	colorModel ha de ser {own} (el mode del document), grayscale o bitmap
+@msg	colour groups can't go into colour groups	els grups de colors no poden anar dins de grups de colors
+@msg	colour, mode and spot apply to solid-colour swatches only	color, mode i spot només s’apliquen a mostres de color pla
+@msg	column {column}: `{cell}` names `{name}`, which is a {_1} variable	columna {column}: `{cell}` anomena `{name}`, que és una variable {_1}
+@msg	column {column}: `{cell}` names no variable	columna {column}: `{cell}` no anomena cap variable
+@msg	column {column}: the variable name is longer than {MAX_NAME} characters	columna {column}: el nom de la variable supera els {MAX_NAME} caràcters
+@msg	column: true floats the whole column and takes no onto, above or below	column: true fa flotar tota la columna i no admet onto, above ni below
+@msg	command must be a shape.* command	command ha de ser una ordre shape.*
+@msg	commands[{i}]: missing `command`	commands[{i}]: falta `command`
+@msg	compound shapes take paths, compound paths, groups, compound shapes, type, blends and envelopes	les formes compostes accepten traçats, traçats compostos, grups, formes compostes, text, mescles i embolcalls
+@msg	compound {_1} must contain exactly one open path to join	{_1} compost ha de contenir exactament un traçat obert per unir
+@msg	connect needs a path other than the one extended	connect necessita un traçat diferent del que s’estén
+@msg	connect needs id	connect necessita id
+@msg	connect path has no open end	el traçat de connect no té cap extrem obert
+@msg	copy needs path: the file to copy into the document's folder	copy necessita path: el fitxer que s’ha de copiar a la carpeta del document
+@msg	copy takes images only: relink placed documents where their files are	copy només accepta imatges: torneu a enllaçar els documents col·locats allà on són els seus fitxers
+@msg	copying a file isn't available on the web	copiar un fitxer no està disponible a la web
+@msg	copyrightStatus must be unknown, copyrighted or publicDomain	copyrightStatus ha de ser unknown, copyrighted o publicDomain
+@msg	copyrightUrl must be a URL (no spaces, at most 2048 characters)	copyrightUrl ha de ser un URL (sense espais, com a màxim 2048 caràcters)
+@msg	corners must be 4 [x, y] points (TL, TR, BR, BL)	corners ha de ser 4 punts [x, y] (TL, TR, BR, BL)
+@msg	counterPer `{c}`: item or file	counterPer `{c}`: item o file
+@msg	crop `{_1}`: only PDF pages have art, trim, bleed and media boxes; use "crop" or "bounding"	crop `{_1}`: només les pàgines PDF tenen caixes d’art, retall, sagnat i suport; feu servir "crop" o "bounding"
+@msg	crop rectangle doesn't overlap the image	el rectangle de retall no se superposa a la imatge
+@msg	cross-reference and object streams aren't supported	no s’admeten les referències creuades ni els fluxos d’objectes
+@msg	damaged compressed data: {e}	dades comprimides malmeses: {e}
+@msg	dash lengths must be numbers, got {v}	les longituds de guió han de ser nombres, s’ha rebut {v}
+@msg	dash must be a list of lengths or null, got {v}	dash ha de ser una llista de longituds o null, s’ha rebut {v}
+@msg	data key `{k}`: letters, digits, -, _ and . (not name or vc-…)	clau de dades `{k}`: lletres, xifres, -, _ i . (no name ni vc-…)
+@msg	data must be an object of key: value, not {v}	data ha de ser un objecte de clau: valor, no {v}
+@msg	data set `{name}` holds a value for `{var}`, which the library doesn't declare	el conjunt de dades `{name}` conté un valor per a `{var}`, que la biblioteca no declara
+@msg	data set `{name}` holds two values for `{var}`	el conjunt de dades `{name}` conté dos valors per a `{var}`
+@msg	data set `{name}` is declared twice	el conjunt de dades `{name}` està declarat dues vegades
+@msg	data takes at most {MAX_DATA} keys at once	data accepta com a màxim {MAX_DATA} claus alhora
+@msg	dataset `{name}` already exists	ja existeix el conjunt de dades `{name}`
+@msg	dataset `{to}` already exists	ja existeix el conjunt de dades `{to}`
+@msg	date `{d}`: YYYY-MM-DD	data `{d}`: AAAA-MM-DD
+@msg	decoded data is too large	les dades descodificades són massa grans
+@msg	define a variable first	primer definiu una variable
+@msg	detect must be true or false	detect ha de ser true o false
+@msg	direct-select anchor points of a path	selecció directa dels punts d’ancoratge d’un traçat
+@msg	distance must be > 0	distance ha de ser > 0
+@msg	dx and dy give the arrow's direction	dx i dy donen la direcció de la fletxa
+@msg	dx and dy must be numbers	dx i dy han de ser nombres
+@msg	dxf fitTo must be [width, height], positive	dxf fitTo ha de ser [width, height], positiu
+@msg	dxf must be an object of DXF import options	dxf ha de ser un objecte amb opcions d’importació DXF
+@msg	dxf scale must be a positive number up to {_1}, not {s}	dxf scale ha de ser un nombre positiu fins a {_1}, no {s}
+@msg	dxf unit `{u}`: a unit such as mm, cm, in or pt	unitat dxf `{u}`: una unitat com ara mm, cm, in o pt
+@msg	dxf: {e}	dxf: {e}
+@msg	each item needs an id	cada element necessita un id
+@msg	each match needs `kind`	cada coincidència necessita `kind`
+@msg	each match needs a `name`	cada coincidència necessita un `name`
+@msg	each of `items` is {{id, corners?}} with an object id, not {it}	cada element de `items` és {{id, corners?}} amb un identificador d’objecte, no {it}
+@msg	each row needs `from`	cada fila necessita `from`
+@msg	each stop needs a position	cada parada necessita una posició
+@msg	each subpath needs an anchors array	cada subtraçat necessita una matriu anchors
+@msg	easingType must be easeIn, easeOut, easeInOut or easeOutIn	easingType ha de ser easeIn, easeOut, easeInOut o easeOutIn
+@msg	editingData must be true or false	editingData ha de ser true o false
+@msg	editingData must be true, false or "always"	editingData ha de ser true, false o "always"
+@msg	edits overlap	les edicions se superposen
+@msg	effects of objects whose appearances differ can't be moved together	els efectes d’objectes amb aparences diferents no es poden moure junts
+@msg	empty header in column {_1}	capçalera buida a la columna {_1}
+@msg	encoding `{_1}`: utf8 or utf16	codificació `{_1}`: utf8 o utf16
+@msg	ends must be two of "first" and "last"	ends ha de ser dos de "first" i "last"
+@msg	every numbered name for the result is taken	tots els noms numerats per al resultat estan agafats
+@msg	expanded SVG styles exceed the import size limit	els estils SVG expandits superen el límit de mida d’importació
+@msg	export presets file is larger than {MAX_PRESET_FILE_BYTES} bytes	el fitxer de preajustos d’exportació supera els {MAX_PRESET_FILE_BYTES} bytes
+@msg	exportText must be editable or appearance	exportText ha de ser editable o appearance
+@msg	exportType must be movieClip or graphic, not `{s}`	exportType ha de ser movieClip o graphic, no `{s}`
+@msg	extend needs id	extend necessita id
+@msg	featureChanges lists at most {MAX_FEATURE_CHANGES} tags	featureChanges llista com a màxim {MAX_FEATURE_CHANGES} etiquetes
+@msg	featureChanges must be a list of tags	featureChanges ha de ser una llista d’etiquetes
+@msg	features must be a list of tags	features ha de ser una llista d’etiquetes
+@msg	fidelity must be 0..100	fidelity ha d’estar entre 0 i 100
+@msg	fit must be none|autoHeight|shrinkText|block, got {id}	fit ha de ser none|autoHeight|shrinkText|block, s’ha rebut {id}
+@msg	flattener: {e}	aplanador: {e}
+@msg	flattenerPreset `{name}`: high, medium, low or a saved one (see flattener.presets.list)	flattenerPreset `{name}`: high, medium, low o un de desat (vegeu flattener.presets.list)
+@msg	flipProfile must be along|across, got {o}	flipProfile ha de ser along|across, s’ha rebut {o}
+@msg	folders `{f}`: none, rows, format, item or itemFormat	carpetes `{f}`: none, rows, format, item o itemFormat
+@msg	folders deeper than {MAX_BATCH_DEPTH} levels	carpetes de més de {MAX_BATCH_DEPTH} nivells de profunditat
+@msg	folders deeper than {MAX_DEPTH} levels	carpetes de més de {MAX_DEPTH} nivells de profunditat
+@msg	font family `{family}` is not available	la família de lletra `{family}` no està disponible
+@msg	font family `{tf}` is not available	la família de lletra `{tf}` no està disponible
+@msg	format `{f}`: pdf or postscript	format `{f}`: pdf o postscript
+@msg	format `{f}`: text or json	format `{f}`: text o json
+@msg	format is `{format}`	el format és `{format}`
+@msg	formats must be an array of rows, not {v}	formats ha de ser una matriu de files, no {v}
+@msg	frequency must be between 1 and 300 lines per inch	la freqüència ha d’estar entre 1 i 300 línies per polzada
+@msg	from and to must be finite	from i to han de ser finits
+@msg	from must be [x0, y0, x1, y1]	from ha de ser [x0, y0, x1, y1]
+@msg	give `before` or `after`, not both	indiqueu `before` o `after`, no tots dos
+@msg	give `colors`, or `color` and `rule`	indiqueu `colors`, o bé `color` i `rule`
+@msg	give `event`, such as onclick	indiqueu `event`, com ara onclick
+@msg	give `file`, the JavaScript file's path or URL	indiqueu `file`, el camí o l’URL del fitxer JavaScript
+@msg	give `fill` and/or `stroke`	indiqueu `fill` i/o `stroke`
+@msg	give `fill`, `stroke` or both	indiqueu `fill`, `stroke` o tots dos
+@msg	give `folder`	indiqueu `folder`
+@msg	give `fonts`, or open a document	indiqueu `fonts` o obriu un document
+@msg	give `from` or `indices`, not both	indiqueu `from` o `indices`, no tots dos
+@msg	give `id` (no text is being edited)	indiqueu `id` (no s’està editant cap text)
+@msg	give `id` and `anchors`, or `items`, not both	indiqueu `id` i `anchors`, o `items`, no tots dos
+@msg	give `id` or `guide`, not both	indiqueu `id` o `guide`, no tots dos
+@msg	give `length` or `to`	indiqueu `length` o `to`
+@msg	give `name` (or edit a pattern)	indiqueu `name` (o editeu un patró)
+@msg	give `name` or `names`	indiqueu `name` o `names`
+@msg	give `path` (a .wasm file) or `dataBase64` (the module)	indiqueu `path` (un fitxer .wasm) o `dataBase64` (el mòdul)
+@msg	give `path`, `data` or `dataBase64`	indiqueu `path`, `data` o `dataBase64`
+@msg	give `path`, `data`, `dataBase64` or `csv`	indiqueu `path`, `data`, `dataBase64` o `csv`
+@msg	give `path`, `xml` or `dataBase64`	indiqueu `path`, `xml` o `dataBase64`
+@msg	give `script`, the JavaScript the event runs ("" removes the event)	indiqueu `script`, el JavaScript que executa l’esdeveniment ("" elimina l’esdeveniment)
+@msg	give `text` (the reading) or `remove`	indiqueu `text` (la lectura) o `remove`
+@msg	give `x` and `y` (and a `tolerance` of 0 or more)	indiqueu `x` i `y` (i una `tolerance` de 0 o més)
+@msg	give a mode or r/g/b, c/m/y/k, gray or tint adjustments	indiqueu un mode o ajustos de r/g/b, c/m/y/k, gris o tinta
+@msg	give a name, or paint the active proxy with a saved preset	indiqueu un nom, o pinteu el servidor intermediari actiu amb un preajust desat
+@msg	give a name, or select a stroke with a saved profile	indiqueu un nom, o seleccioneu un traç amb un perfil desat
+@msg	give a pattern name or select an object painted with a pattern	indiqueu un nom de patró o seleccioneu un objecte pintat amb un patró
+@msg	give at least one of clip, invert, disabled, linked	indiqueu com a mínim un de clip, invert, disabled, linked
+@msg	give color, none, swatch or gradient	indiqueu color, none, swatch o gradient
+@msg	give dataBase64	indiqueu dataBase64
+@msg	give either at (a click) or area (a path drawn around the overlaps)	indiqueu at (un clic) o area (un traçat dibuixat al voltant de les superposicions)
+@msg	give formats or a preset, not both	indiqueu formats o un preajust, no tots dos
+@msg	give newName or delete	indiqueu newName o delete
+@msg	give offset or by	indiqueu offset o by
+@msg	give one of `to`, `rect` or `at`	indiqueu un de `to`, `rect` o `at`
+@msg	give one of assets, layers, selection or fullDocument	indiqueu un de assets, layers, selection o fullDocument
+@msg	give only one of onto, above, below, icon and a column place	indiqueu només un de onto, above, below, icon i un lloc de columna
+@msg	give origin: [x, y], or reset: true	indiqueu origin: [x, y], o reset: true
+@msg	give overprintFill, overprintStroke, showCenter, imageMap, url or note	indiqueu overprintFill, overprintStroke, showCenter, imageMap, url o note
+@msg	give path (a file) or folder	indiqueu path (un fitxer) o folder
+@msg	give path, or name and dataBase64	indiqueu path, o name i dataBase64
+@msg	give paths or files	indiqueu paths o files
+@msg	give rows, rowHeight, columns or columnWidth	indiqueu rows, rowHeight, columns o columnWidth
+@msg	give svg, or dataBase64 of an SVG or SVGZ file	indiqueu svg, o dataBase64 d’un fitxer SVG o SVGZ
+@msg	give text	indiqueu text
+@msg	give the asset a name	poseu un nom al recurs
+@msg	give the preset a `name`	poseu un `name` al preajust
+@msg	give the preset a name	poseu un nom al preajust
+@msg	give the preset a name (1–64 characters)	poseu un nom al preajust (1–64 caràcters)
+@msg	give the style a name	poseu un nom a l’estil
+@msg	give two or more style `names`	indiqueu dos o més `names` d’estil
+@msg	give two or more swatches	indiqueu dues o més mostres de color
+@msg	give x, y, or a handle's length or angle	indiqueu x, y, o la longitud o l’angle d’un tirador
+@msg	global must be true or false	global ha de ser true o false
+@msg	glyph {_1} is not drawn for {ch} with the character's style (such as All Caps, Small Caps or a numeral system)	el glif {_1} no es dibuixa per a {ch} amb l’estil del caràcter (com ara Tot en majúscules, Versaletes o un sistema de numeració)
+@msg	glyph {g} is not an alternate of {ch} in {_1} {_2}	el glif {g} no és una alternativa de {ch} a {_1} {_2}
+@msg	gradient must be "objects" or "mesh"	gradient ha de ser "objects" o "mesh"
+@msg	grays must be "profile" or "black", not `{g}`	grays ha de ser "profile" o "black", no `{g}`
+@msg	gridColors must be a preset name or two colours	gridColors ha de ser un nom de preajust o dos colors
+@msg	gridSize must be small, medium or large	gridSize ha de ser small, medium o large
+@msg	guide {g} is not selected	la guia {g} no està seleccionada
+@msg	handle must be 0..3	handle ha de ser 0..3
+@msg	hiddenObjects {v}: "layer" (the default), "omit" or "visible"	hiddenObjects {v}: "layer" (el valor predeterminat), "omit" o "visible"
+@msg	highlight a layer to merge into	ressalteu una capa on combinar
+@msg	highlight two or more rows in one layer or group	ressalteu dues o més files d’una mateixa capa o grup
+@msg	highlight two or more rows to merge	ressalteu dues o més files per combinar
+@msg	icon docks a panel in the icon column: use window.panel.dock	icon acobla un panell a la columna d’icones: feu servir window.panel.dock
+@msg	id must be a dimension id	id ha de ser un identificador de cota
+@msg	image has no bounds	la imatge no té límits
+@msg	image {_1} is linked already	la imatge {_1} ja està enllaçada
+@msg	imageMap `{m}`: none, client or server	imageMap `{m}`: none, client o server
+@msg	index out of range	índex fora de l’interval
+@msg	instances must be 1..1000	instances ha d’estar entre 1 i 1000
+@msg	invalid `color`	`color` no vàlid
+@msg	invalid anchor index {v}: expected a non-negative integer	índex de punt d’ancoratge {v} no vàlid: s’esperava un enter no negatiu
+@msg	invalid anchor reference {v}: expected [subpath, anchor]	referència de punt d’ancoratge {v} no vàlida: s’esperava [subtraçat, ancoratge]
+@msg	invalid angle	angle no vàlid
+@msg	invalid brush: {e}	pinzell no vàlid: {e}
+@msg	invalid color	color no vàlid
+@msg	invalid colour {c}	color {c} no vàlid
+@msg	invalid delta	delta no vàlid
+@msg	invalid point	punt no vàlid
+@msg	invalid size	mida no vàlida
+@msg	invalid t	t no vàlid
+@msg	invalid tolerance	tolerància no vàlida
+@msg	its artboards all lie beyond the canvas (more than {_1} pt from the origin)	els seus taulers queden tots més enllà del llenç (a més de {_1} pt de l’origen)
+@msg	its clipping masks are nested too deeply	les seves màscares de retall estan imbricades massa profundament
+@msg	its metadata has no description	les seves metadades no tenen descripció
+@msg	its metadata has no direct length	les seves metadades no tenen longitud directa
+@msg	join two different paths	uniu dos traçats diferents
+@msg	justify must be auto|left|center|right|justifyAll	justify ha de ser auto|left|center|right|justifyAll
+@msg	kbps must be a positive number, not {kbps}	kbps ha de ser un nombre positiu, no {kbps}
+@msg	keywords must be a list of words or a comma-separated string	keywords ha de ser una llista de paraules o una cadena separada per comes
+@msg	keywords must be at most {MAX_KEYWORD} characters, without control characters	keywords ha de tenir com a màxim {MAX_KEYWORD} caràcters, sense caràcters de control
+@msg	kind must be 1, 2 or 3, or give a preset `name` (see perspective.presets.list)	kind ha de ser 1, 2 o 3, o indiqueu un `name` de preajust (vegeu perspective.presets.list)
+@msg	kind must be graphic, fillColor, strokeColor, fillGradient, strokeGradient, fillPattern, strokePattern, charStyle or paraStyle	kind ha de ser graphic, fillColor, strokeColor, fillGradient, strokeGradient, fillPattern, strokePattern, charStyle o paraStyle
+@msg	knockout must be "on", "off", "neutral" or a bool, not {v}	knockout ha de ser "on", "off", "neutral" o un booleà, no {v}
+@msg	layer `{name}` has no art to export	la capa `{name}` no té cap dibuix per exportar
+@msg	layer must name a layer or sublayer	layer ha d’indicar una capa o una subcapa
+@msg	layers can't be intertwined: select the objects in them	les capes no es poden entrellaçar: seleccioneu-ne els objectes
+@msg	layers go only at the top level or in layers, objects in layers and groups	les capes només van al nivell superior o dins de capes, i els objectes dins de capes i grups
+@msg	layers must be true or false	layers ha de ser true o false
+@msg	layout must be gridByRow, gridByColumn, row or column	layout ha de ser gridByRow, gridByColumn, row o column
+@msg	leading must be a number or "auto"	leading ha de ser un nombre o "auto"
+@msg	left/right must be non-negative widths	left/right han de ser amplades no negatives
+@msg	level `{t}`: 2 or 3	nivell `{t}`: 2 o 3
+@msg	line {line}: more than {MAX_CSV_COLS} columns	línia {line}: més de {MAX_CSV_COLS} columnes
+@msg	line {line}: unclosed quote	línia {line}: cometes sense tancar
+@msg	line {line}: value for `{var}` must match its variable kind	línia {line}: el valor de `{var}` ha de coincidir amb el tipus de la seva variable
+@msg	lineEndings `{other}`: lf or crlf	lineEndings `{other}`: lf o crlf
+@msg	loading profiles from disk isn't available in the browser	la càrrega de perfils des del disc no és disponible al navegador
+@msg	margin: a {m} pt margin leaves no imageable area on the paper	marge: un marge de {m} pt no deixa cap àrea imprimible al paper
+@msg	matrix must be finite and invertible, depth finite	matrix ha de ser finita i invertible, i depth finita
+@msg	matte: {e}	matte: {e}
+@msg	member is for order front, forward, backward or back	member és per a l’ordre front, forward, backward o back
+@msg	missing `artboards`	falta `artboards`
+@msg	missing `at` [x, y]	falta `at` [x, y]
+@msg	missing `attrs`	falta `attrs`
+@msg	missing `color` or `opacity`	falta `color` o `opacity`
+@msg	missing `colors`	falta `colors`
+@msg	missing `commands`	falta `commands`
+@msg	missing `destinationFolder`	falta `destinationFolder`
+@msg	missing `effect` id	falta l’identificador `effect`
+@msg	missing `family`	falta `family`
+@msg	missing `find`	falta `find`
+@msg	missing `gid` (a glyph id, or null for the default glyph)	falta `gid` (un identificador de glif, o null per al glif predeterminat)
+@msg	missing `id`	falta `id`
+@msg	missing `id`: give one, or select one type object	falta `id`: indiqueu-ne un o seleccioneu un objecte de text
+@msg	missing `index` (a point index, or null to clear)	falta `index` (un índex de punt, o null per esborrar)
+@msg	missing `index` (a stop index, or null to clear)	falta `index` (un índex de parada, o null per esborrar)
+@msg	missing `index` (an item index or null)	falta `index` (un índex d’element o null)
+@msg	missing `item`	falta `item`
+@msg	missing `library`	falta `library`
+@msg	missing `library` (see graphicStyle.libraries)	falta `library` (vegeu graphicStyle.libraries)
+@msg	missing `library` (see swatch.library.list)	falta `library` (vegeu swatch.library.list)
+@msg	missing `matrix` [a,b,c,d,e,f]	falta `matrix` [a,b,c,d,e,f]
+@msg	missing `name` (see gradient.presets.list)	falta `name` (vegeu gradient.presets.list)
+@msg	missing `offset` (a distance in points)	falta `offset` (una distància en punts)
+@msg	missing `path` (a path object id)	falta `path` (l’identificador d’un objecte traçat)
+@msg	missing `rule`	falta `rule`
+@msg	missing `source` id	falta l’identificador `source`
+@msg	missing `start` (the byte offset of a character)	falta `start` (el desplaçament en bytes d’un caràcter)
+@msg	missing `status`: linked, embedded, missing or modified	falta `status`: linked, embedded, missing o modified
+@msg	missing `target` id	falta l’identificador `target`
+@msg	missing `text`	falta `text`
+@msg	missing `to`	falta `to`
+@msg	missing `to` (an index)	falta `to` (un índex)
+@msg	missing `to`: a non-negative integer	falta `to`: un enter no negatiu
+@msg	missing `type`	falta `type`
+@msg	missing `value`	falta `value`
+@msg	missing `{key}`	falta `{key}`
+@msg	missing `{k}`	falta `{k}`
+@msg	missing anchor	falta el punt d’ancoratge
+@msg	missing anchors	falten punts d’ancoratge
+@msg	missing anchors [[subpath, anchor]…]	falten punts d’ancoratge [[subtraçat, ancoratge]…]
+@msg	missing array `{key}`	falta la matriu `{key}`
+@msg	missing case	falta el cas
+@msg	missing color	falta el color
+@msg	missing commands	falten ordres
+@msg	missing destination folder	falta la carpeta de destinació
+@msg	missing from	falta from
+@msg	missing group	falta el grup
+@msg	missing id or ids	falta id o ids
+@msg	missing ids	falten ids
+@msg	missing indexes	falten índexs
+@msg	missing matrix [a,b,c,d,e,f]	falta la matriu [a,b,c,d,e,f]
+@msg	missing name	falta el nom
+@msg	missing op	falta op
+@msg	missing or invalid `color`	falta `color` o no és vàlid
+@msg	missing or unknown `tool`	falta `tool` o és desconegut
+@msg	missing point	falta el punt
+@msg	missing point [x,y]	falta el punt [x,y]
+@msg	missing point `{key}` ([x, y])	falta el punt `{key}` ([x, y])
+@msg	missing points	falten punts
+@msg	missing points [[x,y]…]	falten punts [[x,y]…]
+@msg	missing segment	falta el segment
+@msg	missing stops	falten parades
+@msg	missing subpaths	falten subtraçats
+@msg	missing target	falta la destinació
+@msg	missing to	falta to
+@msg	missing x, y	falten x, y
+@msg	mode is set, add or toggle, not `{other}`	mode és set, add o toggle, no `{other}`
+@msg	mode must be "cmyk" or "rgb"	mode ha de ser "cmyk" o "rgb"
+@msg	mode must be area|onPath, got {o}	mode ha de ser area|onPath, s’ha rebut {o}
+@msg	more than 10000 linked files: package dependencies in smaller parts	més de 10000 fitxers enllaçats: empaqueteu les dependències en parts més petites
+@msg	more than 256 commands	més de 256 ordres
+@msg	more than {MAX_BATCH_FILES} data sets	més de {MAX_BATCH_FILES} conjunts de dades
+@msg	more than {MAX_BATCH_FILES} files	més de {MAX_BATCH_FILES} fitxers
+@msg	more than {MAX_CSV_ROWS} data rows	més de {MAX_CSV_ROWS} files de dades
+@msg	more than {MAX_FILES} images	més de {MAX_FILES} imatges
+@msg	more than {MAX_IMPORT} presets	més de {MAX_IMPORT} preajustos
+@msg	moved must be [[x,y]…]	moved ha de ser [[x,y]…]
+@msg	names is empty	names és buit
+@msg	names must be an array of symbol names	names ha de ser una matriu de noms de símbols
+@msg	need `anchor` or `segment` + `t`	cal `anchor` o `segment` + `t`
+@msg	need at least one anchor	cal com a mínim un punt d’ancoratge
+@msg	need at least one point	cal com a mínim un punt
+@msg	need at least two points	calen com a mínim dos punts
+@msg	needs points	calen punts
+@msg	nineSlice must be true or false	nineSlice ha de ser true o false
+@msg	nineSliceGuides must be [left, top, right, bottom], each -16..16, with left + right < 1 and top + bottom < 1	nineSliceGuides ha de ser [left, top, right, bottom], cadascun entre -16 i 16, amb left + right < 1 i top + bottom < 1
+@msg	no PDF preset named `{n}`	no hi ha cap preajust de PDF anomenat `{n}`
+@msg	no action set is current	no hi ha cap conjunt d’accions actual
+@msg	no active data set	no hi ha cap conjunt de dades actiu
+@msg	no appearance item {index}	no hi ha cap element d’aspecte {index}
+@msg	no artboard {_1}	no hi ha el tauler {_1}
+@msg	no artboard {artboard} (0-based; the document has {_1})	no hi ha el tauler {artboard} (base 0; el document en té {_1})
+@msg	no asset {id}	no hi ha el recurs {id}
+@msg	no asset {id} (see assets.list)	no hi ha el recurs {id} (vegeu assets.list)
+@msg	no assets to export	no hi ha recursos per exportar
+@msg	no assets yet: collect art for export first (assets.add)	encara no hi ha recursos: recolliu primer dibuix per exportar (assets.add)
+@msg	no brush named `{n}`	no hi ha cap pinzell anomenat `{n}`
+@msg	no character at byte {start}	no hi ha cap caràcter al byte {start}
+@msg	no colour	cap color
+@msg	no colour group `{name}`	no hi ha cap grup de colors `{name}`
+@msg	no data sets	no hi ha conjunts de dades
+@msg	no dataset named `{from}`	no hi ha cap conjunt de dades anomenat `{from}`
+@msg	no dataset named `{name}`	no hi ha cap conjunt de dades anomenat `{name}`
+@msg	no datasets	no hi ha conjunts de dades
+@msg	no design named `{name}`	no hi ha cap disseny anomenat `{name}`
+@msg	no design named `{n}`	no hi ha cap disseny anomenat `{n}`
+@msg	no design named `{old}`	no hi ha cap disseny anomenat `{old}`
+@msg	no encoder for {_1} yet	encara no hi ha cap codificador per a {_1}
+@msg	no export preset `{name}` (see document.exportPresets.list)	no hi ha cap preajust d’exportació `{name}` (vegeu document.exportPresets.list)
+@msg	no folder: pass `path` or set Preferences › Plug-ins & Scratch Disks › Additional Plug-ins Folder	no hi ha cap carpeta: indiqueu `path` o definiu Preferències › Complements i discs de treball › Carpeta de complements addicionals
+@msg	no fonts to look for: they are all available	no hi ha tipus de lletra per cercar: tots són disponibles
+@msg	no formats to export	no hi ha formats per exportar
+@msg	no gradient preset `{name}` (see gradient.presets.list)	no hi ha cap preajust de degradat `{name}` (vegeu gradient.presets.list)
+@msg	no graphic style `{n}` in `{_1}`	no hi ha cap estil gràfic `{n}` a `{_1}`
+@msg	no graphic style library `{key}` (see graphicStyle.libraries)	no hi ha cap biblioteca d’estils gràfics `{key}` (vegeu graphicStyle.libraries)
+@msg	no guide selected	no hi ha cap guia seleccionada
+@msg	no guide selected (or give an index)	no hi ha cap guia seleccionada (o indiqueu un índex)
+@msg	no guide {i}	no hi ha la guia {i}
+@msg	no images in the folder	no hi ha imatges a la carpeta
+@msg	no item at index {_1}	no hi ha cap element a l’índex {_1}
+@msg	no item at index {from}	no hi ha cap element a l’índex {from}
+@msg	no item at one of the indices {idx}	no hi ha cap element en un dels índexs {idx}
+@msg	no layer	no hi ha cap capa
+@msg	no layer {id} (see layer.list)	no hi ha la capa {id} (vegeu layer.list)
+@msg	no layers to export	no hi ha capes per exportar
+@msg	no library `{key}`	no hi ha cap biblioteca `{key}`
+@msg	no metafile format	no hi ha cap format de metafitxer
+@msg	no object {_1}	no hi ha l’objecte {_1}
+@msg	no objects	no hi ha objectes
+@msg	no parent layer	no hi ha cap capa mare
+@msg	no perspective grid preset named `{b}` (see perspective.presets.list)	no hi ha cap preajust de quadrícula de perspectiva anomenat `{b}` (vegeu perspective.presets.list)
+@msg	no perspective grid preset named `{n}`	no hi ha cap preajust de quadrícula de perspectiva anomenat `{n}`
+@msg	no point selected (give `index`)	no hi ha cap punt seleccionat (indiqueu `index`)
+@msg	no preset called `{from}` (see file.newPresets)	no hi ha cap preajust anomenat `{from}` (vegeu file.newPresets)
+@msg	no preset called `{name}` (see file.newPresets)	no hi ha cap preajust anomenat `{name}` (vegeu file.newPresets)
+@msg	no preset named `{n}`	no hi ha cap preajust anomenat `{n}`
+@msg	no print preset named `{b}` (see print.presets.list)	no hi ha cap preajust d’impressió anomenat `{b}` (vegeu print.presets.list)
+@msg	no print preset named `{name}` (presets: {_1})	no hi ha cap preajust d’impressió anomenat `{name}` (preajustos: {_1})
+@msg	no print preset named `{n}`	no hi ha cap preajust d’impressió anomenat `{n}`
+@msg	no profile named `{name}`	no hi ha cap perfil anomenat `{name}`
+@msg	no readable files in the folder	no hi ha fitxers llegibles a la carpeta
+@msg	no recovery copy `{f}` (see file.recovery.list)	no hi ha cap còpia de recuperació `{f}` (vegeu file.recovery.list)
+@msg	no rows	no hi ha files
+@msg	no saved PDF preset named `{name}`	no hi ha cap preajust de PDF desat anomenat `{name}`
+@msg	no saved export preset `{name}`	no hi ha cap preajust d’exportació desat `{name}`
+@msg	no saved gradient preset called {name}	no hi ha cap preajust de degradat desat anomenat {name}
+@msg	no saved gradient presets	no hi ha preajustos de degradat desats
+@msg	no saved preset called `{name}`	no hi ha cap preajust desat anomenat `{name}`
+@msg	no saved presets to export (name [Default] in `names` to export it)	no hi ha preajustos desats per exportar (poseu [Default] a `names` per exportar-lo)
+@msg	no saved presets to export (name built-in ones in `names`)	no hi ha preajustos desats per exportar (poseu els integrats a `names`)
+@msg	no saved print preset named `{name}`	no hi ha cap preajust d’impressió desat anomenat `{name}`
+@msg	no saved profile called {name}	no hi ha cap perfil desat anomenat {name}
+@msg	no saved selection `{name}`	no hi ha cap selecció desada `{name}`
+@msg	no saved theme called {name} (see colorTheme.list)	no hi ha cap tema desat anomenat {name} (vegeu colorTheme.list)
+@msg	no saved views	no hi ha vistes desades
+@msg	no series {i}	no hi ha la sèrie {i}
+@msg	no slice {n} in the image (see slice.list)	no hi ha el tall {n} a la imatge (vegeu slice.list)
+@msg	no source art	no hi ha dibuix d’origen
+@msg	no stop {i} (the gradient has {n})	no hi ha la parada {i} (el degradat en té {n})
+@msg	no style `{name}`	no hi ha cap estil `{name}`
+@msg	no such assets (see assets.list)	no hi ha aquests recursos (vegeu assets.list)
+@msg	no such frame anchor, or the frame would reach past the canvas	no hi ha aquest punt d’ancoratge de marc, o el marc sortiria del llenç
+@msg	no such objects	no hi ha aquests objectes
+@msg	no such path anchor, or the path would reach past the canvas	no hi ha aquest punt d’ancoratge de traçat, o el traçat sortiria del llenç
+@msg	no such rows	no hi ha aquestes files
+@msg	no swatch `{keep}`	no hi ha cap mostra `{keep}`
+@msg	no swatch `{n}`	no hi ha cap mostra `{n}`
+@msg	no swatch `{n}` (swatches and colour groups move separately)	no hi ha cap mostra `{n}` (les mostres i els grups de colors es mouen per separat)
+@msg	no swatch library `{key}` (see swatch.library.list)	no hi ha cap biblioteca de mostres `{key}` (vegeu swatch.library.list)
+@msg	no swatch library `{key}` (see swatch.library.list; "document": the document's swatches)	no hi ha cap biblioteca de mostres `{key}` (vegeu swatch.library.list; "document": les mostres del document)
+@msg	no swatch library `{key}` (see swatch.library.list; "{DOCUMENT_SWATCHES}": the document's swatches)	no hi ha cap biblioteca de mostres `{key}` (vegeu swatch.library.list; "{DOCUMENT_SWATCHES}": les mostres del document)
+@msg	no swatch named `{n}`	no hi ha cap mostra anomenada `{n}`
+@msg	no swatch or colour group `{n}`	no hi ha cap mostra ni grup de colors `{n}`
+@msg	no swatch or colour group `{n}` in `{_1}`	no hi ha cap mostra ni grup de colors `{n}` a `{_1}`
+@msg	no symbol named `{name}`	no hi ha cap símbol anomenat `{name}`
+@msg	no text objects selected	no hi ha cap objecte de text seleccionat
+@msg	no toolbar named `{_1}`	no hi ha cap barra d’eines anomenada `{_1}`
+@msg	no tracing preset `{preset}` (see imageTrace.presets)	no hi ha cap preajust de traçat `{preset}` (vegeu imageTrace.presets)
+@msg	no user library folder here (save with a path, or without one to get the data)	no hi ha cap carpeta de biblioteca d’usuari aquí (deseu amb un camí, o sense per obtenir les dades)
+@msg	no variable named `{from}`	no hi ha cap variable anomenada `{from}`
+@msg	no variable named `{name}`	no hi ha cap variable anomenada `{name}`
+@msg	no variable named `{var}`	no hi ha cap variable anomenada `{var}`
+@msg	no variable named `{v}`	no hi ha cap variable anomenada `{v}`
+@msg	no view named `{name}`	no hi ha cap vista anomenada `{name}`
+@msg	node {_1} is not a graph	el node {_1} no és un gràfic
+@msg	node {_1} is not an image	el node {_1} no és una imatge
+@msg	node {_1} is not type	el node {_1} no és text
+@msg	not a PDF presets file (format `{_1}`)	no és un fitxer de preajustos de PDF (format `{_1}`)
+@msg	not a PDF presets file: {e}	no és un fitxer de preajustos de PDF: {e}
+@msg	not a Word document: its WordDocument stream doesn't start with a file information block	no és un document de Word: el seu flux WordDocument no comença amb un bloc d’informació del fitxer
+@msg	not a Word document: its compound file has no WordDocument stream	no és un document de Word: el seu fitxer compost no té cap flux WordDocument
+@msg	not a Word document: its main part is not a WordprocessingML document	no és un document de Word: la seva part principal no és un document WordprocessingML
+@msg	not a Word document: its package has no main document part	no és un document de Word: el seu paquet no té cap part de document principal
+@msg	not a closed path	no és un traçat tancat
+@msg	not a flattener presets file (format `{_1}`)	no és un fitxer de preajustos d’aplanament (format `{_1}`)
+@msg	not a flattener presets file: {e}	no és un fitxer de preajustos d’aplanament: {e}
+@msg	not a layer or group	no és una capa ni un grup
+@msg	not a library file: {e}	no és un fitxer de biblioteca: {e}
+@msg	not a mesh envelope point	no és un punt d’embolcall de malla
+@msg	not a perspective grid presets file (format `{_1}`)	no és un fitxer de preajustos de quadrícula de perspectiva (format `{_1}`)
+@msg	not a perspective grid presets file: {e}	no és un fitxer de preajustos de quadrícula de perspectiva: {e}
+@msg	not a print presets file (format `{_1}`)	no és un fitxer de preajustos d’impressió (format `{_1}`)
+@msg	not a print presets file: {e}	no és un fitxer de preajustos d’impressió: {e}
+@msg	not a stored or deflated central record	no és un registre central emmagatzemat ni comprimit
+@msg	not a valid SVGZ file: {e}	no és un fitxer SVGZ vàlid: {e}
+@msg	not an image Lantern Vector reads (see document.formats)	no és una imatge que Lantern Vector llegeixi (vegeu document.formats)
+@msg	not area type (text in a frame) outside perspective	no és text d’àrea (text en un marc) fora de la perspectiva
+@msg	not editing an opacity mask	no s’està editant cap màscara d’opacitat
+@msg	not type on a path outside perspective	no és text sobre un traçat fora de la perspectiva
+@msg	nothing prints	no s’imprimeix res
+@msg	nothing to bind	no hi ha res per lligar
+@msg	nothing to change	no hi ha res per canviar
+@msg	nothing to change: give dx, dy, hScale, vScale or rotation	no hi ha res per canviar: indiqueu dx, dy, hScale, vScale o rotation
+@msg	nothing to crop	no hi ha res per retallar
+@msg	nothing to export	no hi ha res per exportar
+@msg	nothing to export: the document has no visible art	no hi ha res per exportar: el document no té cap dibuix visible
+@msg	nothing to mark	no hi ha res per marcar
+@msg	nothing to print: every artboard picked is blank	no hi ha res per imprimir: tots els taulers triats són en blanc
+@msg	nothing to print: the document has no art that prints	no hi ha res per imprimir: el document no té cap dibuix que s’imprimeixi
+@msg	object is not a path	l’objecte no és un traçat
+@msg	object transparency cannot be sampled onto highlighted characters; disable Transparency in Eyedropper Options or select the whole object	la transparència de l’objecte no es pot mostrejar sobre els caràcters ressaltats; desactiveu Transparència a les opcions del comptagotes o seleccioneu tot l’objecte
+@msg	object {_1} can't be set as point type	l’objecte {_1} no es pot definir com a text de punt
+@msg	object {_1} has lost its file's contents: relink it	l’objecte {_1} ha perdut el contingut del seu fitxer: torneu-lo a enllaçar
+@msg	object {_1} has no path	l’objecte {_1} no té cap traçat
+@msg	object {_1} has no size	l’objecte {_1} no té mida
+@msg	object {_1} is hidden or locked, or on a locked artboard	l’objecte {_1} és ocult o bloquejat, o és en un tauler bloquejat
+@msg	object {_1} is not a placed document	l’objecte {_1} no és un document col·locat
+@msg	object {_1} is not an Intertwine group	l’objecte {_1} no és un grup Intertwine
+@msg	object {_1} is not an image	l’objecte {_1} no és una imatge
+@msg	object {_1} is not an image or a linked file	l’objecte {_1} no és una imatge ni un fitxer enllaçat
+@msg	object {_1} is not an image or a placed document	l’objecte {_1} no és una imatge ni un document col·locat
+@msg	object {_1} is not in this Intertwine group	l’objecte {_1} no és en aquest grup Intertwine
+@msg	object {_1} needs a 3D effect at index {index}	l’objecte {_1} necessita un efecte 3D a l’índex {index}
+@msg	object {id} has anchors 0–{_1} for `corners`, not {past}	l’objecte {id} té els punts d’ancoratge 0–{_1} per a `corners`, no {past}
+@msg	object {id} has {n} anchors, so no anchor {past}	l’objecte {id} té {n} punts d’ancoratge, de manera que no hi ha cap punt d’ancoratge {past}
+@msg	objects must be none, move or copy	objects ha de ser none, move o copy
+@msg	objects were left out	s’han omès objectes
+@msg	offset out of range	desplaçament fora de l’interval
+@msg	on must be true or false	on ha de ser true o false
+@msg	only groups, layers, type and images have a Contents (Characters) row	només els grups, les capes, el text i les imatges tenen una fila Contingut (Caràcters)
+@msg	only interior mesh lines can be deleted	només es poden suprimir les línies interiors de la malla
+@msg	only solid colours can be added (not gradients or patterns)	només es poden afegir colors plans (no degradats ni patrons)
+@msg	only solid-colour swatches can be spot colours	només les mostres de color pla poden ser colors planejats
+@msg	only this Affinity file's embedded preview could be read: use File › Open to see it with its warning, or export SVG or PDF from Affinity first	només s’ha pogut llegir la previsualització incrustada d’aquest fitxer d’Affinity: feu servir Fitxer › Obre per veure-la amb el seu avís, o exporteu primer SVG o PDF des d’Affinity
+@msg	only this Affinity file's embedded preview could be read; use File › Open to see it with its warning	només s’ha pogut llegir la previsualització incrustada d’aquest fitxer d’Affinity; feu servir Fitxer › Obre per veure-la amb el seu avís
+@msg	onto, above, below, icon and a column place belong to window.panel.float and window.panel.dock	onto, above, below, icon i un lloc de columna pertanyen a window.panel.float i window.panel.dock
+@msg	onto, above, below, icon and a column place take no anchor, side, zone or before	onto, above, below, icon i un lloc de columna no admeten anchor, side, zone ni before
+@msg	onto, above, below, icon and a column place take no x, y, width or height	onto, above, below, icon i un lloc de columna no admeten x, y, width ni height
+@msg	open a document to look for its linked files	obriu un document per cercar-ne els fitxers enllaçats
+@msg	options must be an object (see file.formatOptions)	options ha de ser un objecte (vegeu file.formatOptions)
+@msg	order must be leftToRight or rightToLeft	order ha de ser leftToRight o rightToLeft
+@msg	orientation must be portrait or landscape, not `{o}`	orientation ha de ser portrait o landscape, no `{o}`
+@msg	outlineText {v}: true or false	outlineText {v}: true o false
+@msg	output intent profile: {e}	perfil de la intenció de sortida: {e}
+@msg	output.destination: no RGB or CMYK profile is called “{name}”	output.destination: no hi ha cap perfil RGB ni CMYK anomenat “{name}”
+@msg	output.destination: {_1} files are CMYK, and “{name}” is an RGB profile	output.destination: els fitxers {_1} són CMYK, i “{name}” és un perfil RGB
+@msg	output.destination: {e}	output.destination: {e}
+@msg	output.inks: no ink is set to print	output.inks: no hi ha cap tinta configurada per imprimir-se
+@msg	output.outputIntent: no profile is called “{name}”, and a {std} output intent embeds its profile	output.outputIntent: no hi ha cap perfil anomenat “{name}”, i una intenció de sortida {std} incrusta el seu perfil
+@msg	output.outputIntent: no profile is called “{name}”: a {std} output intent embeds a profile, or names a registered printing condition (outputConditionId and registry)	output.outputIntent: no hi ha cap perfil anomenat “{name}”: una intenció de sortida {std} incrusta un perfil o anomena una condició d’impressió registrada (outputConditionId i registry)
+@msg	output.outputIntent: {std} files print in CMYK, and “{name}” is an RGB profile	output.outputIntent: els fitxers {std} s’imprimeixen en CMYK, i “{name}” és un perfil RGB
+@msg	output.outputIntent: “{name}” is a grey profile, which can't be a {std} output intent	output.outputIntent: “{name}” és un perfil de grisos, que no pot ser una intenció de sortida {std}
+@msg	overlap: {o} pt is half a tile or more	overlap: {o} pt és la meitat d’un mosaic o més
+@msg	overlapping Shaper paths must be in the same layer or group	els traçats superposats del Shaper han de ser a la mateixa capa o grup
+@msg	overlapping edits	edicions superposades
+@msg	page art conflicts with image data for {key}	el dibuix de la pàgina entra en conflicte amb les dades d’imatge de {key}
+@msg	page art conflicts with pattern {name}	el dibuix de la pàgina entra en conflicte amb el patró {name}
+@msg	page art conflicts with swatch {name}	el dibuix de la pàgina entra en conflicte amb la mostra {name}
+@msg	page art is missing image data for {key}	al dibuix de la pàgina li falten les dades d’imatge de {key}
+@msg	page art is missing pattern {name}	al dibuix de la pàgina li falta el patró {name}
+@msg	page art is missing swatch {name}	al dibuix de la pàgina li falta la mostra {name}
+@msg	page must be a whole number from 1	page ha de ser un nombre enter a partir d’1
+@msg	page thumbnail: {e}	miniatura de la pàgina: {e}
+@msg	page {page} of the PDF has no objects	la pàgina {page} del PDF no té cap objecte
+@msg	page {page}: `{file}` has {n} {artboards}	pàgina {page}: `{file}` té {n} {artboards}
+@msg	page {page}: `{name}` has {n} {pages}	pàgina {page}: `{name}` té {n} {pages}
+@msg	pages must be a range such as "2-3" or a page number, not {v}	pages ha de ser un interval com ara "2-3" o un número de pàgina, no {v}
+@msg	pages: {e}	pages: {e}
+@msg	panel position must be finite	la posició del panell ha de ser finita
+@msg	parameters must be an object	parameters ha de ser un objecte
+@msg	params must be an object	params ha de ser un objecte
+@msg	passwords can have up to {MAX_PASSWORD} bytes	les contrasenyes poden tenir fins a {MAX_PASSWORD} bytes
+@msg	path has no open end	el traçat no té cap extrem obert
+@msg	paths must be strings	paths han de ser cadenes
+@msg	pdfCompatible: false needs every artboard to keep the editable artwork	pdfCompatible: false requereix que cada tauler conservi el dibuix editable
+@msg	pdfs `{m}`: single or multiple	pdfs `{m}`: single o multiple
+@msg	pickColorFrom is "artwork" or "swatches", not {v}	pickColorFrom és "artwork" o "swatches", no {v}
+@msg	pins and moved must be non-empty lists of the same length	pins i moved han de ser llistes no buides de la mateixa longitud
+@msg	pins must be [[x,y]…]	pins ha de ser [[x,y]…]
+@msg	pins must be finite	pins han de ser finits
+@msg	place is above, below or inside, not `{other}`	place és above, below o inside, no `{other}`
+@msg	plane must be left|right|ground	plane ha de ser left|right|ground
+@msg	plane must be left|right|ground|none	plane ha de ser left|right|ground|none
+@msg	point is outside the mesh	el punt és fora de la malla
+@msg	points must be [t, left, right] with non-negative widths	points ha de ser [t, left, right] amb amplades no negatives
+@msg	points must be a non-empty [[x,y,pressure?]…] list	points ha de ser una llista no buida de [[x,y,pressure?]…]
+@msg	points must be a non-empty list of finite [x,y]	points ha de ser una llista no buida de [x,y] finits
+@msg	points must be an array or null	points ha de ser una matriu o null
+@msg	points must be finite	points han de ser finits
+@msg	points must be finite [x,y] pairs	points han de ser parells [x,y] finits
+@msg	points must contain 1–4096 coordinates	points ha de contenir 1–4096 coordenades
+@msg	position must be normal, superscript or subscript	position ha de ser normal, superscript o subscript
+@msg	position must be topLeft, topRight, bottomLeft or bottomRight	position ha de ser topLeft, topRight, bottomLeft o bottomRight
+@msg	positions must be between 0 and 100000 pt	positions han d’estar entre 0 i 100000 pt
+@msg	ppi must be a positive number, not {ppi}	ppi ha de ser un nombre positiu, no {ppi}
+@msg	ppi must be between 1 and 2400	ppi ha d’estar entre 1 i 2400
+@msg	preserve `{v}` is not transforms|bounds|fileDimensions|fit|fill	preserve `{v}` no és transforms|bounds|fileDimensions|fit|fill
+@msg	preserveShape must be clippingMask|transparency	preserveShape ha de ser clippingMask|transparency
+@msg	preset `{id}`: mobile or density	preajust `{id}`: mobile o density
+@msg	preset must be standard, diffuse, topLeft or right	preset ha de ser standard, diffuse, topLeft o right
+@msg	preset must be the name of a print preset	preset ha de ser el nom d’un preajust d’impressió
+@msg	previewMode must be default, pixel or overprint	previewMode ha de ser default, pixel o overprint
+@msg	print settings: {e}	configuració d’impressió: {e}
+@msg	procedures nest too deeply	els procediments estan imbricats massa profundament
+@msg	procedures nested too deeply	els procediments estaven imbricats massa profundament
+@msg	quotes.{k} must be an opening and a closing quote, e.g. "“”"	quotes.{k} ha de ser una cometa d’obertura i una de tancament, p. ex. "“”"
+@msg	rasterEffectsPpi must be 1–2400 (72 screen, 150 medium, 300 high)	rasterEffectsPpi ha de ser 1–2400 (72 pantalla, 150 mitjana, 300 alta)
+@msg	rating must be a whole number from 0 to {MAX_RATING}	rating ha de ser un nombre enter de 0 a {MAX_RATING}
+@msg	rect and {k} contradict each other: give the area or the artboards	rect i {k} es contradiuen: indiqueu l’àrea o els taulers
+@msg	rect applies to raster formats, not {_1}	rect s’aplica als formats ràster, no a {_1}
+@msg	rect is [x, y, width, height] in points	rect és [x, y, width, height] en punts
+@msg	rect must be [x, y, width, height]	rect ha de ser [x, y, width, height]
+@msg	rect must be [x, y, width, height] with a positive width and height	rect ha de ser [x, y, width, height] amb una amplada i una alçada positives
+@msg	rect needs finite numbers and a positive width and height	rect necessita nombres finits i una amplada i una alçada positives
+@msg	redraw needs id	redraw necessita id
+@msg	redraw within must be a finite distance of 0 or more	redraw within ha de ser una distància finita de 0 o més
+@msg	registration must be 0..8	registration ha de ser 0..8
+@msg	release a layer or a group	allibereu una capa o un grup
+@msg	replace keeps the replaced object's place and transform: drop template, at and rect	replace conserva el lloc i la transformació de l’objecte substituït: ometeu template, at i rect
+@msg	replace: select the one object to replace	replace: seleccioneu l’únic objecte que cal substituir
+@msg	resolution must be a number or screen|medium|high	resolution ha de ser un nombre o screen|medium|high
+@msg	resolution must be between 1 and 2400 ppi	resolution ha d’estar entre 1 i 2400 ppi
+@msg	rotation must be a number of degrees	rotation ha de ser un nombre de graus
+@msg	rotation must be finite	rotation ha de ser finit
+@msg	rows and cols must be 1..50	rows i cols han de ser 1..50
+@msg	rows and columns must be 1..500	rows i columns han de ser 1..500
+@msg	rows of objects whose appearances differ can't be reordered together	les files d’objectes amb aparences diferents no es poden reordenar conjuntament
+@msg	save the document first: Package collects a saved document	deseu primer el document: Empaqueta recull un document desat
+@msg	save the document first: copy puts the file in its folder	deseu primer el document: copy posa el fitxer a la seva carpeta
+@msg	savedPreset: {e}	savedPreset: {e}
+@msg	scale `{s}`: a factor such as 2x, a width (100w), a height (100h) or a resolution (72ppi)	scale `{s}`: un factor com ara 2x, una amplada (100w), una alçada (100h) o una resolució (72ppi)
+@msg	scale must be a number above 0, at most 64	scale ha de ser un nombre superior a 0, com a màxim 64
+@msg	scale must be non-zero	scale no pot ser zero
+@msg	scope must be selection or all (got {other})	scope ha de ser selection o all (s’ha rebut {other})
+@msg	scribble is too long	el gargot és massa llarg
+@msg	segment does not exist	el segment no existeix
+@msg	select a Shaper group	seleccioneu un grup del Shaper
+@msg	select a blend to set easing or color shift	seleccioneu una fusió per definir-ne la suavització o el canvi de color
+@msg	select a graph	seleccioneu un gràfic
+@msg	select a group or layer with visible, unlocked members	seleccioneu un grup o una capa amb membres visibles i desbloquejats
+@msg	select a layer	seleccioneu una capa
+@msg	select a text object	seleccioneu un objecte de text
+@msg	select an image (or an Image Trace group)	seleccioneu una imatge (o un grup de Traçat d’imatge)
+@msg	select an image, or pass id	seleccioneu una imatge o indiqueu id
+@msg	select an object (or pass `id`)	seleccioneu un objecte (o indiqueu `id`)
+@msg	select an object with a freeform gradient	seleccioneu un objecte amb un degradat de forma lliure
+@msg	select an object with an opacity mask	seleccioneu un objecte amb una màscara d’opacitat
+@msg	select area type	seleccioneu text d’àrea
+@msg	select area type (text in a frame)	seleccioneu text d’àrea (text en un marc)
+@msg	select area type and closed paths (at least one area type object)	seleccioneu text d’àrea i traçats tancats (almenys un objecte de text d’àrea)
+@msg	select area type whose first line can fit its frame	seleccioneu text d’àrea la primera línia del qual càpiga al seu marc
+@msg	select artwork to add its colours	seleccioneu un dibuix per afegir-ne els colors
+@msg	select artwork to make a group of its colours	seleccioneu un dibuix per crear un grup amb els seus colors
+@msg	select artwork to recolour, or give a colour `group`	seleccioneu un dibuix per acolorir-lo de nou, o indiqueu un `group` de colors
+@msg	select exactly two path ends to join	seleccioneu exactament dos extrems de traçat per unir
+@msg	select objects or give ids	seleccioneu objectes o indiqueu identificadors
+@msg	select objects to align to the guide	seleccioneu els objectes que s’han d’alinear amb la guia
+@msg	select one Intertwine group	seleccioneu un sol grup Intertwine
+@msg	select one image or pass id	seleccioneu una imatge o indiqueu id
+@msg	select paths	seleccioneu traçats
+@msg	select paths or compound paths	seleccioneu traçats o traçats compostos
+@msg	select rows or objects to collect	seleccioneu les files o els objectes que s’han de recollir
+@msg	select something to export	seleccioneu alguna cosa per exportar
+@msg	select something to export (or turn off selectedOnly)	seleccioneu alguna cosa per exportar (o desactiveu selectedOnly)
+@msg	select text to redefine the style from	seleccioneu text per redefinir-ne l’estil
+@msg	select the art and, on top of it, the mask object	seleccioneu el dibuix i, a sobre, l’objecte màscara
+@msg	select the art for the design	seleccioneu el dibuix per al disseny
+@msg	select the art for the pattern tile	seleccioneu el dibuix per al mosaic del patró
+@msg	select the art to add first	seleccioneu el dibuix que s’ha d’afegir primer
+@msg	select the art to collect (or give its ids)	seleccioneu el dibuix que s’ha de recollir (o indiqueu-ne els identificadors)
+@msg	select the content and a path on top	seleccioneu el contingut i un traçat a sobre
+@msg	select the images to relink, or pass ids	seleccioneu les imatges que s’han de tornar a enllaçar, o indiqueu identificadors
+@msg	select the images, or pass ids	seleccioneu les imatges, o indiqueu identificadors
+@msg	select the linked images or placed documents, or pass ids	seleccioneu les imatges enllaçades o els documents col·locats, o indiqueu identificadors
+@msg	select the object to copy from	seleccioneu l’objecte del qual s’ha de copiar
+@msg	select the objects (or give their ids)	seleccioneu els objectes (o indiqueu-ne els identificadors)
+@msg	select the objects to attach to the path	seleccioneu els objectes que s’han d’adjuntar al traçat
+@msg	select the objects to bind	seleccioneu els objectes que s’han de lligar
+@msg	select two or more objects to intertwine	seleccioneu dos o més objectes per entrellaçar
+@msg	select two or more slices to combine	seleccioneu dos o més talls per combinar
+@msg	select type on a path	seleccioneu text sobre un traçat
+@msg	selection `{m}`: one or each	selection `{m}`: one o each
+@msg	settings is an object of document.exportForScreens params	settings és un objecte amb els paràmetres de document.exportForScreens
+@msg	settings must be an object	settings ha de ser un objecte
+@msg	show `{show}`: all, missing, modified or embedded	show `{show}`: all, missing, modified o embedded
+@msg	show must be true or false	show ha de ser true o false
+@msg	size must be "small", "medium", "large" or a number of points over 0 up to {_1}	size ha de ser "small", "medium", "large" o un nombre de punts superior a 0 fins a {_1}
+@msg	size must be positive	size ha de ser positiu
+@msg	sizeMode is "fixed" or "pressure", not `{other}`	sizeMode és "fixed" o "pressure", no `{other}`
+@msg	sizeMode is "fixed" or "pressure", not {other}	sizeMode és "fixed" o "pressure", no {other}
+@msg	sizeVariation must be 0 or more	sizeVariation ha de ser 0 o més
+@msg	smallCaps must be true or false	smallCaps ha de ser true o false
+@msg	source paths are too large for Shaper	els traçats d’origen són massa grans per al Shaper
+@msg	spot, mode and group apply to solid colours only	spot, mode i group només s’apliquen als colors plans
+@msg	status `{s}`: linked, embedded, missing or modified	status `{s}`: linked, embedded, missing o modified
+@msg	steps must be 1..1000	steps ha de ser 1..1000
+@msg	steps must be 1..{MAX_STEPS}	steps ha de ser 1..{MAX_STEPS}
+@msg	stop {i}: `plates` must be four numbers from 0 to 1 (C, M, Y, K)	parada {i}: `plates` ha de ser quatre nombres de 0 a 1 (C, M, Y, K)
+@msg	stopped before the archive was finished	s’ha aturat abans d’acabar l’arxiu
+@msg	strokeMode must be within|along|across, got {m}	strokeMode ha de ser within|along|across, s’ha rebut {m}
+@msg	strokeOptions must be an object of stroke.set options	strokeOptions ha de ser un objecte amb opcions de stroke.set
+@msg	strokeWidth must be a positive number of pixels	strokeWidth ha de ser un nombre positiu de píxels
+@msg	subpath {si} is not an open subpath	el subtraçat {si} no és un subtraçat obert
+@msg	subpaths required when joining the same path	calen subpaths quan s’uneix el mateix traçat
+@msg	swatchConflict must be "merge" or "add", not {v}	swatchConflict ha de ser "merge" o "add", no {v}
+@msg	text transform is collapsed or unrepresentable	la transformació del text s’ha col·lapsat o no es pot representar
+@msg	text.replaceSpaces must be a whole number from 2 to 100	text.replaceSpaces ha de ser un nombre enter de 2 a 100
+@msg	textureImage: {e}	textureImage: {e}
+@msg	that makes more than {MAX_PIECES} slices	això crea més de {MAX_PIECES} talls
+@msg	that object is not in the overlap	aquest objecte no és a la intersecció
+@msg	the Affinity document has no page with a size	el document d’Affinity no té cap pàgina amb mida
+@msg	the CMYK image couldn't be written	no s’ha pogut escriure la imatge CMYK
+@msg	the PDF security settings were saved without their passwords: give openPassword or permissionsPassword again, or security without passwordRequired to export unprotected	la configuració de seguretat del PDF s’ha desat sense les contrasenyes: indiqueu de nou openPassword o permissionsPassword, o security sense passwordRequired per exportar sense protecció
+@msg	the RTF file has too many paragraphs or formatting changes to place as type (at most {MAX_PARAGRAPHS} paragraphs and {MAX_RUNS} runs)	el fitxer RTF té massa paràgrafs o canvis de format per col·locar-lo com a text (com a màxim {MAX_PARAGRAPHS} paràgrafs i {MAX_RUNS} trams)
+@msg	the RTF file is too large to place as type (at most {_1} MB)	el fitxer RTF és massa gran per col·locar-lo com a text (com a màxim {_1} MB)
+@msg	the SVG expands to more than {0} nested SVG images	l’SVG s’expandeix a més de {0} imatges SVG imbricades
+@msg	the SVG expands to more than {0} objects	l’SVG s’expandeix a més de {0} objectes
+@msg	the SVG has no drawable objects	l’SVG no té cap objecte dibuixable
+@msg	the SVGZ file unpacks to more than {_1} MB	el fitxer SVGZ es descomprimeix en més de {_1} MB
+@msg	the Word document has more than {MAX_PAGES} pages of properties, too many to place	el document de Word té més de {MAX_PAGES} pàgines de propietats, massa per col·locar-lo
+@msg	the Word document has more than {MAX_RUNS} runs of character or paragraph properties, too many to place	el document de Word té més de {MAX_RUNS} trams de propietats de caràcter o de paràgraf, massa per col·locar-lo
+@msg	the Word document has more than {_1} MB of formatting properties, too many to place	el document de Word té més de {_1} MB de propietats de format, massa per col·locar-lo
+@msg	the Word document has too much text or formatting to place as type (at most {MAX_PARAGRAPHS} paragraphs, {MAX_RUNS} runs and {_1} MB of text)	el document de Word té massa text o format per col·locar-lo com a text (com a màxim {MAX_PARAGRAPHS} paràgrafs, {MAX_RUNS} trams i {_1} MB de text)
+@msg	the Word document has too much text to place as type (at most {_1} MB)	el document de Word té massa text per col·locar-lo com a text (com a màxim {_1} MB)
+@msg	the Word document is encrypted or protected with a password; save it without one to place it	el document de Word està xifrat o protegit amb contrasenya; deseu-lo sense contrasenya per col·locar-lo
+@msg	the Word document is too large to place (its {name} stream holds more than {_1} MB)	el document de Word és massa gran per col·locar-lo (el seu flux {name} conté més de {_1} MB)
+@msg	the Word document was last saved with fast save, which Lantern Vector doesn't read; save it again with fast save turned off	el document de Word es va desar per última vegada amb desament ràpid, que Lantern Vector no llegeix; torneu-lo a desar amb el desament ràpid desactivat
+@msg	the Word document was saved by Word 6.0 or Word 95, which Lantern Vector doesn't read; save it as a Word 97-2003 document	el document de Word es va desar amb Word 6.0 o Word 95, que Lantern Vector no llegeix; deseu-lo com a document de Word 97-2003
+@msg	the Word document's text is made of more than {MAX_PIECES} pieces, too many to place	el text del document de Word consta de més de {MAX_PIECES} fragments, massa per col·locar-lo
+@msg	the action set ids are not a list	els identificadors del conjunt d’accions no són una llista
+@msg	the active paint is not a gradient	la pintura activa no és un degradat
+@msg	the artboards don't fit on the canvas: fewer artboards, less spacing or a smaller size	els taulers no caben al llenç: menys taulers, menys espaiat o una mida més petita
+@msg	the character's size can't be measured	no es pot mesurar la mida del caràcter
+@msg	the compound shape is too complex to expand	la forma composta és massa complexa per expandir-la
+@msg	the container of the listed objects is gone	el contenidor dels objectes de la llista ja no existeix
+@msg	the copy `{user_id}` can't be read as a library	la còpia `{user_id}` no es pot llegir com a biblioteca
+@msg	the copy would leave the canvas	la còpia sortiria del llenç
+@msg	the cut cannot be made on this art: {e}	no es pot fer el tall en aquest dibuix: {e}
+@msg	the data isn't an EMF or WMF picture	les dades no són una imatge EMF ni WMF
+@msg	the data isn't an EPS or PostScript picture	les dades no són una imatge EPS ni PostScript
+@msg	the deferred paste is no longer available	l’enganxat diferit ja no està disponible
+@msg	the design is too big to draw at every data point of this graph	el disseny és massa gran per dibuixar-lo a cada punt de dades d’aquest gràfic
+@msg	the design is too big to draw in every column of this graph	el disseny és massa gran per dibuixar-lo a cada columna d’aquest gràfic
+@msg	the dialog it was opened over is no longer open	el diàleg sobre el qual s’havia obert ja no és obert
+@msg	the dictionary stack overflowed	la pila de diccionaris ha desbordat
+@msg	the editing data's hash has no place	el hash de les dades d’edició no té lloc
+@msg	the entities the document declares expand to too much text	les entitats que declara el document s’expandeixen a massa text
+@msg	the envelope's content has no bounds	el contingut de l’embolcall no té límits
+@msg	the envelope's mesh is malformed	la malla de l’embolcall és mal formada
+@msg	the file holds no `variableSets` element	el fitxer no conté cap element `variableSets`
+@msg	the file is larger than {_1} MB	el fitxer és més gran de {_1} MB
+@msg	the file is too large	el fitxer és massa gran
+@msg	the file was updated or encrypted already	el fitxer ja s’ha actualitzat o xifrat
+@msg	the first character of a line has no character before it to kern: it moves only up and down (dy)	el primer caràcter d’una línia no té cap caràcter anterior per ajustar-hi l’interlletratge: només es mou amunt i avall (dy)
+@msg	the font {_1} is not available	el tipus de lletra {_1} no està disponible
+@msg	the format has no file extension	el format no té extensió de fitxer
+@msg	the graphic can't be read: {e}	no es pot llegir el gràfic: {e}
+@msg	the graphic is empty	el gràfic és buit
+@msg	the graphic's data is damaged	les dades del gràfic estan malmeses
+@msg	the graphic's document has no artboard	el document del gràfic no té cap tauler
+@msg	the header `{cell}` for `{name}` would read back as the variable `{other}`: rename one of them	la capçalera `{cell}` de `{name}` es tornaria a llegir com la variable `{other}`: canvieu el nom d’una de les dues
+@msg	the image `{path}` isn't followed: {r}	la imatge `{path}` no se segueix: {r}
+@msg	the image has no embedded pixels	la imatge no té píxels incrustats
+@msg	the image is empty	la imatge és buida
+@msg	the image is fully transparent	la imatge és totalment transparent
+@msg	the image is not on an artboard; pass rect	la imatge no és en cap tauler; indiqueu rect
+@msg	the image's pixels are missing	falten els píxels de la imatge
+@msg	the image's pixels aren't in the document	els píxels de la imatge no són al document
+@msg	the image's pixels can't be read: {e}	no es poden llegir els píxels de la imatge: {e}
+@msg	the image's transparency doesn't fit it	la transparència de la imatge no s’hi adapta
+@msg	the job would print more than {MAX_PAGES} pages	el treball imprimiria més de {MAX_PAGES} pàgines
+@msg	the job would print more than {_1} pages	el treball imprimiria més de {_1} pàgines
+@msg	the layers hold no art to mask	les capes no contenen cap dibuix per emmascarar
+@msg	the layout moved	la disposició s’ha mogut
+@msg	the library has a group `{name}` already	la biblioteca ja té un grup `{name}`
+@msg	the library has no group `{name}`	la biblioteca no té cap grup `{name}`
+@msg	the library has no item `{item}`	la biblioteca no té cap element `{item}`
+@msg	the library has no item `{other}`	la biblioteca no té cap element `{other}`
+@msg	the library holds {MAX_GROUPS} groups already	la biblioteca ja conté {MAX_GROUPS} grups
+@msg	the library holds {MAX_ITEMS} items of this kind already	la biblioteca ja conté {MAX_ITEMS} elements d’aquest tipus
+@msg	the name is empty	el nom és buit
+@msg	the object has no fill, stroke or effect	l’objecte no té farciment, traç ni efecte
+@msg	the object has no graphic style (pass `name`)	l’objecte no té cap estil gràfic (indiqueu `name`)
+@msg	the objects don't match the plan	els objectes no coincideixen amb el pla
+@msg	the open and permissions passwords must differ	les contrasenyes d’obertura i de permisos han de ser diferents
+@msg	the operand stack overflowed	la pila d’operands s’ha desbordat
+@msg	the page has no area	la pàgina no té àrea
+@msg	the page's type in an unread object's box isn't in its page art	el tipus de la pàgina al requadre d’un objecte no llegit no és al seu dibuix de pàgina
+@msg	the paint behind the proxy is not a gradient	la pintura darrere del proxy no és un degradat
+@msg	the parent must be a layer or sublayer	el pare ha de ser una capa o una subcapa
+@msg	the path can't be extended	el traçat no es pot allargar
+@msg	the path can't be inside one of the objects to attach	el traçat no pot estar dins d’un dels objectes que cal adjuntar
+@msg	the path has no segments to measure	el traçat no té segments per mesurar
+@msg	the path is empty	el traçat és buit
+@msg	the path is too short to shorten that much	el traçat és massa curt per escurçar-lo tant
+@msg	the picture has no objects	la imatge no té objectes
+@msg	the program runs too long	el programa triga massa a executar-se
+@msg	the program uses too much memory	el programa fa servir massa memòria
+@msg	the rectangle must have a width and a height	el rectangle ha de tenir amplada i alçada
+@msg	the rectangle needs a size and must lie on the canvas	el rectangle necessita una mida i ha d’estar dins del llenç
+@msg	the selected art has no width	el dibuix seleccionat no té amplada
+@msg	the selection draws nothing	la selecció no dibuixa res
+@msg	the selection has no area	la selecció no té àrea
+@msg	the selection has no art to export	la selecció no té cap dibuix per exportar
+@msg	the selection has no bounds	la selecció no té límits
+@msg	the selection has no graphic style	la selecció no té cap estil gràfic
+@msg	the slice would leave the canvas	el tall sortiria del llenç
+@msg	the spot colour couldn't be added	no s’ha pogut afegir el color de tinta plana
+@msg	the subpath has no ends to extend (it is closed or a single point)	el subtraçat no té extrems per allargar (és tancat o és un sol punt)
+@msg	the symbols are nested too deeply to expand their instances	els símbols estan imbricats massa profundament per expandir-ne les instàncies
+@msg	the text file is too large to place as type (at most {_1} MB)	el fitxer de text és massa gran per col·locar-lo com a text (com a màxim {_1} MB)
+@msg	the text is empty	el text és buit
+@msg	the text is over {_1} MB	el text supera els {_1} MB
+@msg	the top object must be a path	l’objecte superior ha de ser un traçat
+@msg	the trace was cancelled	s’ha cancel·lat el traçat automàtic
+@msg	the trailer has no size	el trailer no té mida
+@msg	the type object is flattened to nothing	l’objecte de text s’ha aplanat fins a no quedar res
+@msg	the value of axis `{tag}` must be a number or null	el valor de l’eix `{tag}` ha de ser un nombre o null
+@msg	the variable library declares more than {MAX_LIBRARY_DATASETS} data sets	la biblioteca de variables declara més de {MAX_LIBRARY_DATASETS} conjunts de dades
+@msg	the variable library declares more than {MAX_LIBRARY_ENTITIES} entities	la biblioteca de variables declara més de {MAX_LIBRARY_ENTITIES} entitats
+@msg	the variable library declares more than {MAX_LIBRARY_VARIABLES} variables	la biblioteca de variables declara més de {MAX_LIBRARY_VARIABLES} variables
+@msg	the variable library declares no variables	la biblioteca de variables no declara cap variable
+@msg	the variable library is larger than {MAX_LIBRARY_BYTES} bytes	la biblioteca de variables és més gran que {MAX_LIBRARY_BYTES} bytes
+@msg	the variable library is not UTF-8	la biblioteca de variables no és UTF-8
+@msg	the variable library is not well-formed XML: {e}	la biblioteca de variables no és XML ben format: {e}
+@msg	the variable library nests elements more than {MAX_LIBRARY_NESTING} deep	la biblioteca de variables imbrica elements a més de {MAX_LIBRARY_NESTING} nivells
+@msg	the variable library's document type declaration holds something other than entities of plain text	la declaració de tipus de document de la biblioteca de variables conté alguna cosa que no són entitats de text pla
+@msg	the variable library's entities expand to more than {MAX_LIBRARY_BYTES} bytes	les entitats de la biblioteca de variables s’expandeixen a més de {MAX_LIBRARY_BYTES} bytes
+@msg	the window has no dock	la finestra no té cap acoblament
+@msg	the written PDF has no catalog	el PDF escrit no té catàleg
+@msg	the written PDF has no cross-reference table	el PDF escrit no té taula de referències creuades
+@msg	the written PDF's metadata can't be edited	les metadades del PDF escrit no es poden editar
+@msg	there are no colour swatches to draw	no hi ha mostres de color per dibuixar
+@msg	there is already a design named `{name}`	ja hi ha un disseny anomenat `{name}`
+@msg	there is already a design named `{to}`	ja hi ha un disseny anomenat `{to}`
+@msg	there is no library: create one first	no hi ha cap biblioteca: creeu-ne una primer
+@msg	these paths are too degenerate for Shaper	aquests traçats són massa degenerats per a Shaper
+@msg	thumbnail: no page {v} (the {what} has {count})	miniatura: no hi ha la pàgina {v} ({what} en té {count})
+@msg	tileRange of {what}: {e}	tileRange de {what}: {e}
+@msg	title can't be empty	el títol no pot ser buit
+@msg	to must be fill or stroke	to ha de ser fill o stroke
+@msg	to must be smooth or corner	to ha de ser smooth o corner
+@msg	too large for a zip archive: package to a folder	massa gran per a un arxiu zip: empaqueteu en una carpeta
+@msg	too many Shaper edits	massa edicions de Shaper
+@msg	too many `points` (at most 100000)	massa `points` (com a màxim 100000)
+@msg	too many characters: at most {MAX_CHARS}	massa caràcters: com a màxim {MAX_CHARS}
+@msg	too many dots for this size: lower the frequency	massa punts per a aquesta mida: reduïu la freqüència
+@msg	too many filters over one file	massa filtres sobre un mateix fitxer
+@msg	too many overlapping paths for Shaper	massa traçats superposats per a Shaper
+@msg	too many saved clips	massa retalls desats
+@msg	too many saved graphics states	massa estats gràfics desats
+@msg	transparentImages {v}: "flatten" (the default) or "omit"	transparentImages {v}: "flatten" (el valor predeterminat) o "omit"
+@msg	two saved selections would be named `{_1}`	dues seleccions desades s’anomenarien `{_1}`
+@msg	type dimension cannot be represented with this text transform	la dimensió del text no es pot representar amb aquesta transformació de text
+@msg	type dimension must be finite	la dimensió del text ha de ser finita
+@msg	unexpected resources	recursos inesperats
+@msg	unknown CMYK profile `{name}`	perfil CMYK desconegut `{name}`
+@msg	unknown File Info field `{k}`	camp d’Informació del fitxer desconegut `{k}`
+@msg	unknown OpenType feature `{t}` in featureChanges (the tags `features` takes)	funció OpenType desconeguda `{t}` a featureChanges (les etiquetes que accepta `features`)
+@msg	unknown PDF preset `{name}` (presets: {_1})	preajust de PDF desconegut `{name}` (preajusts: {_1})
+@msg	unknown Warp style	estil de deformació desconegut
+@msg	unknown alignToPath `{a}`	alignToPath desconegut `{a}`
+@msg	unknown arrowhead {v}	punta de fletxa desconeguda {v}
+@msg	unknown artboardLayout key `{k}` (layout, columns, spacing, rightToLeft)	clau d’artboardLayout desconeguda `{k}` (layout, columns, spacing, rightToLeft)
+@msg	unknown attribute `{attribute}`	atribut desconegut `{attribute}`
+@msg	unknown attribute `{k}`	atribut desconegut `{k}`
+@msg	unknown axis `{other}` (vertical|horizontal|free)	eix desconegut `{other}` (vertical|horizontal|free)
+@msg	unknown blend mode `{b}`	mode de fusió desconegut `{b}`
+@msg	unknown blend mode {b}	mode de fusió desconegut {b}
+@msg	unknown brush type `{o}`	tipus de pinzell desconegut `{o}`
+@msg	unknown category `{c}`	categoria desconeguda `{c}`
+@msg	unknown category `{c}` ({_1})	categoria desconeguda `{c}` ({_1})
+@msg	unknown character `{c}`	caràcter desconegut `{c}`
+@msg	unknown character style number field	camp de número de l’estil de caràcter desconegut
+@msg	unknown effect `{e}`	efecte desconegut `{e}`
+@msg	unknown end {e}	extrem desconegut {e}
+@msg	unknown flattenerPreset `{name}` (High Resolution, Medium Resolution, Low Resolution or a saved one: see flattener.presets.list)	flattenerPreset desconegut `{name}` (Alta resolució, Resolució mitjana, Baixa resolució o un de desat: vegeu flattener.presets.list)
+@msg	unknown format `{f}` (lvectorswatches, gpl, ase or css)	format desconegut `{f}` (lvectorswatches, gpl, ase o css)
+@msg	unknown from {f}	origen from desconegut {f}
+@msg	unknown graph type `{t}`	tipus de gràfic desconegut `{t}`
+@msg	unknown grid colours `{name}` (one of {_1})	colors de quadrícula desconeguts `{name}` (un de {_1})
+@msg	unknown gridType `{t}`	gridType desconegut `{t}`
+@msg	unknown highlight `{v}`	ressaltat desconegut `{v}`
+@msg	unknown intent `{i}`	intenció desconeguda `{i}`
+@msg	unknown issue kind {id}	tipus de problema desconegut {id}
+@msg	unknown issue kind {v}	tipus de problema desconegut {v}
+@msg	unknown knockout state {k}	estat de buidatge desconegut {k}
+@msg	unknown language `{language}` (one of {_1})	idioma desconegut `{language}` (un de {_1})
+@msg	unknown language `{l}` (one of {_1})	idioma desconegut `{l}` (un de {_1})
+@msg	unknown method `{m}` ({_1})	mètode desconegut `{m}` ({_1})
+@msg	unknown mode `{other}` (gray, rgb, hsb, lab, cmyk or web)	mode desconegut `{other}` (gray, rgb, hsb, lab, cmyk o web)
+@msg	unknown mode `{other}` (mono|cmyk)	mode desconegut `{other}` (mono|cmyk)
+@msg	unknown mode `{other}` (rgb|cmyk|gray|global)	mode desconegut `{other}` (rgb|cmyk|gray|global)
+@msg	unknown mode `{other}` (set, add, subtract)	mode desconegut `{other}` (set, add, subtract)
+@msg	unknown mode `{o}`	mode desconegut `{o}`
+@msg	unknown mode {m}	mode desconegut {m}
+@msg	unknown model `{other}`	model desconegut `{other}`
+@msg	unknown model `{other}` (keep, new or document)	model desconegut `{other}` (keep, new o document)
+@msg	unknown op {o}	operació desconeguda {o}
+@msg	unknown order `{o}`: toggle, front, forward, backward or back	ordre desconegut `{o}`: toggle, front, forward, backward o back
+@msg	unknown overprints `{v}` (preserve, simulate or discard)	sobreimpressions desconegudes `{v}` (preserve, simulate o discard)
+@msg	unknown panel	panell desconegut
+@msg	unknown pieLegend `{v}` (none, standard or wedges)	pieLegend desconegut `{v}` (none, standard o wedges)
+@msg	unknown piePosition `{v}` (even, ratio or stacked)	piePosition desconegut `{v}` (even, ratio o stacked)
+@msg	unknown pieSort `{v}` (none, all or first)	pieSort desconegut `{v}` (none, all o first)
+@msg	unknown plate `{n}`	placa desconeguda `{n}`
+@msg	unknown preference `{k}`	preferència desconeguda `{k}`
+@msg	unknown profile {id} (see stroke.widthProfile.list)	perfil desconegut {id} (vegeu stroke.widthProfile.list)
+@msg	unknown proof target `{t}`	destinació de prova desconeguda `{t}`
+@msg	unknown quotes key `{k}` (double, single)	clau de cometes desconeguda `{k}` (double, single)
+@msg	unknown resolution `{v}`	resolució desconeguda `{v}`
+@msg	unknown rule `{rule}` ({_1})	regla desconeguda `{rule}` ({_1})
+@msg	unknown rule `{r}` (see color.harmony)	regla desconeguda `{r}` (vegeu color.harmony)
+@msg	unknown setting `{k}`	ajust desconegut `{k}`
+@msg	unknown shape `{v}` (circle|ellipse|square|diamond|line)	forma desconeguda `{v}` (circle|ellipse|square|diamond|line)
+@msg	unknown spacing `{o}` (smooth|steps|distance)	espaiat desconegut `{o}` (smooth|steps|distance)
+@msg	unknown tileType `{t}` ({_1})	tileType desconegut `{t}` ({_1})
+@msg	unknown units	unitats desconegudes
+@msg	unknown units `{u}`	unitats desconegudes `{u}`
+@msg	unknown value axis `{v}` (left, right or both)	eix de valors desconegut `{v}` (left, right o both)
+@msg	unknown variation `{v}` (tintsShades|warmCool|vividMuted)	variació desconeguda `{v}` (tintsShades|warmCool|vividMuted)
+@msg	unknown warp style `{s}`	estil de deformació desconegut `{s}`
+@msg	unknown {key} `{v}` (none, short or full)	{key} desconegut `{v}` (none, short o full)
+@msg	unknown {key} profile `{n}`	perfil de {key} desconegut `{n}`
+@msg	unknown {k} key `{key}` (size, position)	clau de {k} desconeguda `{key}` (size, position)
+@msg	unreadable object	objecte il·legible
+@msg	unsafe destination file name	nom de fitxer de destinació no segur
+@msg	use paths or compound paths	feu servir traçats o traçats compostos
+@msg	useArtboards must be true or false, not {v}	useArtboards ha de ser true o false, no {v}
+@msg	value for `{var}` must match its variable kind	el valor de `{var}` ha de coincidir amb el tipus de la seva variable
+@msg	variable `{_1}` is already defined	la variable `{_1}` ja està definida
+@msg	variable `{name}` is already defined	la variable `{name}` ja està definida
+@msg	variable `{name}` is declared twice	la variable `{name}` està declarada dues vegades
+@msg	variable `{to}` already exists	la variable `{to}` ja existeix
+@msg	view is required	cal indicar view
+@msg	view must be one of {_1}	view ha de ser un de {_1}
+@msg	warpStyle can only edit an applied Warp effect	warpStyle només pot editar un efecte de deformació aplicat
+@msg	width and height must be more than 0 and at most {limit}	l’amplada i l’alçada han de ser superiors a 0 i com a màxim {limit}
+@msg	width factors must be finite	els factors d’amplada han de ser finits
+@msg	width must be positive	l’amplada ha de ser positiva
+@msg	width out of range	amplada fora de l’interval
+@msg	width/height must be > 0	l’amplada i l’alçada han de ser > 0
+@msg	x and y must be finite numbers	x i y han de ser nombres finits
+@msg	x and y must be given together	x i y s’han d’indicar junts
+@msg	zone needs an anchor: dock beside a panel with anchor, or in a new dock column with side (Start or End)	zone necessita un ancoratge: acobleu al costat d’un panell amb anchor, o en una columna d’acoblament nova amb side (Start o End)
+@msg	zoom must be positive	el zoom ha de ser positiu
+@msg	{C}: no effect at index {list}	{C}: no hi ha cap efecte a l’índex {list}
+@msg	{DEFAULT_PRESET} is protected and stays	{DEFAULT_PRESET} està protegit i es manté
+@msg	{DEFAULT_PRESET} is protected: save the settings under another name	{DEFAULT_PRESET} està protegit: deseu els ajustos amb un altre nom
+@msg	{LABEL} produced an empty result	{LABEL} ha produït un resultat buit
+@msg	{_1} MB of document, at most {_2} MB	{_1} MB de document, com a màxim {_2} MB
+@msg	{_1} MB of images, at most {_2} MB	{_1} MB d’imatges, com a màxim {_2} MB
+@msg	{_1} bytes of RGBA data for a {width} × {height} image	{_1} bytes de dades RGBA per a una imatge de {width} × {height}
+@msg	{_1} can't be read, or changed since it was read: relink or update it first	{_1} no es pot llegir, o ha canviat des que es va llegir: torneu-lo a enllaçar o actualitzeu-lo primer
+@msg	{_1} can't go into {into}	{_1} no pot anar dins de {into}
+@msg	{_1} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing	{_1} no pot limitar la impressió a baixa resolució: trieu PDF 1.4 o posterior, o permeteu la impressió en alta resolució
+@msg	{_1} files can't be opened yet	encara no es poden obrir fitxers {_1}
+@msg	{_1} files can't be password-protected: remove the passwords or choose no standard	els fitxers {_1} no es poden protegir amb contrasenya: traieu les contrasenyes o trieu cap estàndard
+@msg	{_1} files can't be {_2}	els fitxers {_1} no poden ser {_2}
+@msg	{_1} files can't carry editing data: turn off preserveEditing	els fitxers {_1} no poden contenir dades d’edició: desactiveu preserveEditing
+@msg	{_1} files can't have PDF layers: turn off createLayers	els fitxers {_1} no poden tenir capes PDF: desactiveu createLayers
+@msg	{_1} files need a creation date, and this platform has no clock to give one	els fitxers {_1} necessiten una data de creació, i aquesta plataforma no té rellotge per donar-la
+@msg	{_1} isn't a path	{_1} no és un traçat
+@msg	{_1} options: {e}	opcions de {_1}: {e}
+@msg	{_1} paints nothing to rasterize	{_1} no pinta res per rasteritzar
+@msg	{_1} passwords can have up to {MAX_LEGACY_PASSWORD} ASCII characters (PDF 1.7 and later take any)	les contrasenyes de {_1} poden tenir fins a {MAX_LEGACY_PASSWORD} caràcters ASCII (PDF 1.7 i posteriors n’admeten qualsevol)
+@msg	{_1} with linked images or an image map writes several files: use document.export	{_1} amb imatges enllaçades o un mapa d’imatge escriu diversos fitxers: feu servir document.export
+@msg	{_1} writes one file per artboard here: use document.export, or name one artboard	aquí {_1} escriu un fitxer per tauler: feu servir document.export, o indiqueu un sol tauler
+@msg	{_1} × {_2} pixels is too large for {_3} (at most {max} pixels a side): lower the scale	{_1} × {_2} píxels és massa gran per a {_3} (com a màxim {max} píxels per costat): reduïu l’escala
+@msg	{_1}: belongs to another account	{_1}: pertany a un altre compte
+@msg	{_1}: not a folder of its own	{_1}: no és una carpeta pròpia
+@msg	{_1}: not a plain file	{_1}: no és un fitxer normal
+@msg	{dest}: {e}	{dest}: {e}
+@msg	{doc} has no folder	{doc} no té carpeta
+@msg	{file} isn't linked	{file} no està enllaçat
+@msg	{folder} is not a package folder	{folder} no és una carpeta de paquet
+@msg	{folder}: more than {max} files and folders	{folder}: més de {max} fitxers i carpetes
+@msg	{folder}: {e}	{folder}: {e}
+@msg	{g} is not a Live Paint group	{g} no és un grup de Pintura interactiva
+@msg	{id} is not a slice	{id} no és un tall
+@msg	{key} must be 0–{MAX_ADD_AROUND} pt	{key} ha de ser entre 0 i {MAX_ADD_AROUND} pt
+@msg	{key} must be [x,y]	{key} ha de ser [x,y]
+@msg	{key} must be a percentage {min}..100	{key} ha de ser un percentatge de {min} a 100
+@msg	{key} must be a positive number, not {n}	{key} ha de ser un nombre positiu, no {n}
+@msg	{key} must be a positive number, not {v}	{key} ha de ser un nombre positiu, no {v}
+@msg	{key} must be one of {_1}	{key} ha de ser un de {_1}
+@msg	{key} must be {_1}, got {s}	{key} ha de ser {_1}, i s’ha rebut {s}
+@msg	{key} must name a floating panel	{key} ha d’anomenar un panell flotant
+@msg	{key} must name a panel in another group	{key} ha d’anomenar un panell d’un altre grup
+@msg	{key} must name a panel that shows	{key} ha d’anomenar un panell que es mostri
+@msg	{key} must name a registered panel	{key} ha d’anomenar un panell registrat
+@msg	{kind} files have no transparency, and the file would have {what}: flatten it first (object.flattenTransparency)	els fitxers {kind} no tenen transparència, i el fitxer tindria {what}: aplaneu-lo primer (object.flattenTransparency)
+@msg	{kind} images can't be opened (see document.formats)	les imatges {kind} no es poden obrir (vegeu document.formats)
+@msg	{k} `{v}` is not one of the choices	{k} `{v}` no és cap de les opcions
+@msg	{k} is too long (at most {MAX_TEXT} characters)	{k} és massa llarg (com a màxim {MAX_TEXT} caràcters)
+@msg	{k} must be > 0	{k} ha de ser > 0
+@msg	{k} must be a number (pt) or a length such as "210 mm"	{k} ha de ser un nombre (pt) o una longitud com ara "210 mm"
+@msg	{k} must be a number from {min} to {max}	{k} ha de ser un nombre de {min} a {max}
+@msg	{k} must be a number or "auto"	{k} ha de ser un nombre o "auto"
+@msg	{k} must be a string	{k} ha de ser una cadena
+@msg	{k} must be text	{k} ha de ser text
+@msg	{k} must be true or false	{k} ha de ser true o false
+@msg	{k} must be {{size?, position?}}	{k} ha de ser {{size?, position?}}
+@msg	{k}: can't read `{s}` as a length	{k}: no es pot llegir `{s}` com a longitud
+@msg	{label} must be a number at most {max}	{label} ha de ser un nombre com a màxim {max}
+@msg	{label} must be a number from -1296 to 1296	{label} ha de ser un nombre de -1296 a 1296
+@msg	{label} must be a number from 1 to 10000	{label} ha de ser un nombre d’1 a 10000
+@msg	{name} `{s}`: {ids}	{name} `{s}`: {ids}
+@msg	{name} is built in and can't be deleted	{name} és integrat i no es pot suprimir
+@msg	{name}: CRC or size mismatch	{name}: la CRC o la mida no coincideixen
+@msg	{name}: only this Affinity file's embedded preview could be read; use File › Open to see it with its warning, or export SVG or PDF from Affinity before placing	{name}: només s’ha pogut llegir la previsualització incrustada d’aquest fitxer d’Affinity; feu servir Fitxer › Obre per veure’l amb el seu avís, o exporteu SVG o PDF des d’Affinity abans de col·locar-lo
+@msg	{name}: {e}	{name}: {e}
+@msg	{native}; its embedded preview can't be read either ({e})	{native}; tampoc no es pot llegir la seva previsualització incrustada ({e})
+@msg	{std} files are CMYK, and the file would have colours in {_1}	els fitxers {std} són CMYK, i el fitxer tindria colors en {_1}
+@msg	{std} files embed their fonts, and the file would have one that isn't	els fitxers {std} incrusten els seus tipus de lletra, i el fitxer en tindria un que no ho està
+@msg	{target} is the file this document was read from, and reading it left things out ({what}): writing over it would lose them for good. Write another file instead, or pass acknowledgeLoss: true to replace it anyway	{target} és el fitxer del qual es va llegir aquest document, i en llegir-lo es van deixar coses fora ({what}): sobreescriure’l les perdria per sempre. Escriviu un altre fitxer, o passeu acknowledgeLoss: true per substituir-lo igualment
+@msg	{ty} brushes need selected art (or params.{k})	els pinzells {ty} necessiten un dibuix seleccionat (o params.{k})
+@msg	{v} is not an asset id	{v} no és un identificador de recurs
+@msg	{what} can't be intertwined	{what} no es pot entrellaçar
+@msg	{what} doesn't fit the paper with its bleed and marks	{what} no cap al paper amb el seu sagnat i les seves marques
+@msg	{what} would print on more than {MAX_TILES} tiles: scale it down	{what} s’imprimiria en més de {MAX_TILES} mosaics: reduïu-ne l’escala
+@msg	Alignment must be one of the choices	L’alineació ha de ser una de les opcions
+@msg	Line Gap must be a number	L’interlineat ha de ser un nombre
+@msg	`at` must be a point [x, y]	`at` ha de ser un punt [x, y]
+@msg	`points` must hold from 2 to 100000 points	`points` ha de contenir de 2 a 100000 punts
+@msg	`rect` must be [x, y, width, height]	`rect` ha de ser [x, y, width, height]
+@msg	`tolerance` must be from 0 to 100 pt	`tolerance` ha de ser de 0 a 100 pt
+@msg	`warichuAlign` must be one of {_1}	`warichuAlign` ha de ser un de {_1}
+@msg	`warichuLines` must be a whole number from {_1} to {_2}	`warichuLines` ha de ser un nombre enter de {_1} a {_2}
+@msg	bad point {v}: expected [x, y]	punt {v} no vàlid: s’esperava [x, y]
+@msg	give exactly one of `at`, `rect` and `points`	indiqueu exactament un de `at`, `rect` i `points`
+@msg	the line is too long, or the paths it passes too many, to check	la línia és massa llarga, o els traçats que travessa són massa, per comprovar-ho
+@msg	the paths are too many or too tangled to find where they cross	els traçats són massa o massa enredats per trobar on es creuen
+@msg	the rectangle or line reaches too many paths to check	el rectangle o la línia arriba a massa traçats per comprovar-los
+@msg	{name} must be a number	{name} ha de ser un nombre
