@@ -100,7 +100,7 @@ impl LanternVectorApp {
                 Err(e) => self.status(e.to_string()),
             }
         }
-        let (last_key, focus_key) = (egui::Id::unique("linkWatch.lastScan"), egui::Id::unique("linkWatch.focused"));
+        let (last_key, focus_key) = (egui::Id::new("linkWatch.lastScan"), egui::Id::new("linkWatch.focused"));
         let focused = ctx.input(|i| i.focused);
         let was_focused: bool = ctx.data(|d| d.get_temp(focus_key)).unwrap_or(focused);
         ctx.data_mut(|d| d.insert_temp(focus_key, focused));
@@ -109,7 +109,7 @@ impl LanternVectorApp {
         }
         let last: f64 = ctx.data(|d| d.get_temp(last_key)).unwrap_or(f64::NEG_INFINITY);
         // The active document as the last look saw it: its uid and revision.
-        let (seen_key, doc) = (egui::Id::unique("linkWatch.seen"), self.session.active().map(|d| (d.uid, d.revision)));
+        let (seen_key, doc) = (egui::Id::new("linkWatch.seen"), self.session.active().map(|d| (d.uid, d.revision)));
         // View › Show Missing Links just turned on: its first scan runs on the worker now, and
         // the canvas repaints from the result (the toggle itself never reads files).
         if now - last >= 2.0 || (focused && !was_focused) || self.session.missing_link_scan_due() {
@@ -121,7 +121,7 @@ impl LanternVectorApp {
             self.session.start_link_scan_with_wake(move || repaint.request_repaint());
             let links = self.session.link_scan.is_some();
             ctx.data_mut(|d| {
-                d.insert_temp(egui::Id::unique("linkWatch.links"), links);
+                d.insert_temp(egui::Id::new("linkWatch.links"), links);
                 d.insert_temp(seen_key, doc);
             });
         }
@@ -129,7 +129,7 @@ impl LanternVectorApp {
             // The worker requests a repaint after publishing its stamps.
             return;
         }
-        if ctx.data(|d| d.get_temp::<bool>(egui::Id::unique("linkWatch.links"))).unwrap_or(false) {
+        if ctx.data(|d| d.get_temp::<bool>(egui::Id::new("linkWatch.links"))).unwrap_or(false) {
             ctx.request_repaint_after(std::time::Duration::from_millis(2000));
         } else if ctx.data(|d| d.get_temp::<Option<(u64, u64)>>(seen_key)).is_some_and(|seen| seen != doc) {
             // The document changed (a file placed into one without links) or another came to the
