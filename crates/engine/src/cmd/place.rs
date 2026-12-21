@@ -441,8 +441,9 @@ fn load_into(p: &Value, cmd: &str, board: Option<Rect>, link_pdf: bool, given: O
         (art_of(layer_art(&layers)), frame)
     } else {
         let n = doc.artboards.len();
-        let pages = if n == 1 { "page" } else { "pages" };
-        let board = doc.artboards.get(page - 1).map(|a| a.rect).ok_or_else(|| bad(cmd, format!("page {page}: `{name}` has {n} {pages}")))?;
+        // Whole sentences, so that each language's catalog gives its own plural forms (`@msgplural`).
+        let missing = || if n == 1 { format!("page {page}: `{name}` has {n} page") } else { format!("page {page}: `{name}` has {n} pages") };
+        let board = doc.artboards.get(page - 1).map(|a| a.rect).ok_or_else(|| bad(cmd, missing()))?;
         // An EPS file's art is whatever lies on the artboard.
         (on_artboard(&symbols, &layers, board), crop.then_some(board))
     };

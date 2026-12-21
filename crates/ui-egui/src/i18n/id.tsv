@@ -9282,3 +9282,19 @@ file-filter	Applications	Aplikasi
 	Stabilizer Length	Panjang penstabil
 	Rope	Tali
 	Check for Updates at Startup	Periksa pembaruan saat aplikasi dimulai
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	halaman {page}: `{name}` memiliki {n} halaman
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	halaman {page}: `{name}` memiliki {n} artboard
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	pelestarian tidak diterapkan pada gambar {id}: gambar yang diubah dengan Distorsi perspektif atau Distorsi bebas mempertahankan sudutnya
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	pelestarian tidak diterapkan pada gambar {ids}: gambar yang diubah dengan Distorsi perspektif atau Distorsi bebas mempertahankan sudutnya
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} font tidak memiliki glif untuk sampel: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} font tidak dapat dimuat dan dilewati: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} dan {n} lainnya
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instruksi dari jenis yang tidak dibaca Lantern Vector dilewati
+@msgplural	{n} object|{n} objects	{n} objek
+@msgplural	{n} artboard|{n} artboards	{n} Artboard
+@msgplural	{n} guide|{n} guides	{n} panduan
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	Titik asal penggaris berada di luar kanvas (lebih dari {limit} pt dari titik asal) dan telah direset
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Dihapus di luar kanvas (lebih dari {limit} pt dari titik asal): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Dihapus di luar kanvas (lebih dari {limit} pt dari titik asal): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Dihapus di luar kanvas (lebih dari {limit} pt dari titik asal): {beyond}; titik asal penggaris, yang juga di luar kanvas, telah direset
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Dihapus di luar kanvas (lebih dari {limit} pt dari titik asal): {beyond}; titik asal penggaris, yang juga di luar kanvas, telah direset

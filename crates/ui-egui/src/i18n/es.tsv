@@ -10995,3 +10995,19 @@ file-filter	Applications	Aplicaciones
 	Stabilizer Length	Longitud del estabilizador
 	Rope	Cuerda
 	Check for Updates at Startup	Buscar actualizaciones al iniciar
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	página {page}: `{name}` tiene {n} página|página {page}: `{name}` tiene {n} páginas
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	página {page}: `{name}` tiene {n} mesa de trabajo|página {page}: `{name}` tiene {n} mesas de trabajo
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	no se aplicó la conservación a la imagen {id}: una imagen modificada con Distorsión de perspectiva o Distorsión libre conserva sus vértices
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	no se aplicó la conservación a las imágenes {ids}: una imagen modificada con Distorsión de perspectiva o Distorsión libre conserva sus vértices
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} fuente no tiene glifos para la muestra: {names}|{n} fuentes no tienen glifos para la muestra: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	No se pudo cargar {n} fuente y se omitió: {names}|No se pudieron cargar {n} fuentes y se omitieron: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} y {n} más|{names} y {n} más
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Se omitió {n} instrucción de un tipo que Lantern Vector no lee|Se omitieron {n} instrucciones de tipos que Lantern Vector no lee
+@msgplural	{n} object|{n} objects	{n} objeto|{n} objetos
+@msgplural	{n} artboard|{n} artboards	{n} mesa de trabajo|{n} mesas de trabajo
+@msgplural	{n} guide|{n} guides	{n} guía|{n} guías
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	el origen de las reglas estaba fuera del lienzo (a más de {limit} pt del origen) y se restableció
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}; el origen de las reglas, también fuera del lienzo, se restableció
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}; el origen de las reglas, también fuera del lienzo, se restableció

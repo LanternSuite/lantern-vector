@@ -8949,3 +8949,19 @@ file-filter	Applications	Ứng dụng
 	Stabilizer Length	Độ dài ổn định
 	Rope	Dây kéo
 	Check for Updates at Startup	Kiểm tra bản cập nhật khi khởi động
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	trang {page}: `{name}` có {n} trang
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	trang {page}: `{name}` có {n} bảng vẽ
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	tùy chọn giữ nguyên chưa được áp dụng cho hình ảnh {id}: hình ảnh bị thay đổi bằng Làm méo phối cảnh hoặc Làm méo tự do sẽ giữ các góc của nó
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	tùy chọn giữ nguyên chưa được áp dụng cho các hình ảnh {ids}: các hình ảnh bị thay đổi bằng Làm méo phối cảnh hoặc Làm méo tự do sẽ giữ các góc của chúng
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} phông chữ thiếu glyph cho mẫu: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} phông chữ không tải được và đã bị bỏ qua: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} và {n} mục khác
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Đã bỏ qua {n} lệnh thuộc loại mà Lantern Vector không đọc
+@msgplural	{n} object|{n} objects	{n} đối tượng
+@msgplural	{n} artboard|{n} artboards	{n} bảng vẽ
+@msgplural	{n} guide|{n} guides	{n} đường căn
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	gốc thước nằm ngoài vùng vẽ (cách gốc hơn {limit} pt) và đã được đặt lại
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Đã gỡ bỏ phần nằm ngoài vùng vẽ (cách gốc hơn {limit} pt): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Đã gỡ bỏ phần nằm ngoài vùng vẽ (cách gốc hơn {limit} pt): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Đã gỡ bỏ phần nằm ngoài vùng vẽ (cách gốc hơn {limit} pt): {beyond}; gốc thước, cũng nằm ngoài vùng vẽ, đã được đặt lại
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Đã gỡ bỏ phần nằm ngoài vùng vẽ (cách gốc hơn {limit} pt): {beyond}; gốc thước, cũng nằm ngoài vùng vẽ, đã được đặt lại

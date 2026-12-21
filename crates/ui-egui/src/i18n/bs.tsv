@@ -8160,3 +8160,19 @@ file-filter	Applications	Aplikacije
 	Stabilizer Length	Dužina stabilizatora
 	Rope	Uže
 	Check for Updates at Startup	Provjeri ažuriranja pri pokretanju
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	stranica {page}: `{name}` ima {n} stranicu|stranica {page}: `{name}` ima {n} stranice|stranica {page}: `{name}` ima {n} stranica
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	stranica {page}: `{name}` ima {n} radnu ploču|stranica {page}: `{name}` ima {n} radne ploče|stranica {page}: `{name}` ima {n} radnih ploča
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	očuvanje nije primijenjeno na sliku {id}: slika izmijenjena alatom Izobličenje perspektive ili Slobodno izobličenje zadržava svoje uglove
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	očuvanje nije primijenjeno na slike {ids}: slika izmijenjena alatom Izobličenje perspektive ili Slobodno izobličenje zadržava svoje uglove
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} font nema glife za uzorak: {names}|{n} fonta nemaju glife za uzorak: {names}|{n} fontova nema glife za uzorak: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} font nije mogao biti učitan i izostavljen je: {names}|{n} fonta nisu mogla biti učitana i izostavljena su: {names}|{n} fontova nije moglo biti učitano i izostavljeno je: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} i još {n}|{names} i još {n}|{names} i još {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Preskočena je {n} instrukcija vrste koju Lantern Vector ne čita|Preskočene su {n} instrukcije vrsta koje Lantern Vector ne čita|Preskočeno je {n} instrukcija vrsta koje Lantern Vector ne čita
+@msgplural	{n} object|{n} objects	{n} objekat|{n} objekta|{n} objekata
+@msgplural	{n} artboard|{n} artboards	{n} radna ploča|{n} radne ploče|{n} radnih ploča
+@msgplural	{n} guide|{n} guides	{n} vodilica|{n} vodilice|{n} vodilica
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	ishodište ravnala nalazilo se izvan platna (dalje od {limit} pt od ishodišta) i vraćeno je na početno
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}; ishodište ravnala, također izvan njega, vraćeno je na početno
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}; ishodište ravnala, također izvan njega, vraćeno je na početno

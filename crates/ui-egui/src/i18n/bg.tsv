@@ -9131,3 +9131,19 @@ file-filter	Applications	Приложения
 	Stabilizer Length	Дължина на стабилизатора
 	Rope	Въже
 	Check for Updates at Startup	Проверка за обновявания при стартиране
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	страница {page}: `{name}` има {n} страница|страница {page}: `{name}` има {n} страници
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	страница {page}: `{name}` има {n} работна област|страница {page}: `{name}` има {n} работни области
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	„Запазване“ не беше приложено към изображение {id}: изображение, променено с „Перспективно изкривяване“ или „Свободно изкривяване“, запазва ъглите си
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	„Запазване“ не беше приложено към изображения {ids}: изображение, променено с „Перспективно изкривяване“ или „Свободно изкривяване“, запазва ъглите си
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} шрифт няма глифове за примера: {names}|{n} шрифта нямат глифове за примера: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} шрифт не можа да се зареди и беше пропуснат: {names}|{n} шрифта не можаха да се заредят и бяха пропуснати: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} и още {n}|{names} и още {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} инструкция от вид, който Lantern Vector не чете, беше пропусната|{n} инструкции от видове, които Lantern Vector не чете, бяха пропуснати
+@msgplural	{n} object|{n} objects	{n} обект|{n} обекта
+@msgplural	{n} artboard|{n} artboards	{n} работна област|{n} работни области
+@msgplural	{n} guide|{n} guides	{n} водач|{n} водача
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	началото на линийката беше извън платното (на повече от {limit} pt от началото) и беше нулирано
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Премахнато извън платното (на повече от {limit} pt от началото): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Премахнато извън платното (на повече от {limit} pt от началото): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Премахнато извън платното (на повече от {limit} pt от началото): {beyond}; началото на линийката, също извън него, беше нулирано
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Премахнато извън платното (на повече от {limit} pt от началото): {beyond}; началото на линийката, също извън него, беше нулирано

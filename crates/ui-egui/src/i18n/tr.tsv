@@ -11015,3 +11015,19 @@ file-filter	Applications	Uygulamalar
 	Stabilizer Length	Sabitleyici uzunluğu
 	Rope	İp
 	Check for Updates at Startup	Başlangıçta güncellemeleri denetle
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	sayfa {page}: `{name}` {n} sayfa içeriyor|sayfa {page}: `{name}` {n} sayfa içeriyor
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	sayfa {page}: `{name}` {n} çalışma yüzeyi içeriyor|sayfa {page}: `{name}` {n} çalışma yüzeyi içeriyor
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	koruma {id} numaralı resme uygulanmadı: Perspektif Deformasyonu veya Serbest Deformasyon ile değiştirilen bir resim köşelerini korur
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	koruma {ids} numaralı resimlere uygulanmadı: Perspektif Deformasyonu veya Serbest Deformasyon ile değiştirilen resimler köşelerini korur
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} yazı tipinde örnek için glifler yok: {names}|{n} yazı tipinde örnek için glifler yok: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} yazı tipi yüklenemedi ve dışarıda bırakıldı: {names}|{n} yazı tipi yüklenemedi ve dışarıda bırakıldı: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} ve {n} tane daha|{names} ve {n} tane daha
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Lantern Vector'ün okumadığı türlerden {n} yönerge atlandı|Lantern Vector'ün okumadığı türlerden {n} yönerge atlandı
+@msgplural	{n} object|{n} objects	{n} nesne|{n} nesne
+@msgplural	{n} artboard|{n} artboards	{n} çalışma yüzeyi|{n} çalışma yüzeyi
+@msgplural	{n} guide|{n} guides	{n} kılavuz|{n} kılavuz
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	cetvelin kökeni tuvalin dışında kalıyordu (başlangıç noktasından {limit} pt'den uzak) ve sıfırlandı
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}; tuvalin dışında kalan cetvel kökeni de sıfırlandı
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}; tuvalin dışında kalan cetvel kökeni de sıfırlandı

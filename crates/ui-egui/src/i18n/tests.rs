@@ -230,6 +230,52 @@ fn messages_translate_in_every_complete_language() {
     assert_eq!(message(lang("de"), &saved(2)), "/out/art with notes.pdf mit 2 Hinweisen gespeichert: a note");
 }
 
+/// The engine's messages with a count, in the English the engine writes for one, a few and several of a thing.
+fn counted_messages(n: usize) -> Vec<String> {
+    let s = |one: &str, other: &str| crate::i18n::msg_n(n as u64, one, other, &[]);
+    vec![
+        s("page 9: `a.pdf` has {n} page", "page 9: `a.pdf` has {n} pages"),
+        s("page 9: `a.lvector` has {n} artboard", "page 9: `a.lvector` has {n} artboards"),
+        s("{n} font lacks glyphs for the sample: Mono", "{n} fonts lack glyphs for the sample: Mono"),
+        s("{n} font could not be loaded and was left out: Mono", "{n} fonts could not be loaded and were left out: Mono"),
+        s(
+            "{n} instruction of kinds Lantern Vector doesn't read was skipped",
+            "{n} instructions of kinds Lantern Vector doesn't read were skipped",
+        ),
+        s("{n} object", "{n} objects"),
+        s("{n} artboard", "{n} artboards"),
+        s("{n} guide", "{n} guides"),
+    ]
+}
+
+/// The engine's messages with a count take each language's plural forms from its `@msgplural` rows: every complete
+/// catalog translates them, and Russian shows another form for 1, 3 and 5.
+#[test]
+fn engine_counts_take_each_languages_plural_forms() {
+    for code in COMPLETE_MESSAGES {
+        for n in [1, 3, 5] {
+            for english in counted_messages(n) {
+                let shown = message(lang(code), &english);
+                assert!(shown != english, "{code}: {english:?} shows in English");
+            }
+        }
+    }
+    let ru = |n: usize| counted_messages(n).iter().map(|m| message(lang("ru"), m).replace(&n.to_string(), "#")).collect::<Vec<_>>();
+    let (one, few, many) = (ru(1), ru(3), ru(5));
+    for ((one, few), many) in one.iter().zip(&few).zip(&many) {
+        assert!(one != few && few != many && one != many, "{one:?}, {few:?}, {many:?}");
+    }
+    // The list of what lay beyond the canvas: each count in its own form, inside a translated sentence.
+    let gone = lantern_vector_doc::BeyondCanvas { objects: 0, artboards: 1, guides: 3, ruler_origin: true }.note().unwrap();
+    assert!(gone.starts_with("1 artboard, 3 guides beyond the canvas"), "{gone}");
+    let shown = message(lang("de"), &gone);
+    assert!(shown.contains("1 Zeichenfläche, 3 Hilfslinien") && !shown.contains("beyond"), "{shown}");
+    for ids in ["image 7", "images 7, 9"] {
+        let note = format!("preserve was not applied to {ids}: an image changed by Perspective Distort or Free Distort keeps its corners");
+        assert_ne!(message(lang("de"), &note), note);
+    }
+}
+
 /// On the web a language is offered only when a face draws each of its scripts: Latin, Cyrillic
 /// and Greek always, any other script only with a face tagged with it (the union tags `Jpan` and
 /// `Kore` count for their parts). Every other build offers every language.

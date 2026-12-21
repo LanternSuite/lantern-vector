@@ -10695,3 +10695,19 @@ file-filter	Applications	응용 프로그램
 	Stabilizer Length	안정화 길이
 	Rope	로프
 	Check for Updates at Startup	시작할 때 업데이트 확인
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	페이지 {page}: `{name}`에 페이지 {n}개가 있습니다
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	페이지 {page}: `{name}`에 아트보드 {n}개가 있습니다
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	이미지 {id}에는 보존이 적용되지 않았습니다. 원근 왜곡 또는 자유 왜곡으로 변경된 이미지는 모서리를 유지합니다
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	이미지 {ids}에는 보존이 적용되지 않았습니다. 원근 왜곡 또는 자유 왜곡으로 변경된 이미지는 모서리를 유지합니다
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	글꼴 {n}개에 샘플용 글리프가 없습니다: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	글꼴 {n}개를 불러오지 못해 제외했습니다: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} 외 {n}개
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Lantern Vector가 읽지 않는 종류의 명령 {n}개를 건너뛰었습니다
+@msgplural	{n} object|{n} objects	오브젝트 {n}개
+@msgplural	{n} artboard|{n} artboards	아트보드 {n}개
+@msgplural	{n} guide|{n} guides	안내선 {n}개
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	눈금자 원점이 캔버스 밖에 있어(원점에서 {limit} pt 넘게 떨어짐) 초기화했습니다
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}. 눈금자 원점도 캔버스 밖에 있어 초기화했습니다
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}. 눈금자 원점도 캔버스 밖에 있어 초기화했습니다

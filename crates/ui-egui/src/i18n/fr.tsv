@@ -11054,3 +11054,19 @@ file-filter	Applications	Applications
 	Stabilizer Length	Longueur du stabilisateur
 	Rope	Corde
 	Check for Updates at Startup	Rechercher les mises à jour au démarrage
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	page {page} : `{name}` compte {n} page|page {page} : `{name}` compte {n} pages
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	page {page} : `{name}` compte {n} plan de travail|page {page} : `{name}` compte {n} plans de travail
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	la préservation n’a pas été appliquée à l’image {id} : une image modifiée par Distorsion de perspective ou Distorsion manuelle conserve ses angles
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	la préservation n’a pas été appliquée aux images {ids} : une image modifiée par Distorsion de perspective ou Distorsion manuelle conserve ses angles
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} police ne contient pas de glyphes pour l’échantillon : {names}|{n} polices ne contiennent pas de glyphes pour l’échantillon : {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} police n’a pas pu être chargée et a été exclue : {names}|{n} polices n’ont pas pu être chargées et ont été exclues : {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} et {n} autre|{names} et {n} autres
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instruction d’un type que Lantern Vector ne lit pas a été ignorée|{n} instructions d’un type que Lantern Vector ne lit pas ont été ignorées
+@msgplural	{n} object|{n} objects	{n} objet|{n} objets
+@msgplural	{n} artboard|{n} artboards	{n} plan de travail|{n} plans de travail
+@msgplural	{n} guide|{n} guides	{n} repère|{n} repères
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	L’origine des règles se trouvait au-delà de la toile (à plus de {limit} pt de l’origine) et a été réinitialisée
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Supprimé au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Supprimés au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Supprimé au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond} ; l’origine des règles, également au-delà, a été réinitialisée
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Supprimés au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond} ; l’origine des règles, également au-delà, a été réinitialisée

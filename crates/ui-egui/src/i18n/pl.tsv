@@ -10921,3 +10921,19 @@ file-filter	Applications	Aplikacje
 	Stabilizer Length	Długość stabilizatora
 	Rope	Lina
 	Check for Updates at Startup	Sprawdzaj aktualizacje przy uruchomieniu
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	strona {page}: `{name}` ma {n} stronę|strona {page}: `{name}` ma {n} strony|strona {page}: `{name}` ma {n} stron
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	strona {page}: `{name}` ma {n} obszar kompozycji|strona {page}: `{name}` ma {n} obszary kompozycji|strona {page}: `{name}` ma {n} obszarów kompozycji
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	zachowanie nie zostało zastosowane do obrazu {id}: obraz zmieniony przez Zniekształcenie perspektywiczne lub Swobodne zniekształcanie zachowuje swoje narożniki
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	zachowanie nie zostało zastosowane do obrazów {ids}: obrazy zmienione przez Zniekształcenie perspektywiczne lub Swobodne zniekształcanie zachowują swoje narożniki
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} czcionka nie ma glifów dla próbki: {names}|{n} czcionki nie mają glifów dla próbki: {names}|{n} czcionek nie ma glifów dla próbki: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	Pominięto {n} czcionkę, której nie udało się wczytać: {names}|Pominięto {n} czcionki, których nie udało się wczytać: {names}|Pominięto {n} czcionek, których nie udało się wczytać: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} i jeszcze {n}|{names} i jeszcze {n}|{names} i jeszcze {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Pominięto {n} instrukcję rodzaju, którego Lantern Vector nie odczytuje|Pominięto {n} instrukcje rodzajów, których Lantern Vector nie odczytuje|Pominięto {n} instrukcji rodzajów, których Lantern Vector nie odczytuje
+@msgplural	{n} object|{n} objects	{n} obiekt|{n} obiekty|{n} obiektów
+@msgplural	{n} artboard|{n} artboards	{n} obszar kompozycji|{n} obszary kompozycji|{n} obszarów kompozycji
+@msgplural	{n} guide|{n} guides	{n} linia pomocnicza|{n} linie pomocnicze|{n} linii pomocniczych
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	początek linijki leżał poza płótnem (ponad {limit} pt od punktu początkowego) i został zresetowany
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}; początek linijki, który także leżał poza płótnem, został zresetowany
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}; początek linijki, który także leżał poza płótnem, został zresetowany

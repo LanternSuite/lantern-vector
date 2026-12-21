@@ -11130,3 +11130,19 @@ file-filter	Applications	Aplicativos
 	Stabilizer Length	Comprimento do estabilizador
 	Rope	Corda
 	Check for Updates at Startup	Verificar atualizações ao iniciar
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	página {page}: `{name}` tem {n} página|página {page}: `{name}` tem {n} páginas
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	página {page}: `{name}` tem {n} prancheta|página {page}: `{name}` tem {n} pranchetas
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	preservar não foi aplicado à imagem {id}: uma imagem alterada por Distorção de Perspectiva ou Distorção Livre mantém seus cantos
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	preservar não foi aplicado às imagens {ids}: imagens alteradas por Distorção de Perspectiva ou Distorção Livre mantêm seus cantos
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} fonte não tem glifos para a amostra: {names}|{n} fontes não têm glifos para a amostra: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} fonte não pôde ser carregada e foi deixada de fora: {names}|{n} fontes não puderam ser carregadas e foram deixadas de fora: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} e mais {n}|{names} e mais {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instrução de um tipo que o Lantern Vector não lê foi ignorada|{n} instruções de tipos que o Lantern Vector não lê foram ignoradas
+@msgplural	{n} object|{n} objects	{n} objeto|{n} objetos
+@msgplural	{n} artboard|{n} artboards	{n} prancheta|{n} pranchetas
+@msgplural	{n} guide|{n} guides	{n} guia|{n} guias
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	a origem das réguas estava além da tela (a mais de {limit} pt da origem) e foi redefinida
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Removido além da tela (a mais de {limit} pt da origem): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Removido além da tela (a mais de {limit} pt da origem): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Removido além da tela (a mais de {limit} pt da origem): {beyond}; a origem das réguas, também além da tela, foi redefinida
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Removido além da tela (a mais de {limit} pt da origem): {beyond}; a origem das réguas, também além da tela, foi redefinida

@@ -12369,3 +12369,19 @@ variable-list-two	{0}, {1}	{0}، {1}
 	Stabilizer Length	طول پایدارساز
 	Rope	طناب
 	Check for Updates at Startup	بررسی به‌روزرسانی‌ها هنگام راه‌اندازی
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	صفحهٔ {page}: `{name}` {n} صفحه دارد|صفحهٔ {page}: `{name}` {n} صفحه دارد
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	صفحهٔ {page}: `{name}` {n} بوم هنری دارد|صفحهٔ {page}: `{name}` {n} بوم هنری دارد
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	حفظ روی تصویر {id} اعمال نشد: تصویری که با «اعوجاج پرسپکتیو» یا «اعوجاج آزاد» تغییر کرده باشد، گوشه‌هایش را نگه می‌دارد
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	حفظ روی تصاویر {ids} اعمال نشد: تصویری که با «اعوجاج پرسپکتیو» یا «اعوجاج آزاد» تغییر کرده باشد، گوشه‌هایش را نگه می‌دارد
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} قلم برای نمونه نویسه ندارد: {names}|{n} قلم برای نمونه نویسه ندارند: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} قلم بارگذاری نشد و کنار گذاشته شد: {names}|{n} قلم بارگذاری نشدند و کنار گذاشته شدند: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} و {n} مورد دیگر|{names} و {n} مورد دیگر
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} دستور از نوعی که Lantern Vector نمی‌خواند نادیده گرفته شد|{n} دستور از انواعی که Lantern Vector نمی‌خواند نادیده گرفته شدند
+@msgplural	{n} object|{n} objects	{n} شیء|{n} شیء
+@msgplural	{n} artboard|{n} artboards	{n} بوم هنری|{n} بوم هنری
+@msgplural	{n} guide|{n} guides	{n} راهنما|{n} راهنما
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	مبدأ خط‌کش بیرون از بوم بود (بیش از {limit} pt از مبدأ) و بازنشانی شد
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}؛ مبدأ خط‌کش نیز که بیرون از بوم بود، بازنشانی شد
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}؛ مبدأ خط‌کش نیز که بیرون از بوم بود، بازنشانی شد

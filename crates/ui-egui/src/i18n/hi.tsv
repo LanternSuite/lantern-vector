@@ -10671,3 +10671,19 @@ file-filter	Applications	ऐप्स
 	Stabilizer Length	स्थिरक की लंबाई
 	Rope	रस्सी
 	Check for Updates at Startup	शुरू होने पर अपडेट जाँचें
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	पेज {page}: `{name}` में {n} पेज है|पेज {page}: `{name}` में {n} पेज हैं
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	पेज {page}: `{name}` में {n} आर्टबोर्ड है|पेज {page}: `{name}` में {n} आर्टबोर्ड हैं
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	इमेज {id} पर "सुरक्षित रखें" लागू नहीं हुआ: पर्सपेक्टिव या फ़्री डिस्टॉर्ट से बदली गई इमेज अपने कोने बनाए रखती है
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	इमेज {ids} पर "सुरक्षित रखें" लागू नहीं हुआ: पर्सपेक्टिव या फ़्री डिस्टॉर्ट से बदली गई इमेज अपने कोने बनाए रखती है
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} फ़ॉन्ट में नमूने के ग्लिफ़ नहीं हैं: {names}|{n} फ़ॉन्ट में नमूने के ग्लिफ़ नहीं हैं: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} फ़ॉन्ट लोड नहीं हो सका और छोड़ दिया गया: {names}|{n} फ़ॉन्ट लोड नहीं हो सके और छोड़ दिए गए: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} और {n} अन्य|{names} और {n} अन्य
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Lantern Vector जिस प्रकार के निर्देश नहीं पढ़ता, उनमें से {n} निर्देश छोड़ा गया|Lantern Vector जिस प्रकार के निर्देश नहीं पढ़ता, उनमें से {n} निर्देश छोड़े गए
+@msgplural	{n} object|{n} objects	{n} ऑब्जेक्ट|{n} ऑब्जेक्ट
+@msgplural	{n} artboard|{n} artboards	{n} आर्टबोर्ड|{n} आर्टबोर्ड
+@msgplural	{n} guide|{n} guides	{n} गाइड|{n} गाइड्स
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	रूलर ओरिजिन कैनवास से परे था (मूल से {limit} pt से अधिक) और रीसेट कर दिया गया
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	कैनवास से परे (मूल से {limit} pt से अधिक) हटाया गया: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	कैनवास से परे (मूल से {limit} pt से अधिक) हटाए गए: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	कैनवास से परे (मूल से {limit} pt से अधिक) हटाया गया: {beyond}; रूलर ओरिजिन भी उससे परे था, उसे रीसेट कर दिया गया
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	कैनवास से परे (मूल से {limit} pt से अधिक) हटाए गए: {beyond}; रूलर ओरिजिन भी उससे परे था, उसे रीसेट कर दिया गया

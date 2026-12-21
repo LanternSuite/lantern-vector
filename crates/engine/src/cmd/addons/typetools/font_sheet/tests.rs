@@ -183,7 +183,7 @@ fn a_right_to_left_sample_stays_inside_its_column() {
     for labels in [false, true] {
         let r = s.execute(COMMAND, &json!({"families": BUNDLED, "columns": 3, "margin": 50, "gap": 12, "labels": labels, "text": rtl})).unwrap();
         assert_eq!(r["fallback"], json!(BUNDLED), "no bundled font has Hebrew glyphs, so each entry is named");
-        assert!(r["warning"].as_str().is_some_and(|w| w.contains("lack glyphs") && w.contains("Inter")), "{r}");
+        assert!(r["warning"].as_str().is_some_and(|w| w.contains("glyphs for the sample") && w.contains("Inter")), "{r}");
         for (name, t) in &entries(&group(&s, &r)) {
             let x = origin(t).0;
             assert!((x - board.x0 - 50.0).abs() < 1e-9, "{name}: {x}");
@@ -227,7 +227,7 @@ fn coverage_uses_the_samples_numeral_system() {
         assert_eq!(r["skipped"], json!([]));
         assert_eq!(r["fallback"], if missing { json!(["Inter"]) } else { json!([]) }, "{digits}: {r}");
         if missing {
-            assert!(r["warning"].as_str().is_some_and(|w| w.contains("lack glyphs") && w.contains("Inter")), "{r}");
+            assert!(r["warning"].as_str().is_some_and(|w| w.contains("glyphs for the sample") && w.contains("Inter")), "{r}");
         } else {
             assert!(r.get("warning").is_none(), "{r}");
         }
@@ -260,7 +260,7 @@ fn coverage_checks_the_capitals_all_caps_draws() {
     let r = s.execute(COMMAND, &json!({"families": ["Inter", "CF Sheet Caps"], "labels": false, "text": text})).unwrap();
     assert_eq!((&r["count"], &r["skipped"]), (&json!(2), &json!([])), "{r}");
     assert_eq!(r["fallback"], json!(["Inter", "CF Sheet Caps"]), "{lower:?}: {r}");
-    assert!(r["warning"].as_str().is_some_and(|w| w.contains("lack glyphs")), "{r}");
+    assert!(r["warning"].as_str().is_some_and(|w| w.contains("glyphs for the sample")), "{r}");
     let e = entries(&group(&s, &r));
     assert!(e[0].1.runs[0].style.all_caps);
     assert_eq!(e[0].1.plain_text(), text, "the sample keeps its own case");
@@ -353,10 +353,10 @@ fn bad_params_are_refused_without_a_change() {
 fn fonts_left_out_are_named_in_a_warning() {
     let names = |n: usize| (1..=n).map(|i| format!("Font {i}")).collect::<Vec<_>>();
     assert_eq!(super::skipped_warning(&[]), None);
-    assert_eq!(super::skipped_warning(&names(2)).as_deref(), Some("2 font(s) could not be loaded and were left out: Font 1, Font 2"));
+    assert_eq!(super::skipped_warning(&names(2)).as_deref(), Some("2 fonts could not be loaded and were left out: Font 1, Font 2"));
     assert_eq!(
         super::skipped_warning(&names(7)).as_deref(),
-        Some("7 font(s) could not be loaded and were left out: Font 1, Font 2, Font 3, Font 4, Font 5 and 2 more")
+        Some("7 fonts could not be loaded and were left out: Font 1, Font 2, Font 3, Font 4, Font 5 and 2 more")
     );
     let mut s = session();
     let r = s.execute(COMMAND, &json!({"families": ["Inter"]})).unwrap();
@@ -385,7 +385,7 @@ fn fonts_that_do_not_load_are_left_out_and_named() {
     let r = super::font_sheet_in(&mut s, &json!({"families": ["Sheet Gone", "Inter"]}), &db).unwrap();
     assert_eq!(r["skipped"], json!(["Sheet Gone"]), "drawn in the fallback font, it is left out: {r}");
     assert_eq!(r["count"], 1);
-    assert_eq!(r["warning"], "1 font(s) could not be loaded and were left out: Sheet Gone");
+    assert_eq!(r["warning"], "1 font could not be loaded and was left out: Sheet Gone");
     assert_eq!(entries(&group(&s, &r)).iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["Inter"]);
     let r = super::font_sheet_in(&mut s, &json!({"families": ["Sheet Half"], "allStyles": true}), &db).unwrap();
     assert_eq!(r["skipped"], json!(["Sheet Half Bold"]), "drawn in its Regular, the Bold is left out: {r}");
@@ -473,7 +473,7 @@ fn a_composite_font_with_an_unavailable_part_style_is_left_out() {
     let r = s.execute(COMMAND, &json!({"families": ["CF Sheet Missing Style", "Inter"], "text": "Hamburg"})).unwrap();
     assert_eq!(r["skipped"], json!(["CF Sheet Missing Style"]));
     assert_eq!(r["count"], 1);
-    assert_eq!(r["warning"], "1 font(s) could not be loaded and were left out: CF Sheet Missing Style");
+    assert_eq!(r["warning"], "1 font could not be loaded and was left out: CF Sheet Missing Style");
     assert_eq!(entries(&group(&s, &r)).iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["Inter"]);
     let before = (s.doc().unwrap().doc.clone(), steps(&s));
     assert!(s.execute(COMMAND, &json!({"families": ["CF Sheet Missing Style"], "text": "Hamburg"})).is_err());
@@ -495,7 +495,7 @@ fn a_composite_font_lacking_a_sample_glyph_is_named_as_a_fallback() {
     let r = s.execute(COMMAND, &json!({"families": ["CF Sheet Lacking"], "text": rtl})).unwrap();
     assert_eq!((&r["count"], &r["skipped"]), (&json!(1), &json!([])), "{r}");
     assert_eq!(r["fallback"], json!(["CF Sheet Lacking"]), "{r}");
-    assert!(r["warning"].as_str().is_some_and(|w| w.contains("lack glyphs") && w.contains("CF Sheet Lacking")), "{r}");
+    assert!(r["warning"].as_str().is_some_and(|w| w.contains("glyphs for the sample") && w.contains("CF Sheet Lacking")), "{r}");
     // A variation selector needs no glyph of its own, and digits are checked in the sample's numeral system.
     let r = s.execute(COMMAND, &json!({"families": ["CF Sheet Lacking"], "text": "A\u{fe0f}"})).unwrap();
     assert_eq!(r["fallback"], json!([]), "{r}");

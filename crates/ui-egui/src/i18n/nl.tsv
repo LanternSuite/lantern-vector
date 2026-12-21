@@ -11096,3 +11096,19 @@ file-filter	Applications	Programma’s
 	Stabilizer Length	Lengte van stabilisator
 	Rope	Touw
 	Check for Updates at Startup	Bij het opstarten controleren op updates
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	pagina {page}: `{name}` heeft {n} pagina|pagina {page}: `{name}` heeft {n} pagina's
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	pagina {page}: `{name}` heeft {n} tekengebied|pagina {page}: `{name}` heeft {n} tekengebieden
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	behouden is niet toegepast op afbeelding {id}: een afbeelding die is gewijzigd met Perspectief vervormen of Vrij vervormen behoudt haar hoeken
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	behouden is niet toegepast op afbeeldingen {ids}: afbeeldingen die zijn gewijzigd met Perspectief vervormen of Vrij vervormen behouden hun hoeken
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} lettertype mist glyphs voor het voorbeeld: {names}|{n} lettertypen missen glyphs voor het voorbeeld: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} lettertype kon niet worden geladen en is weggelaten: {names}|{n} lettertypen konden niet worden geladen en zijn weggelaten: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} en nog {n}|{names} en nog {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instructie van een soort die Lantern Vector niet leest is overgeslagen|{n} instructies van soorten die Lantern Vector niet leest zijn overgeslagen
+@msgplural	{n} object|{n} objects	{n} element|{n} elementen
+@msgplural	{n} artboard|{n} artboards	{n} tekengebied|{n} tekengebieden
+@msgplural	{n} guide|{n} guides	{n} hulplijn|{n} hulplijnen
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	de lineaaloorsprong lag buiten het canvas (meer dan {limit} pt van de oorsprong) en is teruggezet
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}; de lineaaloorsprong, die ook buiten het canvas lag, is teruggezet
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}; de lineaaloorsprong, die ook buiten het canvas lag, is teruggezet

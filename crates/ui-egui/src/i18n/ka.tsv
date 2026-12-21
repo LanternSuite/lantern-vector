@@ -11404,3 +11404,19 @@ file-filter	Applications	აპლიკაციები
 	Stabilizer Length	სტაბილიზატორის სიგრძე
 	Rope	თოკი
 	Check for Updates at Startup	განახლებების შემოწმება გაშვებისას
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	გვერდი {page}: `{name}` შეიცავს {n} გვერდს|გვერდი {page}: `{name}` შეიცავს {n} გვერდს
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	გვერდი {page}: `{name}` შეიცავს {n} სამუშაო დაფას|გვერდი {page}: `{name}` შეიცავს {n} სამუშაო დაფას
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	შენარჩუნება არ იქნა გამოყენებული გამოსახულებაზე {id}: პერსპექტიული ან თავისუფალი დეფორმაციით შეცვლილი გამოსახულება კუთხეებს ინარჩუნებს
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	შენარჩუნება არ იქნა გამოყენებული გამოსახულებებზე {ids}: პერსპექტიული ან თავისუფალი დეფორმაციით შეცვლილი გამოსახულება კუთხეებს ინარჩუნებს
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	ნიმუშის გლიფები არ აქვს {n} შრიფტს: {names}|ნიმუშის გლიფები არ აქვს {n} შრიფტს: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} შრიფტი ვერ ჩაიტვირთა და გამოტოვებულია: {names}|{n} შრიფტი ვერ ჩაიტვირთა და გამოტოვებულია: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} და კიდევ {n}|{names} და კიდევ {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	გამოტოვებულია ინსტრუქციები, რომლებსაც Lantern Vector არ კითხულობს: {n}|გამოტოვებულია ინსტრუქციები, რომლებსაც Lantern Vector არ კითხულობს: {n}
+@msgplural	{n} object|{n} objects	{n} ობიექტი|{n} ობიექტი
+@msgplural	{n} artboard|{n} artboards	{n} სამუშაო დაფა|{n} სამუშაო დაფა
+@msgplural	{n} guide|{n} guides	{n} დამხმარე ხაზი|{n} დამხმარე ხაზი
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	სახაზავების სათავე ტილოს გარეთ იყო (სათავიდან {limit} pt-ზე მეტი მანძილით) და განულდა
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}; სახაზავების სათავეც, რომელიც ასევე გარეთ იყო, განულდა
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}; სახაზავების სათავეც, რომელიც ასევე გარეთ იყო, განულდა

@@ -10935,3 +10935,19 @@ file-filter	Applications	应用程序
 	Stabilizer Length	稳定器长度
 	Rope	拉绳
 	Check for Updates at Startup	启动时检查更新
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	第 {page} 页：`{name}` 有 {n} 个页面
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	第 {page} 页：`{name}` 有 {n} 个画板
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	未对图像 {id} 应用保留：经透视扭曲或自由变形修改的图像会保留其角点
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	未对图像 {ids} 应用保留：经透视扭曲或自由变形修改的图像会保留其角点
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} 个字体缺少示例所需的字形：{names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} 个字体无法加载，已被略过：{names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} 等另外 {n} 项
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	已跳过 {n} 条 Lantern Vector 无法读取的指令
+@msgplural	{n} object|{n} objects	{n} 个对象
+@msgplural	{n} artboard|{n} artboards	{n} 个画板
+@msgplural	{n} guide|{n} guides	{n} 条参考线
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	标尺原点位于画布之外 (距原点超过 {limit} pt)，已被重置
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}；同样位于画布之外的标尺原点已被重置
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}；同样位于画布之外的标尺原点已被重置

@@ -11148,3 +11148,19 @@ file-filter	Applications	Programmer
 	Stabilizer Length	Stabilisatorens længde
 	Rope	Snor
 	Check for Updates at Startup	Søg efter opdateringer ved opstart
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	side {page}: `{name}` har {n} side|side {page}: `{name}` har {n} sider
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	side {page}: `{name}` har {n} kunstplade|side {page}: `{name}` har {n} kunstplader
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	bevar blev ikke anvendt på billede {id}: et billede ændret med Perspektivforvrængning eller Fri forvrængning beholder sine hjørner
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	bevar blev ikke anvendt på billederne {ids}: et billede ændret med Perspektivforvrængning eller Fri forvrængning beholder sine hjørner
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} skrifttype mangler tegn til prøven: {names}|{n} skrifttyper mangler tegn til prøven: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} skrifttype kunne ikke indlæses og blev udeladt: {names}|{n} skrifttyper kunne ikke indlæses og blev udeladt: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} og {n} mere|{names} og {n} mere
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instruktion af en type, som Lantern Vector ikke læser, blev sprunget over|{n} instruktioner af typer, som Lantern Vector ikke læser, blev sprunget over
+@msgplural	{n} object|{n} objects	{n} objekt|{n} objekter
+@msgplural	{n} artboard|{n} artboards	{n} kunstplade|{n} kunstplader
+@msgplural	{n} guide|{n} guides	{n} hjælpelinje|{n} hjælpelinjer
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	linealens nulpunkt lå uden for lærredet (mere end {limit} pt fra nulpunktet) og blev nulstillet
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}; linealens nulpunkt, som også lå uden for, blev nulstillet
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}; linealens nulpunkt, som også lå uden for, blev nulstillet

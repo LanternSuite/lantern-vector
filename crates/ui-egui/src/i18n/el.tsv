@@ -9251,3 +9251,19 @@ file-filter	Applications	Εφαρμογές
 	Stabilizer Length	Μήκος σταθεροποιητή
 	Rope	Σχοινί
 	Check for Updates at Startup	Έλεγχος για ενημερώσεις κατά την εκκίνηση
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	σελίδα {page}: το `{name}` έχει {n} σελίδα|σελίδα {page}: το `{name}` έχει {n} σελίδες
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	σελίδα {page}: το `{name}` έχει {n} πίνακα σχεδίασης|σελίδα {page}: το `{name}` έχει {n} πίνακες σχεδίασης
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	η διατήρηση δεν εφαρμόστηκε στην εικόνα {id}: μια εικόνα που άλλαξε με Παραμόρφωση προοπτικής ή Ελεύθερη παραμόρφωση διατηρεί τις γωνίες της
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	η διατήρηση δεν εφαρμόστηκε στις εικόνες {ids}: μια εικόνα που άλλαξε με Παραμόρφωση προοπτικής ή Ελεύθερη παραμόρφωση διατηρεί τις γωνίες της
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} γραμματοσειρά δεν έχει γλύφους για το δείγμα: {names}|{n} γραμματοσειρές δεν έχουν γλύφους για το δείγμα: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} γραμματοσειρά δεν μπόρεσε να φορτωθεί και παραλείφθηκε: {names}|{n} γραμματοσειρές δεν μπόρεσαν να φορτωθούν και παραλείφθηκαν: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} και {n} ακόμη|{names} και {n} ακόμη
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Παραλείφθηκε {n} εντολή είδους που το Lantern Vector δεν διαβάζει|Παραλείφθηκαν {n} εντολές ειδών που το Lantern Vector δεν διαβάζει
+@msgplural	{n} object|{n} objects	{n} αντικείμενο|{n} αντικείμενα
+@msgplural	{n} artboard|{n} artboards	{n} πίνακας σχεδίασης|{n} πίνακες σχεδίασης
+@msgplural	{n} guide|{n} guides	{n} οδηγός|{n} οδηγοί
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	η αρχή των χαράκων βρισκόταν εκτός καμβά (πάνω από {limit} pt από την αρχή) και επαναφέρθηκε
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Αφαιρέθηκαν όσα βρίσκονταν εκτός καμβά (πάνω από {limit} pt από την αρχή): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Αφαιρέθηκαν όσα βρίσκονταν εκτός καμβά (πάνω από {limit} pt από την αρχή): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Αφαιρέθηκαν όσα βρίσκονταν εκτός καμβά (πάνω από {limit} pt από την αρχή): {beyond}· η αρχή των χαράκων, επίσης εκτός καμβά, επαναφέρθηκε
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Αφαιρέθηκαν όσα βρίσκονταν εκτός καμβά (πάνω από {limit} pt από την αρχή): {beyond}· η αρχή των χαράκων, επίσης εκτός καμβά, επαναφέρθηκε

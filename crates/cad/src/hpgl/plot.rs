@@ -1321,11 +1321,11 @@ impl Plot {
         }
         if self.unknown > 0 {
             let n = self.unknown;
-            self.warnings.push(format!(
-                "{n} instruction{} of kinds Lantern Vector doesn't read {} skipped",
-                if n == 1 { "" } else { "s" },
-                if n == 1 { "was" } else { "were" }
-            ));
+            self.warnings.push(if n == 1 {
+                format!("{n} instruction of kinds Lantern Vector doesn't read was skipped")
+            } else {
+                format!("{n} instructions of kinds Lantern Vector doesn't read were skipped")
+            });
         }
         self
     }

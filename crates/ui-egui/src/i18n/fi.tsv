@@ -9334,3 +9334,19 @@ file-filter	Applications	Sovellukset
 	Stabilizer Length	Vakaimen pituus
 	Rope	Köysi
 	Check for Updates at Startup	Tarkista päivitykset käynnistyksen yhteydessä
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	sivu {page}: `{name}` sisältää {n} sivun|sivu {page}: `{name}` sisältää {n} sivua
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	sivu {page}: `{name}` sisältää {n} piirtoalustan|sivu {page}: `{name}` sisältää {n} piirtoalustaa
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	säilytystä ei otettu käyttöön kuvalle {id}: Perspektiivivääristyksellä tai vapaalla vääristyksellä muutettu kuva säilyttää kulmansa
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	säilytystä ei otettu käyttöön kuville {ids}: Perspektiivivääristyksellä tai vapaalla vääristyksellä muutettu kuva säilyttää kulmansa
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} fontista puuttuu esimerkin glyyfejä: {names}|{n} fontista puuttuu esimerkin glyyfejä: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} fonttia ei voitu ladata, ja se jätettiin pois: {names}|{n} fonttia ei voitu ladata, ja ne jätettiin pois: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} ja {n} muuta|{names} ja {n} muuta
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} ohje, jollaista Lantern Vector ei lue, ohitettiin|{n} ohjetta, joita Lantern Vector ei lue, ohitettiin
+@msgplural	{n} object|{n} objects	{n} objekti|{n} objektia
+@msgplural	{n} artboard|{n} artboards	{n} piirtoalusta|{n} piirtoalustaa
+@msgplural	{n} guide|{n} guides	{n} apuviiva|{n} apuviivaa
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	Viivaimen origo oli kankaan ulkopuolella (yli {limit} pt:n päässä origosta), ja se nollattiin
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Poistettu kankaan ulkopuolelta (yli {limit} pt:n päässä origosta): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Poistettu kankaan ulkopuolelta (yli {limit} pt:n päässä origosta): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Poistettu kankaan ulkopuolelta (yli {limit} pt:n päässä origosta): {beyond}; myös viivaimen origo oli sen ulkopuolella, ja se nollattiin
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Poistettu kankaan ulkopuolelta (yli {limit} pt:n päässä origosta): {beyond}; myös viivaimen origo oli sen ulkopuolella, ja se nollattiin

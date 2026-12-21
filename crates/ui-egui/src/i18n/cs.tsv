@@ -11058,3 +11058,19 @@ file-filter	Applications	Aplikace
 	Stabilizer Length	Délka stabilizátoru
 	Rope	Lano
 	Check for Updates at Startup	Při spuštění zkontrolovat aktualizace
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	stránka {page}: `{name}` má {n} stránku|stránka {page}: `{name}` má {n} stránky|stránka {page}: `{name}` má {n} stránek
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	stránka {page}: `{name}` má {n} pracovní plochu|stránka {page}: `{name}` má {n} pracovní plochy|stránka {page}: `{name}` má {n} pracovních ploch
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	zachování nebylo použito u obrázku {id}: obrázek upravený nástrojem Perspektivní deformace nebo Volná deformace si ponechá své rohy
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	zachování nebylo použito u obrázků {ids}: obrázek upravený nástrojem Perspektivní deformace nebo Volná deformace si ponechá své rohy
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} písmo nemá glyfy pro ukázku: {names}|{n} písma nemají glyfy pro ukázku: {names}|{n} písem nemá glyfy pro ukázku: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} písmo se nepodařilo načíst a bylo vynecháno: {names}|{n} písma se nepodařilo načíst a byla vynechána: {names}|{n} písem se nepodařilo načíst a bylo vynecháno: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} a {n} další|{names} a {n} další|{names} a {n} dalších
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Byla přeskočena {n} instrukce druhu, který Lantern Vector nečte|Byly přeskočeny {n} instrukce druhů, které Lantern Vector nečte|Bylo přeskočeno {n} instrukcí druhů, které Lantern Vector nečte
+@msgplural	{n} object|{n} objects	{n} objekt|{n} objekty|{n} objektů
+@msgplural	{n} artboard|{n} artboards	{n} pracovní plocha|{n} pracovní plochy|{n} pracovních ploch
+@msgplural	{n} guide|{n} guides	{n} vodítko|{n} vodítka|{n} vodítek
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	počátek pravítek ležel mimo plátno (více než {limit} pt od počátku) a byl obnoven
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}; počátek pravítek, rovněž mimo plátno, byl obnoven
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}; počátek pravítek, rovněž mimo plátno, byl obnoven

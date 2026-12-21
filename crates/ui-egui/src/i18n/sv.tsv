@@ -11184,3 +11184,19 @@ file-filter	Applications	Program
 	Stabilizer Length	Stabilisatorlängd
 	Rope	Rep
 	Check for Updates at Startup	Sök efter uppdateringar vid start
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	sida {page}: `{name}` har {n} sida|sida {page}: `{name}` har {n} sidor
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	sida {page}: `{name}` har {n} rityta|sida {page}: `{name}` har {n} ritytor
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	bevara tillämpades inte på bilden {id}: en bild som ändrats med Perspektivförvrängning eller Fri förvrängning behåller sina hörn
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	bevara tillämpades inte på bilderna {ids}: bilder som ändrats med Perspektivförvrängning eller Fri förvrängning behåller sina hörn
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} typsnitt saknar tecken för exemplet: {names}|{n} typsnitt saknar tecken för exemplet: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} typsnitt kunde inte läsas in och utelämnades: {names}|{n} typsnitt kunde inte läsas in och utelämnades: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} och {n} till|{names} och {n} till
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} instruktion av en sort som Lantern Vector inte läser hoppades över|{n} instruktioner av sorter som Lantern Vector inte läser hoppades över
+@msgplural	{n} object|{n} objects	{n} objekt|{n} objekt
+@msgplural	{n} artboard|{n} artboards	{n} rityta|{n} ritytor
+@msgplural	{n} guide|{n} guides	{n} stödlinje|{n} stödlinjer
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	linjalens origo låg utanför arbetsytan (mer än {limit} pt från origo) och återställdes
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}; linjalens origo, som också låg utanför, återställdes
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}; linjalens origo, som också låg utanför, återställdes

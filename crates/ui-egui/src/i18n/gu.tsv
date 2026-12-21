@@ -10920,3 +10920,19 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 	Stabilizer Length	સ્થિરકારકની લંબાઈ
 	Rope	દોરડું
 	Check for Updates at Startup	શરૂઆત વખતે અપડેટ તપાસો
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	પાનું {page}: `{name}` માં {n} પાનું છે|પાનું {page}: `{name}` માં {n} પાનાં છે
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	પાનું {page}: `{name}` માં {n} આર્ટબોર્ડ છે|પાનું {page}: `{name}` માં {n} આર્ટબોર્ડ છે
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	ઇમેજ {id} પર જાળવણી લાગુ થઈ નથી: પરસ્પેક્ટિવ વિકૃત અથવા ફ્રી ડિસ્ટોર્ટથી બદલાયેલી ઇમેજ તેના ખૂણા જાળવી રાખે છે
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	ઇમેજ {ids} પર જાળવણી લાગુ થઈ નથી: પરસ્પેક્ટિવ વિકૃત અથવા ફ્રી ડિસ્ટોર્ટથી બદલાયેલી ઇમેજ તેના ખૂણા જાળવી રાખે છે
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} ફોન્ટમાં નમૂના માટેના ગ્લિફ નથી: {names}|{n} ફોન્ટ્સમાં નમૂના માટેના ગ્લિફ નથી: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} ફોન્ટ લોડ થઈ શક્યો નહીં અને બાકાત રખાયો: {names}|{n} ફોન્ટ્સ લોડ થઈ શક્યા નહીં અને બાકાત રખાયા: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} અને વધુ {n}|{names} અને વધુ {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Lantern Vector જે પ્રકારની સૂચનાઓ વાંચતું નથી તેવી {n} સૂચના છોડી દેવાઈ|Lantern Vector જે પ્રકારની સૂચનાઓ વાંચતું નથી તેવી {n} સૂચનાઓ છોડી દેવાઈ
+@msgplural	{n} object|{n} objects	{n} ઑબ્જેક્ટ|{n} ઑબ્જેક્ટ
+@msgplural	{n} artboard|{n} artboards	{n} આર્ટબોર્ડ|{n} આર્ટબોર્ડ
+@msgplural	{n} guide|{n} guides	{n} ગાઇડ|{n} ગાઇડ્સ
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	રૂલર ઓરિજિન કેનવાસની બહાર હતું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) અને રીસેટ કરાયું
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}; રૂલર ઓરિજિન પણ તેની બહાર હોવાથી રીસેટ કરાયું
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}; રૂલર ઓરિજિન પણ તેની બહાર હોવાથી રીસેટ કરાયું

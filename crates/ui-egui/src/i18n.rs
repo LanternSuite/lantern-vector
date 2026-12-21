@@ -434,6 +434,8 @@ pub fn message(lang: Lang, s: &str) -> String {
         "kinds" => left_out_kinds(lang, s, m.captures),
         "_1" | "_2" => liquify_skip_values(lang, s, m.captures).map(|(tool, kinds)| if key == "_1" { tool } else { kinds }),
         "ident" => Some(value.to_string()),
+        // What lay beyond the canvas: "1 artboard, 3 guides", each count in its own plural form.
+        "beyond" => Some(value.split(", ").map(|count| i18n().message(lang, count)).collect::<Vec<_>>().join(", ")),
         "to" => Some(i18n().message_exact(lang, value).unwrap_or_else(|| value.to_string())),
         _ => None,
     })

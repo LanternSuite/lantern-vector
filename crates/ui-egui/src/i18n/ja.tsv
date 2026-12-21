@@ -10794,3 +10794,19 @@ file-filter	Applications	アプリケーション
 	Stabilizer Length	補正の長さ
 	Rope	ロープ
 	Check for Updates at Startup	起動時にアップデートを確認
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	ページ {page}:`{name}` には {n} ページあります
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	ページ {page}:`{name}` には {n} 個のアートボードがあります
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	画像 {id} には保持が適用されませんでした。遠近変形または自由変形で変更された画像は、コーナーを保持します
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	画像 {ids} には保持が適用されませんでした。遠近変形または自由変形で変更された画像は、コーナーを保持します
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} 個のフォントにサンプルのグリフがありません: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} 個のフォントを読み込めなかったため除外しました: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} ほか {n} 件
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Lantern Vector が読み取れない種類の命令 {n} 個をスキップしました
+@msgplural	{n} object|{n} objects	{n} 個のオブジェクト
+@msgplural	{n} artboard|{n} artboards	{n} 個のアートボード
+@msgplural	{n} guide|{n} guides	{n} 個のガイド
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	定規の原点がキャンバスの外 (原点から {limit} pt を超える位置) にあったため、リセットしました
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}。定規の原点もその外にあったため、リセットしました
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}。定規の原点もその外にあったため、リセットしました

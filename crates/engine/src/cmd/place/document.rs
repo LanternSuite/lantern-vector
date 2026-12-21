@@ -192,8 +192,8 @@ fn opened_document_art(
     }
     let n = l.doc.artboards.len();
     let board = (page as usize).checked_sub(1).and_then(|i| l.doc.artboards.get(i)).map(|a| a.rect);
-    let artboards = if n == 1 { "artboard" } else { "artboards" };
-    let board = board.ok_or_else(|| bad(cmd, format!("page {page}: `{file}` has {n} {artboards}")))?;
+    let missing = || if n == 1 { format!("page {page}: `{file}` has {n} artboard") } else { format!("page {page}: `{file}` has {n} artboards") };
+    let board = board.ok_or_else(|| bad(cmd, missing()))?;
     let layers = std::mem::take(&mut l.doc.layers);
     let symbols = l.doc.symbol_boxes();
     let nodes = super::on_artboard(&symbols, &layers, board);

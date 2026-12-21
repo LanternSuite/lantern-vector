@@ -9278,3 +9278,19 @@ file-filter	Applications	Aplicacions
 	Stabilizer Length	Longitud de l’estabilitzador
 	Rope	Corda
 	Check for Updates at Startup	Comprova si hi ha actualitzacions en iniciar
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	pàgina {page}: `{name}` té {n} pàgina|pàgina {page}: `{name}` té {n} pàgines
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	pàgina {page}: `{name}` té {n} tauler|pàgina {page}: `{name}` té {n} taulers
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	no s’ha aplicat la conservació a la imatge {id}: una imatge modificada amb Distorsió de perspectiva o Distorsió lliure conserva els vèrtexs
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	no s’ha aplicat la conservació a les imatges {ids}: una imatge modificada amb Distorsió de perspectiva o Distorsió lliure conserva els vèrtexs
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} tipus de lletra no té glifs per a la mostra: {names}|{n} tipus de lletra no tenen glifs per a la mostra: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	No s’ha pogut carregar {n} tipus de lletra i s’ha omès: {names}|No s’han pogut carregar {n} tipus de lletra i s’han omès: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} i {n} més|{names} i {n} més
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	S’ha omès {n} instrucció d’un tipus que Lantern Vector no llegeix|S’han omès {n} instruccions de tipus que Lantern Vector no llegeix
+@msgplural	{n} object|{n} objects	{n} objecte|{n} objectes
+@msgplural	{n} artboard|{n} artboards	{n} tauler|{n} taulers
+@msgplural	{n} guide|{n} guides	{n} guia|{n} guies
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	l’origen de les regles era fora del llenç (a més de {limit} pt de l’origen) i s’ha restablert
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}; l’origen de les regles, també fora del llenç, s’ha restablert
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	S’ha eliminat el que era fora del llenç (a més de {limit} pt de l’origen): {beyond}; l’origen de les regles, també fora del llenç, s’ha restablert

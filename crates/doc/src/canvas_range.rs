@@ -37,15 +37,18 @@ impl BeyondCanvas {
                 .into_iter()
                 .flatten()
                 .collect();
-        let limit = format!("more than {MAX_COORD} pt from the origin");
-        match (parts.is_empty(), self.ruler_origin) {
-            (true, false) => None,
-            (true, true) => Some(format!("the ruler origin lay beyond the canvas ({limit}) and was reset")),
-            (false, origin) => Some(format!(
-                "{} beyond the canvas ({limit}) {} removed{}",
-                parts.join(", "),
-                if self.objects + self.artboards + self.guides == 1 { "was" } else { "were" },
-                if origin { "; the ruler origin, beyond it too, was reset" } else { "" }
+        // Whole sentences, so that each language's catalog translates them (`@msg` and `@msgplural` rows).
+        let beyond = parts.join(", ");
+        match (self.objects + self.artboards + self.guides, self.ruler_origin) {
+            (0, false) => None,
+            (0, true) => Some(format!("the ruler origin lay beyond the canvas (more than {MAX_COORD} pt from the origin) and was reset")),
+            (1, false) => Some(format!("{beyond} beyond the canvas (more than {MAX_COORD} pt from the origin) was removed")),
+            (1, true) => Some(format!(
+                "{beyond} beyond the canvas (more than {MAX_COORD} pt from the origin) was removed; the ruler origin, beyond it too, was reset"
+            )),
+            (_, false) => Some(format!("{beyond} beyond the canvas (more than {MAX_COORD} pt from the origin) were removed")),
+            (_, true) => Some(format!(
+                "{beyond} beyond the canvas (more than {MAX_COORD} pt from the origin) were removed; the ruler origin, beyond it too, was reset"
             )),
         }
     }

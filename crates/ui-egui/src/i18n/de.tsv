@@ -10698,3 +10698,19 @@ file-filter	Applications	Anwendungen
 	Stabilizer Length	Stabilisatorlänge
 	Rope	Seil
 	Check for Updates at Startup	Beim Start nach Updates suchen
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	Seite {page}: `{name}` hat {n} Seite|Seite {page}: `{name}` hat {n} Seiten
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	Seite {page}: `{name}` hat {n} Zeichenfläche|Seite {page}: `{name}` hat {n} Zeichenflächen
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	„Beibehalten“ wurde auf Bild {id} nicht angewendet: Ein mit „Perspektivisch verzerren“ oder „Frei verzerren“ geändertes Bild behält seine Ecken
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	„Beibehalten“ wurde auf die Bilder {ids} nicht angewendet: Ein mit „Perspektivisch verzerren“ oder „Frei verzerren“ geändertes Bild behält seine Ecken
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} Schrift hat keine Glyphen für das Muster: {names}|{n} Schriften haben keine Glyphen für das Muster: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} Schrift konnte nicht geladen werden und wurde ausgelassen: {names}|{n} Schriften konnten nicht geladen werden und wurden ausgelassen: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} und {n} weitere|{names} und {n} weitere
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} Anweisung einer Art, die Lantern Vector nicht liest, wurde übersprungen|{n} Anweisungen von Arten, die Lantern Vector nicht liest, wurden übersprungen
+@msgplural	{n} object|{n} objects	{n} Objekt|{n} Objekte
+@msgplural	{n} artboard|{n} artboards	{n} Zeichenfläche|{n} Zeichenflächen
+@msgplural	{n} guide|{n} guides	{n} Hilfslinie|{n} Hilfslinien
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	Der Linealursprung lag außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) und wurde zurückgesetzt
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}; der Linealursprung, ebenfalls außerhalb, wurde zurückgesetzt
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}; der Linealursprung, ebenfalls außerhalb, wurde zurückgesetzt

@@ -11046,3 +11046,19 @@ file-filter	Applications	Alkalmazások
 	Stabilizer Length	Stabilizátor hossza
 	Rope	Kötél
 	Check for Updates at Startup	Frissítések keresése indításkor
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	{page}. oldal: a(z) `{name}` {n} oldalt tartalmaz|{page}. oldal: a(z) `{name}` {n} oldalt tartalmaz
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	{page}. oldal: a(z) `{name}` {n} rajztáblát tartalmaz|{page}. oldal: a(z) `{name}` {n} rajztáblát tartalmaz
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	a megőrzés nem lett alkalmazva a(z) {id} képre: a Perspektivikus torzítással vagy Szabad torzítással módosított kép megtartja a sarkait
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	a megőrzés nem lett alkalmazva a(z) {ids} képekre: a Perspektivikus torzítással vagy Szabad torzítással módosított kép megtartja a sarkait
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} betűtípusból hiányoznak a mintához szükséges glifák: {names}|{n} betűtípusból hiányoznak a mintához szükséges glifák: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} betűtípus nem tölthető be, ezért kimaradt: {names}|{n} betűtípus nem tölthető be, ezért kimaradt: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} és még {n}|{names} és még {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	{n} olyan utasítás kimaradt, amelyet a Lantern Vector nem olvas|{n} olyan utasítás kimaradt, amelyet a Lantern Vector nem olvas
+@msgplural	{n} object|{n} objects	{n} objektum|{n} objektum
+@msgplural	{n} artboard|{n} artboards	{n} rajztábla|{n} rajztábla
+@msgplural	{n} guide|{n} guides	{n} segédvonal|{n} segédvonal
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	A vonalzók origója a vásznon kívül esett (az origótól több mint {limit} pt-re), ezért vissza lett állítva
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}; a vonalzók origója is azon túl volt, ezért vissza lett állítva
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}; a vonalzók origója is azon túl volt, ezért vissza lett állítva

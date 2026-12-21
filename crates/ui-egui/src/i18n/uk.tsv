@@ -10708,3 +10708,19 @@ file-filter	Applications	Програми
 	Stabilizer Length	Довжина стабілізатора
 	Rope	Мотузка
 	Check for Updates at Startup	Перевіряти оновлення під час запуску
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	сторінка {page}: `{name}` містить {n} сторінку|сторінка {page}: `{name}` містить {n} сторінки|сторінка {page}: `{name}` містить {n} сторінок
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	сторінка {page}: `{name}` містить {n} монтажну область|сторінка {page}: `{name}` містить {n} монтажні області|сторінка {page}: `{name}` містить {n} монтажних областей
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	збереження не застосовано до зображення {id}: зображення, змінене за допомогою «Спотворення перспективи» або «Вільної деформації», зберігає свої кути
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	збереження не застосовано до зображень {ids}: зображення, змінені за допомогою «Спотворення перспективи» або «Вільної деформації», зберігають свої кути
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} шрифт не має гліфів для зразка: {names}|{n} шрифти не мають гліфів для зразка: {names}|{n} шрифтів не мають гліфів для зразка: {names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	Не вдалося завантажити {n} шрифт, його пропущено: {names}|Не вдалося завантажити {n} шрифти, їх пропущено: {names}|Не вдалося завантажити {n} шрифтів, їх пропущено: {names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} та ще {n}|{names} та ще {n}|{names} та ще {n}
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	Пропущено {n} інструкцію виду, який Lantern Vector не читає|Пропущено {n} інструкції видів, які Lantern Vector не читає|Пропущено {n} інструкцій видів, які Lantern Vector не читає
+@msgplural	{n} object|{n} objects	{n} об’єкт|{n} об’єкти|{n} об’єктів
+@msgplural	{n} artboard|{n} artboards	{n} монтажна область|{n} монтажні області|{n} монтажних областей
+@msgplural	{n} guide|{n} guides	{n} напрямна|{n} напрямні|{n} напрямних
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	початок координат лінійок лежав поза полотном (далі ніж {limit} pt від початку координат) і був скинутий
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}; початок координат лінійок, що теж лежав поза полотном, скинуто
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}; початок координат лінійок, що теж лежав поза полотном, скинуто

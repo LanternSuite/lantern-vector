@@ -314,12 +314,21 @@ fn font_sheet_in(s: &mut Session, p: &Value, db: &FontDb) -> Result<Value> {
 
 /// The warning a sheet with entries whose font lacks a glyph of the sample gives, naming the first few.
 fn fallback_warning(fallback: &[String]) -> Option<String> {
+    let (n, names) = (fallback.len(), first_names(fallback));
+    match n {
+        0 => None,
+        1 => Some(format!("{n} font lacks glyphs for the sample: {names}")),
+        _ => Some(format!("{n} fonts lack glyphs for the sample: {names}")),
+    }
+}
+
+/// The first few of `names`, and how many more there are.
+fn first_names(names: &[String]) -> String {
     const NAMED: usize = 5;
-    let (first, more) = (fallback.iter().take(NAMED).cloned().collect::<Vec<_>>(), fallback.len().saturating_sub(NAMED));
-    match (first.is_empty(), more) {
-        (true, _) => None,
-        (false, 0) => Some(format!("{} font(s) lack glyphs for the sample: {}", fallback.len(), first.join(", "))),
-        (false, more) => Some(format!("{} font(s) lack glyphs for the sample: {} and {more} more", fallback.len(), first.join(", "))),
+    let first = names.iter().take(NAMED).cloned().collect::<Vec<_>>().join(", ");
+    match names.len().saturating_sub(NAMED) {
+        0 => first,
+        more => format!("{first} and {more} more"),
     }
 }
 
@@ -364,12 +373,11 @@ fn ink_extent(t: &TextObject) -> (f64, f64) {
 
 /// The warning a sheet that left fonts out gives, naming the first few.
 fn skipped_warning(skipped: &[String]) -> Option<String> {
-    const NAMED: usize = 5;
-    let (first, more) = (skipped.iter().take(NAMED).cloned().collect::<Vec<_>>(), skipped.len().saturating_sub(NAMED));
-    match (first.is_empty(), more) {
-        (true, _) => None,
-        (false, 0) => Some(format!("{} font(s) could not be loaded and were left out: {}", skipped.len(), first.join(", "))),
-        (false, more) => Some(format!("{} font(s) could not be loaded and were left out: {} and {more} more", skipped.len(), first.join(", "))),
+    let (n, names) = (skipped.len(), first_names(skipped));
+    match n {
+        0 => None,
+        1 => Some(format!("{n} font could not be loaded and was left out: {names}")),
+        _ => Some(format!("{n} fonts could not be loaded and were left out: {names}")),
     }
 }
 

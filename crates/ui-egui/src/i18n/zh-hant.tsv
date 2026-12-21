@@ -10748,3 +10748,19 @@ file-filter	Applications	應用程式
 	Stabilizer Length	穩定器長度
 	Rope	拉繩
 	Check for Updates at Startup	啟動時檢查更新
+@msgplural	page {page}: `{name}` has {n} page|page {page}: `{name}` has {n} pages	第 {page} 頁：`{name}` 有 {n} 個頁面
+@msgplural	page {page}: `{name}` has {n} artboard|page {page}: `{name}` has {n} artboards	第 {page} 頁：`{name}` 有 {n} 個工作區域
+@msg	preserve was not applied to image {id}: an image changed by Perspective Distort or Free Distort keeps its corners	未對影像 {id} 套用保留：經透視扭曲或隨意扭曲修改的影像會保留其角點
+@msg	preserve was not applied to images {ids}: an image changed by Perspective Distort or Free Distort keeps its corners	未對影像 {ids} 套用保留：經透視扭曲或隨意扭曲修改的影像會保留其角點
+@msgplural	{n} font lacks glyphs for the sample: {names}|{n} fonts lack glyphs for the sample: {names}	{n} 個字體缺少範例所需的字形：{names}
+@msgplural	{n} font could not be loaded and was left out: {names}|{n} fonts could not be loaded and were left out: {names}	{n} 個字體無法載入，已被略過：{names}
+@msgplural	{names} and {n} more|{names} and {n} more	{names} 等另外 {n} 項
+@msgplural	{n} instruction of kinds Lantern Vector doesn't read was skipped|{n} instructions of kinds Lantern Vector doesn't read were skipped	已略過 {n} 條 Lantern Vector 無法讀取的指令
+@msgplural	{n} object|{n} objects	{n} 個物件
+@msgplural	{n} artboard|{n} artboards	{n} 個工作區域
+@msgplural	{n} guide|{n} guides	{n} 條參考線
+@msg	the ruler origin lay beyond the canvas (more than {limit} pt from the origin) and was reset	尺標原點位於畫布之外 (距離原點超過 {limit} pt)，已重設
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}；同樣位於畫布之外的尺標原點已重設
+@msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}；同樣位於畫布之外的尺標原點已重設
