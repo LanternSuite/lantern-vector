@@ -12385,3 +12385,8 @@ variable-list-two	{0}, {1}	{0}، {1}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}؛ مبدأ خط‌کش نیز که بیرون از بوم بود، بازنشانی شد
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	آنچه بیرون از بوم بود (بیش از {limit} pt از مبدأ) حذف شد: {beyond}؛ مبدأ خط‌کش نیز که بیرون از بوم بود، بازنشانی شد
+	Selection dots	نقطه‌های انتخاب
+	Live Corners not picked	گوشه‌های زنده‌ی انتخاب‌نشده
+	Corner highlight	برجسته‌سازی گوشه
+	Select art	انتخاب طرح
+	Coming Soon	به‌زودی

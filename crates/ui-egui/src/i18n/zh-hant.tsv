@@ -10764,3 +10764,10 @@ file-filter	Applications	應用程式
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}；同樣位於畫布之外的尺標原點已重設
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	已移除畫布之外 (距離原點超過 {limit} pt) 的內容：{beyond}；同樣位於畫布之外的尺標原點已重設
+	Remove Effects	移除效果
+	Duplicate Effects	製作效果複本
+	Selection dots	選取點
+	Live Corners not picked	未選取的即時角點
+	Corner highlight	角點醒目提示
+	Select art	選取圖稿
+	Coming Soon	即將推出

@@ -119,7 +119,7 @@ impl TargetCircle {
 
     /// A targeted circle with an appearance, for the suite.
     fn sample() -> Self {
-        Self::new((1, 0), NodeId(1), true, true).label("Target")
+        Self::new((1, 0), NodeId(1), true, true).label(tl!("Target"))
     }
 }
 
@@ -234,7 +234,7 @@ impl SelectionSquare {
 
     /// A selected row's square, for the suite.
     fn sample() -> Self {
-        Self::new((1, 0), Some(NodeId(1)), true, false, DataColor::new(Color32::from_rgb(79, 128, 255)), vec![NodeId(1)]).label("Select art")
+        Self::new((1, 0), Some(NodeId(1)), true, false, DataColor::new(Color32::from_rgb(79, 128, 255)), vec![NodeId(1)]).label(tl!("Select art"))
     }
 }
 

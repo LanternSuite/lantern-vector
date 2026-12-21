@@ -11074,3 +11074,10 @@ file-filter	Applications	Aplikace
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}; počátek pravítek, rovněž mimo plátno, byl obnoven
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Odstraněno mimo plátno (více než {limit} pt od počátku): {beyond}; počátek pravítek, rovněž mimo plátno, byl obnoven
+	Remove Effects	Odebrat efekty
+	Duplicate Effects	Duplikovat efekty
+	Selection dots	Body výběru
+	Live Corners not picked	Nevybrané živé rohy
+	Corner highlight	Zvýraznění rohu
+	Select art	Vybrat kresbu
+	Coming Soon	Připravujeme

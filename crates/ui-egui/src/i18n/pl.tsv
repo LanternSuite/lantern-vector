@@ -10937,3 +10937,10 @@ file-filter	Applications	Aplikacje
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}; początek linijki, który także leżał poza płótnem, został zresetowany
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Usunięto elementy poza płótnem (ponad {limit} pt od punktu początkowego): {beyond}; początek linijki, który także leżał poza płótnem, został zresetowany
+	Remove Effects	Usuń efekty
+	Duplicate Effects	Powiel efekty
+	Selection dots	Punkty zaznaczenia
+	Live Corners not picked	Niewybrane narożniki dynamiczne
+	Corner highlight	Podświetlenie narożnika
+	Select art	Zaznacz kompozycję
+	Coming Soon	Już wkrótce

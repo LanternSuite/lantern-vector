@@ -668,7 +668,7 @@ impl Build<'_> {
         let command = item.command.clone();
         if command.id == TODO {
             self.states.set(command, CommandState::new().enabled(false));
-            self.refs.push((CommandRef::new(TODO), "Coming Soon".into(), false));
+            self.refs.push((CommandRef::new(TODO), crate::i18n::tr(self.lang, "Coming Soon").to_string(), false));
             let tip = crate::i18n::tr(self.lang, TODO_TOOLTIP).to_string();
             return Some(item.tooltip(tip));
         }

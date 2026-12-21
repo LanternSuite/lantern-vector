@@ -11056,3 +11056,10 @@ file-filter	Applications	Aplikasi
 @msg	a linked JavaScript file is outside the read roots	berkas JavaScript tertaut berada di luar akar baca
 @msg	a linked file's editing data can't be read to check it against the read roots	data sunting berkas tertaut tidak dapat dibaca untuk diperiksa terhadap akar baca
 @msg	the art of a graph design in a graph series is drawn again from the design: edit the design to change it	karya desain grafik dalam seri grafik digambar ulang dari desain: sunting desainnya untuk mengubahnya
+	Remove Effects	Hapus efek
+	Duplicate Effects	Duplikatkan efek
+	Selection dots	Titik seleksi
+	Live Corners not picked	Sudut aktif yang tidak dipilih
+	Corner highlight	Sorotan sudut
+	Select art	Pilih karya seni
+	Coming Soon	Segera hadir

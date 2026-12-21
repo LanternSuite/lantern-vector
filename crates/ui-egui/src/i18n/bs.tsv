@@ -8176,3 +8176,10 @@ file-filter	Applications	Aplikacije
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}; ishodište ravnala, također izvan njega, vraćeno je na početno
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Uklonjeno izvan platna (dalje od {limit} pt od ishodišta): {beyond}; ishodište ravnala, također izvan njega, vraćeno je na početno
+	Remove Effects	Ukloni efekte
+	Duplicate Effects	Dupliciraj efekte
+	Selection dots	Tačke odabira
+	Live Corners not picked	Neodabrani živi uglovi
+	Corner highlight	Isticanje ugla
+	Select art	Odaberi crtež
+	Coming Soon	Uskoro

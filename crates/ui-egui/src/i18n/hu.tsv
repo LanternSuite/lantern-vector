@@ -11062,3 +11062,10 @@ file-filter	Applications	Alkalmazások
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}; a vonalzók origója is azon túl volt, ezért vissza lett állítva
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Eltávolítva a vásznon túl (az origótól több mint {limit} pt-re): {beyond}; a vonalzók origója is azon túl volt, ezért vissza lett állítva
+	Remove Effects	Effektusok eltávolítása
+	Duplicate Effects	Effektusok kettőzése
+	Selection dots	Kijelölési pontok
+	Live Corners not picked	Ki nem választott élő sarkok
+	Corner highlight	Sarok kiemelése
+	Select art	Grafika kijelölése
+	Coming Soon	Hamarosan

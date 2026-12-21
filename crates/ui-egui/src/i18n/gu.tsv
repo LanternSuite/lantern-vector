@@ -10936,3 +10936,9 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}; રૂલર ઓરિજિન પણ તેની બહાર હોવાથી રીસેટ કરાયું
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	કેનવાસની બહારનું (મૂળબિંદુથી {limit} pt કરતાં વધુ દૂર) કાઢી નાખ્યું: {beyond}; રૂલર ઓરિજિન પણ તેની બહાર હોવાથી રીસેટ કરાયું
+	Selection dots	પસંદગીના ટપકાં
+	Live Corners not picked	ન પસંદ કરેલા લાઇવ ખૂણા
+	Corner highlight	ખૂણાની હાઇલાઇટ
+	Select art	આર્ટ પસંદ કરો
+	Coming Soon	જલદી આવશે
+	Anchors	એન્કર

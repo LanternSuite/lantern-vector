@@ -12901,3 +12901,8 @@ variable-list-two	{0}, {1}	{0}، {1}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	تمت إزالة ما يقع خارج مساحة الرسم (على بعد أكثر من {limit} pt من نقطة الأصل): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	تمت إزالة ما يقع خارج مساحة الرسم (على بعد أكثر من {limit} pt من نقطة الأصل): {beyond}؛ وأُعيد تعيين أصل المسطرة لأنه خارجها أيضًا
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	تمت إزالة ما يقع خارج مساحة الرسم (على بعد أكثر من {limit} pt من نقطة الأصل): {beyond}؛ وأُعيد تعيين أصل المسطرة لأنه خارجها أيضًا
+	Selection dots	نقاط التحديد
+	Live Corners not picked	زوايا حية غير محددة
+	Corner highlight	تمييز الزاوية
+	Select art	تحديد العمل الفني
+	Coming Soon	قريبًا

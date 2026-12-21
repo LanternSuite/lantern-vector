@@ -205,7 +205,7 @@ pub struct HollowCorners {
 
 impl HollowCorners {
     fn new(widgets: Vec<(Point, DataColor)>) -> Self {
-        HollowCorners { common: Common::new(), widgets }.label("Live Corners not picked")
+        HollowCorners { common: Common::new(), widgets }.label(tl!("Live Corners not picked"))
     }
 }
 
@@ -249,7 +249,7 @@ impl Component for HollowCorners {
     }
 
     fn access(&self, access: &mut Access, _: &Cx<'_, Self>) {
-        access.description("Live Corners not picked");
+        access.description(tl!("Live Corners not picked"));
     }
 
     fn finish(self, cx: Cx<'_, Self>) -> Response {
@@ -465,7 +465,7 @@ pub struct CornerHover {
 
 impl CornerHover {
     fn new(cut: lantern_vector_geom::BezPath, color: DataColor) -> Self {
-        CornerHover { common: Common::new(), cut, color }.label("Corner highlight")
+        CornerHover { common: Common::new(), cut, color }.label(tl!("Corner highlight"))
     }
 }
 
@@ -503,7 +503,7 @@ impl Component for CornerHover {
     }
 
     fn access(&self, access: &mut Access, _: &Cx<'_, Self>) {
-        access.description("Corner highlight");
+        access.description(tl!("Corner highlight"));
     }
 
     fn finish(self, cx: Cx<'_, Self>) -> Response {

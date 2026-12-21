@@ -11075,3 +11075,10 @@ file-filter	Applications	Sovellukset
 @msg	the paths are too many or too tangled to find where they cross	polkuja on liian monta tai ne ovat liian sekavia, jotta niiden risteyskohdat voitaisiin löytää
 @msg	the rectangle or line reaches too many paths to check	suorakulmio tai viiva ulottuu liian moneen polkuun tarkistettavaksi
 @msg	{name} must be a number	{name} on oltava luku
+	Remove Effects	Poista tehosteet
+	Duplicate Effects	Monista tehosteet
+	Selection dots	Valintapisteet
+	Live Corners not picked	Valitsemattomat Live-kulmat
+	Corner highlight	Kulman korostus
+	Select art	Valitse kuvitus
+	Coming Soon	Tulossa pian

@@ -10748,3 +10748,10 @@ file-filter	Applications	Applicazioni
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Rimossi oltre la tela (a più di {limit} pt dall'origine): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Rimosso oltre la tela (a più di {limit} pt dall'origine): {beyond}; anche l'origine dei righelli, oltre la tela, è stata reimpostata
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Rimossi oltre la tela (a più di {limit} pt dall'origine): {beyond}; anche l'origine dei righelli, oltre la tela, è stata reimpostata
+	Remove Effects	Rimuovi effetti
+	Duplicate Effects	Duplica effetti
+	Selection dots	Punti di selezione
+	Live Corners not picked	Angoli dinamici non selezionati
+	Corner highlight	Evidenziazione angolo
+	Select art	Seleziona grafica
+	Coming Soon	Prossimamente

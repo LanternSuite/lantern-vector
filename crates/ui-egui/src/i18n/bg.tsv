@@ -11021,3 +11021,10 @@ file-filter	Applications	Приложения
 @msg	a linked JavaScript file is outside the read roots	свързан JavaScript файл е извън разрешените за четене папки
 @msg	a linked file's editing data can't be read to check it against the read roots	данните за редакция на свързан файл не могат да бъдат прочетени, за да се проверят спрямо разрешените за четене папки
 @msg	the art of a graph design in a graph series is drawn again from the design: edit the design to change it	изображението на дизайн на диаграма в серия на диаграма се нарисува отново от дизайна: редактирайте дизайна, за да го промените
+	Remove Effects	Премахване на ефекти
+	Duplicate Effects	Дублиране на ефекти
+	Selection dots	Точки на селекцията
+	Live Corners not picked	Неизбрани динамични ъгли
+	Corner highlight	Подчертаване на ъгъл
+	Select art	Избор на графика
+	Coming Soon	Очаквайте скоро

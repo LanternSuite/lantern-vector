@@ -10714,3 +10714,10 @@ file-filter	Applications	Anwendungen
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}; der Linealursprung, ebenfalls außerhalb, wurde zurückgesetzt
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Außerhalb der Arbeitsfläche (mehr als {limit} pt vom Ursprung entfernt) entfernt: {beyond}; der Linealursprung, ebenfalls außerhalb, wurde zurückgesetzt
+	Remove Effects	Effekte entfernen
+	Duplicate Effects	Effekte duplizieren
+	Selection dots	Auswahlpunkte
+	Live Corners not picked	Nicht ausgewählte Live-Ecken
+	Corner highlight	Eckenhervorhebung
+	Select art	Bildmaterial auswählen
+	Coming Soon	Demnächst verfügbar

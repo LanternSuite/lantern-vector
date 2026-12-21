@@ -10810,3 +10810,10 @@ file-filter	Applications	アプリケーション
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}。定規の原点もその外にあったため、リセットしました
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	キャンバスの外 (原点から {limit} pt を超える位置) にある次の項目を削除しました: {beyond}。定規の原点もその外にあったため、リセットしました
+	Remove Effects	効果を削除
+	Duplicate Effects	効果を複製
+	Selection dots	選択ドット
+	Live Corners not picked	選択されていないライブコーナー
+	Corner highlight	コーナーのハイライト
+	Select art	アートを選択
+	Coming Soon	近日公開

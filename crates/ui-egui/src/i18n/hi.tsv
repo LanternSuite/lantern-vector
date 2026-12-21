@@ -11090,3 +11090,8 @@ file-filter	Applications	ऐप्स
 @msg	the paths are too many or too tangled to find where they cross	पाथ बहुत अधिक या बहुत उलझे हुए हैं, इसलिए यह नहीं ढूँढा जा सकता कि वे कहाँ काटते हैं
 @msg	the rectangle or line reaches too many paths to check	आयत या लाइन जाँचने के लिए बहुत अधिक पाथ तक पहुँचती है
 @msg	{name} must be a number	{name} एक संख्या होनी चाहिए
+	Selection dots	चयन बिंदु
+	Live Corners not picked	न चुने गए लाइव कोने
+	Corner highlight	कोने की हाइलाइट
+	Select art	आर्ट चुनें
+	Coming Soon	जल्द ही आ रहा है

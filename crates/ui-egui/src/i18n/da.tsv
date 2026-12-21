@@ -11164,3 +11164,10 @@ file-filter	Applications	Programmer
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}; linealens nulpunkt, som også lå uden for, blev nulstillet
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Fjernet uden for lærredet (mere end {limit} pt fra nulpunktet): {beyond}; linealens nulpunkt, som også lå uden for, blev nulstillet
+	Remove Effects	Fjern effekter
+	Duplicate Effects	Duplikér effekter
+	Selection dots	Markeringsprikker
+	Live Corners not picked	Ikke valgte aktive hjørner
+	Corner highlight	Hjørnefremhævning
+	Select art	Markér grafik
+	Coming Soon	Kommer snart

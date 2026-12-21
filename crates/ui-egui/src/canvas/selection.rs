@@ -996,7 +996,7 @@ fn paint_anchor_marks(ui: &mut egui::Ui, rect: Rect, marks: &SelectionMarks) {
         tests::paint_with_overlay(ui, rect, anchors);
         return;
     }
-    AnchorMarks { common: Common::new(), anchors, key: marks.key, kept: &marks.mesh }.label("Anchors").show_at(ui, rect);
+    AnchorMarks { common: Common::new(), anchors, key: marks.key, kept: &marks.mesh }.label(tl!("Anchors")).show_at(ui, rect);
 }
 
 /// The fill of an anchor or a handle's end.
@@ -1286,7 +1286,7 @@ pub(super) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui, space: &Canvas
         _ => SelectionMarks::build(app, st, tool, tool_points, (key, view)),
     };
     for o in &marks.outlines {
-        let mut outline = SelectionOutline::solid("Selection", &o.paths).color(DataColor::new(o.color)).revision(o.revision);
+        let mut outline = SelectionOutline::solid(tl!("Selection"), &o.paths).color(DataColor::new(o.color)).revision(o.revision);
         if let Some(key) = &o.key {
             outline = outline.key(key);
         }
@@ -1295,7 +1295,7 @@ pub(super) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui, space: &Canvas
     paint_anchor_marks(ui, rect, &marks);
     let dots = &marks.dots;
     if !(dots.centers.is_empty() && dots.origins.is_empty() && dots.key_anchor.is_none()) {
-        SelectionDots { common: Common::new(), dots }.label("Selection dots").show_at(ui, rect);
+        SelectionDots { common: Common::new(), dots }.label(tl!("Selection dots")).show_at(ui, rect);
     }
     app.canvas.selection_marks = Some(marks);
 }

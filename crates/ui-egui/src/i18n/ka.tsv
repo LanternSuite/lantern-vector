@@ -11420,3 +11420,8 @@ file-filter	Applications	აპლიკაციები
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}; სახაზავების სათავეც, რომელიც ასევე გარეთ იყო, განულდა
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	ტილოს გარეთ (სათავიდან {limit} pt-ზე მეტი მანძილით) მყოფი წაიშალა: {beyond}; სახაზავების სათავეც, რომელიც ასევე გარეთ იყო, განულდა
+	Selection dots	მონიშვნის წერტილები
+	Live Corners not picked	არამონიშნული ცოცხალი კუთხეები
+	Corner highlight	კუთხის გამოკვეთა
+	Select art	ნახატის მონიშვნა
+	Coming Soon	მალე

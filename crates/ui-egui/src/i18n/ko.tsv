@@ -10711,3 +10711,10 @@ file-filter	Applications	응용 프로그램
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}. 눈금자 원점도 캔버스 밖에 있어 초기화했습니다
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	캔버스 밖(원점에서 {limit} pt 넘게 떨어짐)에 있던 항목을 제거했습니다: {beyond}. 눈금자 원점도 캔버스 밖에 있어 초기화했습니다
+	Remove Effects	효과 제거
+	Duplicate Effects	효과 복제
+	Selection dots	선택 점
+	Live Corners not picked	선택되지 않은 라이브 코너
+	Corner highlight	모서리 강조
+	Select art	아트 선택
+	Coming Soon	곧 제공 예정

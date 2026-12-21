@@ -11200,3 +11200,8 @@ file-filter	Applications	Program
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}; linjalens origo, som också låg utanför, återställdes
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Borttaget utanför arbetsytan (mer än {limit} pt från origo): {beyond}; linjalens origo, som också låg utanför, återställdes
+	Selection dots	Markeringspunkter
+	Live Corners not picked	Ej valda dynamiska hörn
+	Corner highlight	Hörnmarkering
+	Select art	Markera bildmaterial
+	Coming Soon	Kommer snart

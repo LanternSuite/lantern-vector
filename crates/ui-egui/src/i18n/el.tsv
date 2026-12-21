@@ -11002,3 +11002,10 @@ file-filter	Applications	Εφαρμογές
 @msg	the paths are too many or too tangled to find where they cross	οι διαδρομές είναι πάρα πολλές ή πολύ μπερδεμένες για να βρεθεί πού διασταυρώνονται
 @msg	the rectangle or line reaches too many paths to check	το ορθογώνιο ή η γραμμή φτάνει σε πάρα πολλές διαδρομές για έλεγχο
 @msg	{name} must be a number	το {name} πρέπει να είναι αριθμός
+	Remove Effects	Αφαίρεση εφέ
+	Duplicate Effects	Δημιουργία αντιγράφων εφέ
+	Selection dots	Τελείες επιλογής
+	Live Corners not picked	Μη επιλεγμένες ζωντανές γωνίες
+	Corner highlight	Επισήμανση γωνίας
+	Select art	Επιλογή γραφικών
+	Coming Soon	Προσεχώς

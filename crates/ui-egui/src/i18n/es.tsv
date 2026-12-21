@@ -11011,3 +11011,10 @@ file-filter	Applications	Aplicaciones
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}; el origen de las reglas, también fuera del lienzo, se restableció
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Se eliminó lo que estaba fuera del lienzo (a más de {limit} pt del origen): {beyond}; el origen de las reglas, también fuera del lienzo, se restableció
+	Remove Effects	Quitar efectos
+	Duplicate Effects	Duplicar efectos
+	Selection dots	Puntos de selección
+	Live Corners not picked	Vértices dinámicos no seleccionados
+	Corner highlight	Resaltado de vértice
+	Select art	Seleccionar ilustración
+	Coming Soon	Próximamente

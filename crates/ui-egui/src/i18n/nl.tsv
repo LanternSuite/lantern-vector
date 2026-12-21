@@ -11112,3 +11112,10 @@ file-filter	Applications	Programma’s
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}; de lineaaloorsprong, die ook buiten het canvas lag, is teruggezet
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Buiten het canvas (meer dan {limit} pt van de oorsprong) verwijderd: {beyond}; de lineaaloorsprong, die ook buiten het canvas lag, is teruggezet
+	Remove Effects	Effecten verwijderen
+	Duplicate Effects	Effecten dupliceren
+	Selection dots	Selectiepunten
+	Live Corners not picked	Niet gekozen live-hoeken
+	Corner highlight	Hoekmarkering
+	Select art	Artwork selecteren
+	Coming Soon	Binnenkort beschikbaar

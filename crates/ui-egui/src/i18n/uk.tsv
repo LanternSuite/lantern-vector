@@ -10724,3 +10724,10 @@ file-filter	Applications	Програми
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}; початок координат лінійок, що теж лежав поза полотном, скинуто
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Видалено поза полотном (далі ніж {limit} pt від початку координат): {beyond}; початок координат лінійок, що теж лежав поза полотном, скинуто
+	Remove Effects	Прибрати ефекти
+	Duplicate Effects	Дублювати ефекти
+	Selection dots	Точки виділення
+	Live Corners not picked	Невибрані динамічні кути
+	Corner highlight	Підсвічування кута
+	Select art	Виділити графіку
+	Coming Soon	Незабаром

@@ -1468,6 +1468,22 @@ fn every_complete_catalog_has_the_same_message_rows() {
     assert!(missing.is_empty(), "{} message rows missing:\n{}", missing.len(), missing.join("\n"));
 }
 
+/// The undo steps named for one or several things, the names screen readers speak for the canvas's marks and the menus'
+/// Coming Soon have a row of their own in every catalog.
+#[test]
+fn counted_steps_and_canvas_names_are_in_every_catalog() {
+    let keys = [
+        "Delete Guide", "Delete Guides", "Remove Effect", "Remove Effects", "Duplicate Effect", "Duplicate Effects", "Delete Symbol",
+        "Delete Symbols", "Anchors", "Selection", "Selection dots", "Live Corners not picked", "Corner highlight", "Target", "Select art",
+        "Coming Soon",
+    ];
+    let mut missing = vec![];
+    for lang in Lang::all().filter(|l| *l != Lang::EN) {
+        missing.extend(keys.iter().filter(|key| !has(lang, key)).map(|key| format!("{}: {key}", lang.code())));
+    }
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
 /// The untranslated report checks the messages of the effects and of the crates whose errors the
 /// engine and the effects pass on.
 #[test]

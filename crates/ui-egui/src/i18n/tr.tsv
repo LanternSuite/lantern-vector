@@ -11031,3 +11031,10 @@ file-filter	Applications	Uygulamalar
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}; tuvalin dışında kalan cetvel kökeni de sıfırlandı
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Tuvalin dışında kalan (başlangıç noktasından {limit} pt'den uzak) öğeler kaldırıldı: {beyond}; tuvalin dışında kalan cetvel kökeni de sıfırlandı
+	Remove Effects	Efektleri Kaldır
+	Duplicate Effects	Efektleri Yinele
+	Selection dots	Seçim noktaları
+	Live Corners not picked	Seçilmemiş Canlı Köşeler
+	Corner highlight	Köşe vurgusu
+	Select art	Çizimi seç
+	Coming Soon	Çok Yakında

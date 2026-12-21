@@ -10951,3 +10951,10 @@ file-filter	Applications	应用程序
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}；同样位于画布之外的标尺原点已被重置
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	已移除画布之外 (距原点超过 {limit} pt) 的内容：{beyond}；同样位于画布之外的标尺原点已被重置
+	Remove Effects	移除效果
+	Duplicate Effects	复制效果
+	Selection dots	选择点
+	Live Corners not picked	未选取的实时转角
+	Corner highlight	转角高亮
+	Select art	选择图稿
+	Coming Soon	即将推出

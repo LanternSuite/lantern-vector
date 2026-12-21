@@ -11060,3 +11060,10 @@ file-filter	Applications	Aplicacions
 @msg	the paths are too many or too tangled to find where they cross	els traçats són massa o massa enredats per trobar on es creuen
 @msg	the rectangle or line reaches too many paths to check	el rectangle o la línia arriba a massa traçats per comprovar-los
 @msg	{name} must be a number	{name} ha de ser un nombre
+	Remove Effects	Elimina els efectes
+	Duplicate Effects	Duplica els efectes
+	Selection dots	Punts de selecció
+	Live Corners not picked	Vèrtexs dinàmics no seleccionats
+	Corner highlight	Ressaltat del vèrtex
+	Select art	Selecciona l’art
+	Coming Soon	Properament

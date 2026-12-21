@@ -10690,3 +10690,10 @@ file-filter	Applications	Ứng dụng
 @msg	the paths are too many or too tangled to find where they cross	các đường quá nhiều hoặc quá rối để tìm nơi chúng cắt nhau
 @msg	the rectangle or line reaches too many paths to check	hình chữ nhật hoặc đường chạm quá nhiều đường dẫn để kiểm tra
 @msg	{name} must be a number	{name} phải là một số
+	Remove Effects	Gỡ các hiệu ứng
+	Duplicate Effects	Nhân bản các hiệu ứng
+	Selection dots	Chấm vùng chọn
+	Live Corners not picked	Góc động chưa chọn
+	Corner highlight	Điểm nhấn góc
+	Select art	Chọn tác phẩm
+	Coming Soon	Sắp ra mắt

@@ -11146,3 +11146,10 @@ file-filter	Applications	Aplicativos
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Removido além da tela (a mais de {limit} pt da origem): {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Removido além da tela (a mais de {limit} pt da origem): {beyond}; a origem das réguas, também além da tela, foi redefinida
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Removido além da tela (a mais de {limit} pt da origem): {beyond}; a origem das réguas, também além da tela, foi redefinida
+	Remove Effects	Remover Efeitos
+	Duplicate Effects	Duplicar Efeitos
+	Selection dots	Pontos de seleção
+	Live Corners not picked	Cantos dinâmicos não selecionados
+	Corner highlight	Destaque do canto
+	Select art	Selecionar ilustração
+	Coming Soon	Em Breve

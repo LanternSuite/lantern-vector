@@ -11070,3 +11070,10 @@ file-filter	Applications	Applications
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed	Supprimés au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond}
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) was removed; the ruler origin, beyond it too, was reset	Supprimé au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond} ; l’origine des règles, également au-delà, a été réinitialisée
 @msg	{beyond} beyond the canvas (more than {limit} pt from the origin) were removed; the ruler origin, beyond it too, was reset	Supprimés au-delà de la toile (à plus de {limit} pt de l’origine) : {beyond} ; l’origine des règles, également au-delà, a été réinitialisée
+	Remove Effects	Supprimer les effets
+	Duplicate Effects	Dupliquer les effets
+	Selection dots	Points de sélection
+	Live Corners not picked	Angles dynamiques non choisis
+	Corner highlight	Surbrillance de l’angle
+	Select art	Sélectionner l’illustration
+	Coming Soon	Bientôt disponible
