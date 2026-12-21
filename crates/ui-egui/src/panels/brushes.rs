@@ -46,7 +46,6 @@ use super::library_panel::{self, LibraryKey, LibraryKind, LibraryRef, Row};
 use super::memo::Memo;
 use crate::LanternVectorApp;
 use crate::dialogs::brush_options;
-use crate::graphics::doc_image;
 use crate::menus::{Sep, c, cp, sub};
 use crate::panel_drag::PanelDrag;
 
@@ -153,10 +152,9 @@ impl ThumbSource<BrushThumb> for BrushPictures<'_> {
         let side = request.side as f32;
         let aspect = thumb.aspect as f32 / 1000.0;
         let (w, h) = if aspect >= 1.0 { (side, side / aspect) } else { (side * aspect, side) };
-        match doc_image([w.round().max(1.0) as usize, h.round().max(1.0) as usize], |w, h| preview_doc(self.doc, self.def, w, h)) {
-            Some(image) => ThumbRender::Ready(image),
-            None => ThumbRender::Blank,
-        }
+        let size = [w.round().max(1.0) as usize, h.round().max(1.0) as usize];
+        let Some(doc) = preview_doc(self.doc, self.def, size[0] as f64, size[1] as f64) else { return ThumbRender::Blank };
+        crate::graphics::picture(move |r| Some(crate::graphics::sized_image(r, &doc, size)))
     }
 }
 

@@ -27,6 +27,7 @@ use lantern::ui::menu::{Menu, MenuItem, PanelRow};
 use lantern::ui::patterns::presets::{
     PickerField, PresetBrowser, PresetDrop, PresetEvent, PresetFns, PresetPicker, PresetReorder, PresetRow, PresetSource, PresetState, PresetView,
 };
+use lantern::ui::primitives::textures::CachedTexture;
 use lantern::ui::primitives::{
     ContentPainterCx, FacePaint, IconSpec, PaintShape, Priority, Revision, ThumbPaint, ThumbRender, ThumbRequest, ThumbSource, ThumbnailOptions,
     Thumbnails,
@@ -35,7 +36,7 @@ use lantern::ui::runtime::commands::{CommandRef, CommandState, CommandStates};
 use lantern::ui::runtime::env::Env;
 use lantern::ui::sections::{FooterAction, FooterBar, FooterOutput, Panel};
 use lantern::ui::style::DataColor;
-use egui::{Color32, Rect, TextureHandle, Ui, pos2};
+use egui::{Color32, Rect, Ui, pos2};
 use serde_json::{Value, json};
 use lantern_vector_color::{BlendMode, Color, Paint};
 use lantern_vector_doc::style_libs::STYLE_LIBRARIES;
@@ -144,11 +145,6 @@ fn thumbnails(ctx: &egui::Context, salt: &'static str) -> Thumbnails<StyleKey> {
     Thumbnails::in_context(ctx, salt, ThumbnailOptions::new())
 }
 
-thread_local! {
-    // PLAN: the sheet drops RENDERER, but `render` and `render_object` need one renderer that outlives a call.
-    static RENDERER: RefCell<lantern_vector_render::Renderer> = RefCell::new(lantern_vector_render::Renderer::new());
-}
-
 // ---------- thumbnails ----------
 
 /// Does `g` stroke with a brush?
@@ -247,11 +243,43 @@ fn look_hashes(panel: &mut GraphicStylesPanel, app: &LanternVectorApp) -> Arc<Ve
     }
 }
 
-/// Style `g` applied (as `graphicStyle.apply` applies it) to the preview shape, rendered `px`
+/// The side, in points, of the square the preview shape is drawn in.
+const SIDE: f64 = 100.0;
+
+/// What the picture of a style renders, `px` pixels square on white; it owns what it reads, so a background job can
+/// draw it.
+struct StylePicture {
+    doc: Arc<Document>,
+    /// The styled object of `doc`'s document to show, else `doc` itself, a square [`SIDE`] points wide.
+    object: Option<Node>,
+    px: u32,
+    /// Whether a red slash goes over it ([`paints_nothing`]).
+    slashed: bool,
+}
+
+impl StylePicture {
+    fn draw(&self, r: &mut lantern_vector_render::Renderer) -> Option<egui::ColorImage> {
+        let img = match &self.object {
+            Some(n) => r.render_node_thumbnail_words(&self.doc, n, self.px, Some([255; 4]))?,
+            None => r.render_region_words(&self.doc, lantern_vector_geom::Rect::new(0.0, 0.0, SIDE, SIDE), f64::from(self.px) / SIDE, true),
+        };
+        let mut img = crate::canvas::color_image_owned(img);
+        if self.slashed {
+            slash(&mut img);
+        }
+        Some(img)
+    }
+
+    /// The picture for a thumbnail store, drawn by a background job.
+    fn thumb(self) -> ThumbRender {
+        crate::graphics::picture(move |r| self.draw(r))
+    }
+}
+
+/// Style `g` applied (as `graphicStyle.apply` applies it) to the preview shape, `px`
 /// pixels square on white, with `paints`. A style with no fill and no stroke ([`paints_nothing`])
 /// is shown on the shape outlined in black and filled with white, under a red slash.
-fn render(paints: Paints, g: &GraphicStyle, look: ThumbLook, px: u32) -> Option<egui::ColorImage> {
-    const SIDE: f64 = 100.0;
+fn shape_picture(paints: Paints, g: &GraphicStyle, look: ThumbLook, px: u32) -> Option<StylePicture> {
     let empty = paints_nothing(g);
     let backed;
     let g = if empty {
@@ -283,12 +311,7 @@ fn render(paints: Paints, g: &GraphicStyle, look: ThumbLook, px: u32) -> Option<
     };
     let layer = doc.layers[0].id;
     doc.insert(Some(layer), 0, styled_node(&shape, g, look.override_chars)).ok()?;
-    let img = RENDERER.with(|r| r.borrow_mut().render_region_words(&doc, lantern_vector_geom::Rect::new(0.0, 0.0, SIDE, SIDE), px as f64 / SIDE, true));
-    let mut img = crate::canvas::color_image_owned(img);
-    if empty {
-        slash(&mut img);
-    }
-    Some(img)
+    Some(StylePicture { doc: Arc::new(doc), object: None, px, slashed: empty })
 }
 
 /// The version of the picture of a style with look hash `hash` shown as `look`: Override Character
@@ -321,7 +344,7 @@ impl ThumbSource<StyleKey> for StyleThumbs<'_> {
 
     fn render(&self, key: &StyleKey, request: &ThumbRequest) -> ThumbRender {
         let Some(g) = self.d.graphic_style(key) else { return ThumbRender::Blank };
-        render(Paints::of(self.d), g, self.look, request.side).map_or(ThumbRender::Blank, ThumbRender::Ready)
+        shape_picture(Paints::of(self.d), g, self.look, request.side).map_or(ThumbRender::Blank, StylePicture::thumb)
     }
 }
 
@@ -338,7 +361,7 @@ impl ThumbSource<StyleKey> for LibThumbs<'_> {
 
     fn render(&self, _: &StyleKey, request: &ThumbRequest) -> ThumbRender {
         let paints = Paints { patterns: &self.style.lib.patterns, brushes: None };
-        render(paints, self.style.style(), self.look, request.side).map_or(ThumbRender::Blank, ThumbRender::Ready)
+        shape_picture(paints, self.style.style(), self.look, request.side).map_or(ThumbRender::Blank, StylePicture::thumb)
     }
 }
 
@@ -352,45 +375,58 @@ fn paint_thumb(cx: &ContentPainterCx<'_>, rect: Rect, thumbs: &Thumbnails<StyleK
     }
 }
 
-/// Style `g` on a copy of the first selected object (else on the preview shape), `px` pixels square
-/// on white; a style with no fill and no stroke shows the object outlined in black and filled with
-/// white, under a red slash, as [`render`] shows it. One texture, made again only when the
-/// document, the style's look or the size changes.
-fn object_preview(app: &LanternVectorApp, ctx: &egui::Context, g: &GraphicStyle, look: u64, preview: Preview, px: u32) -> Option<TextureHandle> {
-    let st = app.session.active()?;
-    let slot = egui::Id::unique("gs-large");
-    let key = egui::Id::unique((st.uid, st.revision, look, px, preview, app.session.prefs.override_char_color));
-    if let Some((k, tex)) = ctx.data(|d| d.get_temp::<(egui::Id, TextureHandle)>(slot))
-        && k == key
-    {
-        return Some(tex);
-    }
-    let image = match st.selection.objects.first().and_then(|id| st.doc.node(*id)) {
-        Some(n) => render_object(app, &st.doc, n, g, px)?,
-        None => render(Paints::of(&st.doc), g, ThumbLook::of(app, preview), px)?,
-    };
-    let tex = ctx.load_texture("gs-large", image, egui::TextureOptions::LINEAR);
-    ctx.data_mut(|d| d.insert_temp(slot, (key, tex.clone())));
-    Some(tex)
+/// The large preview of a style: the document's uid, the style's name and the preview shape, so the picture before an
+/// edit stays until the new one is ready.
+type LargeKey = (u64, StyleKey, Preview);
+
+/// Style `g` on a copy of the first selected object (else on the preview shape), a square on white; a style with no
+/// fill and no stroke shows the object outlined in black and filled with white, under a red slash, as
+/// [`shape_picture`] shows it.
+struct LargePicture<'a> {
+    st: &'a lantern_vector_engine::DocState,
+    g: &'a GraphicStyle,
+    /// The [`look_hash`] of `g`.
+    hash: u64,
+    look: ThumbLook,
 }
 
-/// Style `g` on a copy of `n` (an object of `doc`), rendered `px` pixels square on white: the image
-/// of [`object_preview`].
-fn render_object(app: &LanternVectorApp, doc: &Document, n: &Node, g: &GraphicStyle, px: u32) -> Option<egui::ColorImage> {
+impl ThumbSource<LargeKey> for LargePicture<'_> {
+    fn revision(&self, _: &LargeKey, _: &ThumbRequest) -> Revision {
+        let shown = self.st.selection.objects.first().map(|id| id.0);
+        Revision::of(&(self.st.revision, shown, self.hash, self.look.override_chars))
+    }
+
+    fn render(&self, _: &LargeKey, request: &ThumbRequest) -> ThumbRender {
+        let doc = &self.st.doc;
+        match self.st.selection.objects.first().and_then(|id| doc.node(*id)) {
+            Some(n) => object_picture(doc, n, self.g, self.look.override_chars, request.side).thumb(),
+            None => shape_picture(Paints::of(doc), self.g, self.look, request.side).map_or(ThumbRender::Blank, StylePicture::thumb),
+        }
+    }
+}
+
+/// The large preview of style `g` ([`LargePicture`]), `px` pixels square, made again on a background job when the
+/// document, the selection, the style's look or the size changes; `None` until the first one is ready.
+fn object_preview(app: &LanternVectorApp, ctx: &egui::Context, g: &GraphicStyle, hash: u64, preview: Preview, px: u32) -> Option<CachedTexture> {
+    let st = app.session.active()?;
+    let source = LargePicture { st, g, hash, look: ThumbLook::of(app, preview) };
+    let thumbs = Thumbnails::<LargeKey>::in_context(ctx, "gs-large", ThumbnailOptions::new().max_side(1024));
+    let key = (st.uid, g.name.clone(), preview);
+    thumbs.state(ctx, &source, &key, &ThumbRequest::exact(px as f32, 1.0), Priority::VISIBLE).shown()
+}
+
+/// Style `g` on a copy of `n` (an object of `doc`), `px` pixels square on white, taking type's characters with
+/// `override_chars`: the picture of [`object_preview`].
+fn object_picture(doc: &Arc<Document>, n: &Node, g: &GraphicStyle, override_chars: bool, px: u32) -> StylePicture {
     let empty = paints_nothing(g);
     let styled = if empty {
         // An outline about 1.5 pixels wide on the object scaled to the preview.
         let side = n.geometric_bounds().map_or(1.0, |b| b.width().max(b.height()));
-        styled_node(n, &backing(g, (1.5 * side / px.max(1) as f64).max(1e-3)), app.session.prefs.override_char_color)
+        styled_node(n, &backing(g, (1.5 * side / px.max(1) as f64).max(1e-3)), override_chars)
     } else {
-        styled_node(n, g, app.session.prefs.override_char_color)
+        styled_node(n, g, override_chars)
     };
-    let img = RENDERER.with(|r| r.borrow_mut().render_node_thumbnail_words(doc, &styled, px, Some([255; 4])))?;
-    let mut img = crate::canvas::color_image_owned(img);
-    if empty {
-        slash(&mut img);
-    }
-    Some(img)
+    StylePicture { doc: Arc::clone(doc), object: Some(styled), px, slashed: empty }
 }
 
 /// The tip over a style: it large, on the selected object when there is one, with its name.
@@ -403,7 +439,7 @@ fn large_tip(app: &LanternVectorApp, thumbs: &StyleThumbs, ui: &mut Ui, key: &St
     let look = thumbs.looks.get(i).copied().unwrap_or_default();
     let tex = object_preview(app, ui.ctx(), &thumbs.d.graphic_styles[i], look, thumbs.look.preview, px);
     ui.set_max_width(side);
-    let texture = tex.as_ref().map(TextureHandle::id);
+    let texture = tex.map(|tex| tex.id);
     // Decorative: the style's name below it says what it shows.
     Picture::painter("", ThumbAspect::SQUARE, move |cx, rect| {
         cx.with_draw(|draw| match texture {
@@ -1111,6 +1147,39 @@ mod tests {
     use lantern::keymap::Mods;
     use lantern::ui::dialog::{DialogId, dialog_id};
     use lantern_vector_engine::Session;
+
+    /// The picture of style `g` on the preview shape ([`shape_picture`]).
+    fn render(paints: Paints, g: &GraphicStyle, look: ThumbLook, px: u32) -> Option<egui::ColorImage> {
+        shape_picture(paints, g, look, px)?.draw(&mut lantern_vector_render::Renderer::new())
+    }
+
+    /// The large preview of style `g` on `n` ([`object_picture`]).
+    fn render_object(app: &LanternVectorApp, doc: &Arc<Document>, n: &Node, g: &GraphicStyle, px: u32) -> Option<egui::ColorImage> {
+        object_picture(doc, n, g, app.session.prefs.override_char_color, px).draw(&mut lantern_vector_render::Renderer::new())
+    }
+
+    /// A pass over a panel of 200 styles renders none of their thumbnails on the UI thread: background jobs make them.
+    #[test]
+    fn a_pass_over_many_styles_renders_no_thumbnail_on_the_ui_thread() {
+        use crate::graphics::counters::{Background, UI_RENDERS};
+        use crate::tests::panel_harness::Panel;
+        let mut app = app();
+        let d = Arc::make_mut(&mut app.session.doc_mut().unwrap().doc);
+        for i in 0..200 {
+            let fill = Paint::solid(Color::rgb(i as f32 / 200.0, 0.4, 0.6));
+            d.graphic_styles.push(GraphicStyle::new(format!("Style {i}"), Appearance::basic(fill, Paint::None, 1.0)));
+        }
+        let _background = Background::new();
+        let mut panel = Panel::new(app, show);
+        let started = std::time::Instant::now();
+        let kept = |panel: &Panel| thumbnails(panel.ctx(), "vc-style-thumbs").cache().statistics(panel.ctx()).entries;
+        while kept(&panel) == 0 && started.elapsed().as_secs() < 60 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            panel.frame();
+        }
+        assert!(kept(&panel) > 0, "the background jobs bring the thumbnails");
+        assert_eq!(UI_RENDERS.with(std::cell::Cell::get), 0, "no thumbnail is rendered on the UI thread");
+    }
 
     /// An app with a window, on a document holding one rectangle.
     fn app() -> LanternVectorApp {

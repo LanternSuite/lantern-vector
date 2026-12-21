@@ -137,13 +137,18 @@ thread_local! {
     static RENDERER: RefCell<lantern_vector_render::Renderer> = RefCell::new(lantern_vector_render::Renderer::new());
 }
 
-/// A small document rendered at one pixel to the point (stroke previews: brushes, arrowheads),
+/// A small document rendered at one pixel to the point (the tile previews of Brush Options),
 /// transparent where nothing paints. `build` makes the document of `size_px` pixels, as points.
 pub(crate) fn doc_image(size_px: [usize; 2], build: impl FnOnce(f64, f64) -> Option<lantern_vector_doc::Document>) -> Option<egui::ColorImage> {
-    let (w, h) = (size_px[0] as f64, size_px[1] as f64);
-    let doc = build(w, h)?;
-    let img = RENDERER.with(|r| r.borrow_mut().render_region_words(&doc, lantern_vector_geom::Rect::new(0.0, 0.0, w, h), 1.0, false));
-    Some(crate::canvas::color_image_owned(img))
+    let doc = build(size_px[0] as f64, size_px[1] as f64)?;
+    Some(RENDERER.with(|r| sized_image(&mut r.borrow_mut(), &doc, size_px)))
+}
+
+/// `doc`, a document of `size_px` pixels as points, rendered by `r` at one pixel to the point, transparent where
+/// nothing paints.
+pub(crate) fn sized_image(r: &mut lantern_vector_render::Renderer, doc: &lantern_vector_doc::Document, size_px: [usize; 2]) -> egui::ColorImage {
+    let page = lantern_vector_geom::Rect::new(0.0, 0.0, size_px[0] as f64, size_px[1] as f64);
+    crate::canvas::color_image_owned(r.render_region_words(doc, page, 1.0, false))
 }
 
 /// `region` of `doc` rendered by `r` on white, its longest side `px` pixels (artboard and page
