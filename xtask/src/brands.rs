@@ -35,6 +35,8 @@ const DENY: &[&str] = &[
     "myriad",
     "pantone",
     "aicb",
+    "inkscape",
+    "figma",
 ];
 
 /// Marks a line that keeps a legacy name on purpose.
@@ -337,6 +339,12 @@ line Pantone"; }
         let lits = rust_literals(src);
         let multi = lits.iter().find(|l| l.text.contains("Pantone")).unwrap();
         assert_eq!((multi.first, multi.last), (13, 14));
+    }
+
+    #[test]
+    fn inkscape_and_figma_in_a_literal_are_found_and_a_marked_namespace_is_not() {
+        assert_eq!(rust_hits("fn f() { let a = \"Opens Inkscape files\"; let b = \"Figma export\"; }"), [(1, "inkscape"), (1, "figma")]);
+        assert!(rust_hits("const NS: &str = \"http://www.inkscape.org/namespaces/inkscape\"; // brand-ok: the file format's namespace").is_empty());
     }
 
     #[test]

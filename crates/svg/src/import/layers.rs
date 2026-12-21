@@ -9,7 +9,7 @@ use lantern_svg::tree::usvg;
 pub(crate) const SUBLAYER: &str = "data-vc-layer";
 
 /// The Inkscape namespace (its layers and their labels).
-pub(super) const INKSCAPE: &str = "http://www.inkscape.org/namespaces/inkscape";
+pub(super) const INKSCAPE: &str = "http://www.inkscape.org/namespaces/inkscape"; // brand-ok: the namespace the files write
 
 /// The layer name on root element `root` (`<svg id="Main">`, or its `data-name`), as exports of
 /// one-layer documents write it. An Inkscape root's id (`svg8`) is one Inkscape made up, not a name.
