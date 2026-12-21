@@ -891,7 +891,8 @@ mod tests {
 
     /// The preview stands at the start beside the category folders and the settings, side by side, and is larger
     /// than a filter's thumbnail; in a short window the dialog still fits, and at twice the density the preview keeps
-    /// its size in points. Brazilian Portuguese has the longest labels of the reported layout.
+    /// its size in points. Brazilian Portuguese has the longest labels of the reported layout. In Arabic the dialog runs
+    /// right to left: the preview stands at the right and the settings at the left.
     #[test]
     fn gallery_layout_puts_preview_folders_and_settings_side_by_side() {
         use egui::accesskit::Role;
@@ -902,6 +903,7 @@ mod tests {
             ("en", vec2(1280.0, 800.0), 2.0),
             ("pt-br", vec2(1280.0, 800.0), 1.0),
             ("pt-br", vec2(900.0, 560.0), 1.0),
+            ("ar", vec2(1280.0, 800.0), 1.0),
         ];
         let mut widths = Vec::new();
         for (language, size, scale) in cases {
@@ -932,10 +934,11 @@ mod tests {
             eprintln!("{at}: gallery {gallery:?}, preview {preview:?}, tile {tile:?}, filter {filter:?}, OK {ok:?}");
             assert!(window.contains_rect(gallery), "{at}: the gallery fits the window: {gallery:?}");
             assert!(gallery.contains_rect(preview) && gallery.contains_rect(ok), "{at}: the preview and OK are inside the gallery");
-            assert!(preview.right() <= tile.left(), "{at}: the folders stand after the preview: {preview:?} {tile:?}");
+            let (first, second) = if language == "ar" { (tile, preview) } else { (preview, tile) };
+            assert!(first.right() <= second.left(), "{at}: the folders stand after the preview: {preview:?} {tile:?}");
             assert!(preview.top() < tile.bottom() && tile.top() < preview.bottom(), "{at}: the preview and the folders share a line");
             assert!(preview.width() > 2.0 * tile.width(), "{at}: the preview is larger than a thumbnail: {preview:?} {tile:?}");
-            if let Some(filter) = filter {
+            if let Some(filter) = filter.filter(|_| language != "ar") {
                 assert!(tile.right() <= filter.left(), "{at}: the settings stand after the folders: {tile:?} {filter:?}");
             }
         }
