@@ -2890,3 +2890,37 @@ const RENDER_SITE_ROWS: &[(&str, &str)] = &[
     ("lighting", "Light"),
     ("preflight-output", "Screen"),
 ];
+
+/// The sources of the `@msg` rows in catalog `text` that no message in `known` matches: the English text of a message
+/// that was reworded or removed, whose translation then never shows.
+fn orphan_message_rows(text: &str, known: &std::collections::BTreeSet<String>) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let mut columns = line.splitn(3, '\t');
+            let (Some("@msg"), Some(src)) = (columns.next(), columns.next()) else { return None };
+            Some(unescaped(src))
+        })
+        .filter(|src| !known.contains(src))
+        .collect()
+}
+
+#[test]
+fn a_message_row_that_matches_no_message_is_an_orphan() {
+    let known: std::collections::BTreeSet<String> = ["Nothing is selected".to_string()].into();
+    let catalog = "# comment\n@msg\tNothing is selected\tRien n'est sélectionné\n@msg\tOld wording\tAncien texte\n\tOld wording\tnot a message row\n";
+    assert_eq!(orphan_message_rows(catalog, &known), ["Old wording"]);
+}
+
+/// Prints, per language, how many of its `@msg` rows match no message the scan finds (`--nocapture`). The scan reads
+/// literals, so a message built at run time shows as an orphan here too: this reports and does not fail.
+#[test]
+fn orphan_message_rows_are_reported() {
+    let known = reported_messages();
+    assert!(known.len() > 300, "scan found only {} messages", known.len());
+    for (code, _, catalog) in unpacked() {
+        let orphans = orphan_message_rows(&catalog, &known);
+        if !orphans.is_empty() {
+            println!("{code}: {} @msg rows match no message the scan finds, such as {:?}", orphans.len(), &orphans[..orphans.len().min(3)]);
+        }
+    }
+}
