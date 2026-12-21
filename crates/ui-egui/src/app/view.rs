@@ -333,7 +333,8 @@ impl LanternVectorApp {
 
     /// Preferences › User Interface › UI Scaling, as the interface applies it.
     pub(crate) fn ui_scaling(&self) -> f32 {
-        super::applied_ui_scaling(self.session.prefs.ui_scaling)
+        let system = self.ui_ctx.as_ref().and_then(lantern::ui::runtime::env::system_text_scale);
+        super::applied_ui_scaling(self.session.prefs.ui_scaling, self.os_access.text_scale.or(system))
     }
 
     /// Ask the active view's canvas to run `request` in its next pass; `bounds` are the layers' bounds

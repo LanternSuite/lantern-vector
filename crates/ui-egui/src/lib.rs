@@ -196,6 +196,8 @@ pub struct LanternVectorApp {
     pub(crate) held_confirms: Vec<control::HeldConfirm>,
     /// The control requests whose replies wait for the end of the save they queued ([`io::save::Caller`]).
     pub(crate) held_saves: Vec<control::HeldConfirm>,
+    /// The accessibility settings of the system that the host read ([`LanternVectorApp::set_os_access`]).
+    pub(crate) os_access: theme::OsAccess,
     /// Where a control-channel Rotate View drag began, kept between its requests.
     pub(crate) control_rotate_press: Option<control::RotateViewPress>,
     /// The `ui.pointer` replies that wait for the edit their gesture started on another thread.
@@ -423,6 +425,11 @@ impl LanternVectorApp {
         let popup = |ctx: &egui::Context| overlay::top(ctx).and_then(|id| overlay::entry(ctx, id)).is_some_and(|e| e.rank == overlay::Rank::Popup);
         self.ui_ctx.as_ref().is_some_and(|ctx| overlay::any_open(ctx, filter) || popup(ctx))
             || self.dialogs().is_some_and(|d| d.with(|h| h.shows_modal()))
+    }
+
+    /// Takes the accessibility settings of the system that the host read itself, for the frames from the next one on.
+    pub fn set_os_access(&mut self, access: theme::OsAccess) {
+        self.os_access = access;
     }
 
     /// The background job service: the one the window's host installed, the app's own host (the one

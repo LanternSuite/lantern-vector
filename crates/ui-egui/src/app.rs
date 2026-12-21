@@ -5,6 +5,7 @@ use lantern::layers::ui::filter::ObjectsSearch;
 use lantern::platform::clipboard::{Clipboard, ClipboardProbe, EventClipboard};
 use lantern::platform::clock::monotonic_ms;
 use lantern::theme::variant::Tone;
+use lantern::theme::{ContrastChoice, MotionChoice};
 use lantern::ui::buttons::{ActiveLook, PushButtonLook};
 use lantern::ui::choice::{ChoiceLook, SwatchCorners};
 use lantern::ui::contract::{Bind, CaptionInk, GlyphColon, LinkLabelInk, LinkLabelUnderline, MoveBandCursor, QuietHeader, SectionRhythm};
@@ -222,6 +223,7 @@ impl LanternVectorApp {
             held_before: crate::control::Hiding::default(),
             held_confirms: Vec::new(),
             held_saves: Vec::new(),
+            os_access: Default::default(),
             control_rotate_press: None,
             pointer_waits: Vec::new(),
             context: 0,
@@ -529,7 +531,11 @@ impl LanternVectorApp {
         }
         let native_ppp = self.ui_ctx.as_ref().map_or(1.0, |ctx| ctx.pixels_per_point() / ctx.zoom_factor());
         // The canvas steps through the zoom stops of the current window's display.
-        let root = root_env(&self.session.prefs, native_ppp, self.print_ppi());
+        let mut root = root_env(&self.session.prefs, native_ppp, self.print_ppi());
+        root.scale = Scale::new(self.ui_scaling());
+        if self.os_access.high_contrast {
+            root = root.contrast(ContrastChoice::High);
+        }
         FrameInput::new(root).commands(menus::model::command_input(self)).host(self.host.clone())
     }
 
@@ -930,9 +936,12 @@ impl LanternVectorApp {
     }
 }
 
-/// Use the same supported scale for the interface and the canvas. Invalid saved values fall back to 100%.
-fn applied_ui_scaling(saved: f64) -> f32 {
-    if saved.is_finite() && saved > 0.0 { saved.clamp(0.75, 2.0) as f32 } else { 1.0 }
+/// Use the same supported scale for the interface and the canvas. Invalid saved values fall back to 100%. At 100%, the
+/// default, the interface takes the size the user set for the system's text (`os_text_scale`), when it has one.
+fn applied_ui_scaling(saved: f64, os_text_scale: Option<f32>) -> f32 {
+    let saved = if saved.is_finite() && saved > 0.0 { saved } else { 1.0 };
+    let scale = os_text_scale.map(f64::from).filter(|scale| scale.is_finite() && saved == 1.0).unwrap_or(saved);
+    scale.clamp(0.75, 2.0) as f32
 }
 
 /// The root values the preferences give every frame: the theme, the interface scale (UI Scaling
@@ -941,8 +950,12 @@ fn applied_ui_scaling(saved: f64) -> f32 {
 /// side label only, or nothing).
 pub(crate) fn root_env(prefs: &lantern_vector_engine::Prefs, native_ppp: f32, print: Option<f64>) -> RootEnv {
     let (theme, mode, accent) = theme::root_theme(prefs);
-    let scaling = applied_ui_scaling(prefs.ui_scaling);
+    let scaling = applied_ui_scaling(prefs.ui_scaling, None);
     let mut root = RootEnv::new().theme(theme).mode(mode).accent(accent).scale(Scale::new(scaling)).tooltips(prefs.show_tool_tips);
+    // The system's high contrast and reduced motion: the framework draws the theme's high-contrast colors, and nothing
+    // moves, while the user asks the system for them.
+    root = root.contrast(ContrastChoice::System);
+    root.motion = MotionChoice::System;
     // Painted tool cursors grow with UI Scaling only when Scale Cursor Proportional to UI is on.
     root = root.cursor_follows_zoom(prefs.scale_cursor_with_ui);
     // The Selection, Direct Selection and Hand pointers, the drawing crosshairs and the tool cursors draw in black and
@@ -1049,5 +1062,48 @@ mod plugin_load_repaint_tests {
         for finished in [false, true] {
             assert!(plugin_load_repaint_delay(finished) >= std::time::Duration::from_millis(50));
         }
+    }
+}
+
+#[cfg(test)]
+mod os_access_tests {
+    use super::*;
+    use lantern::theme::{Contrast, SystemAppearance};
+
+    fn system(contrast: Contrast, reduced: bool) -> SystemAppearance {
+        SystemAppearance { mode: None, contrast: Some(contrast), reduced_motion: Some(reduced) }
+    }
+
+    /// The root values the app gives its next frame.
+    fn next_root(app: &mut LanternVectorApp) -> RootEnv {
+        let ctx = app.ui_ctx.clone().unwrap();
+        app.frame_input(lantern::ui::runtime::frame::take_output(&ctx)).root
+    }
+
+    /// The system's high contrast selects the theme's high-contrast colors, and its reduced motion turns the motion
+    /// down; a contrast theme the host reads does too.
+    #[test]
+    fn the_system_settings_choose_contrast_and_motion() {
+        let root = root_env(&Default::default(), 1.0, None);
+        let (plain, asked) = (root.resolved_for(system(Contrast::Standard, false)), root.resolved_for(system(Contrast::High, true)));
+        assert_eq!((plain.contrast, asked.contrast), (Contrast::Standard, Contrast::High));
+        assert_ne!(plain.motion, asked.motion, "reduced motion");
+        let mut app = crate::testing::windowed(LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default()));
+        let contrast = |app: &mut LanternVectorApp| next_root(app).resolved_for(system(Contrast::Standard, false)).contrast;
+        assert_eq!(contrast(&mut app), Contrast::Standard);
+        app.set_os_access(theme::OsAccess { high_contrast: true, text_scale: None });
+        assert_eq!(contrast(&mut app), Contrast::High);
+    }
+
+    /// The system's text size is the interface's scale until the user sets one, on the canvas too.
+    #[test]
+    fn the_system_text_size_is_the_default_scale() {
+        let mut app = crate::testing::windowed(LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default()));
+        assert_eq!(app.ui_scaling(), 1.0);
+        app.set_os_access(theme::OsAccess { high_contrast: false, text_scale: Some(1.5) });
+        assert_eq!((app.ui_scaling(), next_root(&mut app).scale.0), (1.5, 1.5));
+        app.session.prefs.ui_scaling = 1.25;
+        assert_eq!(app.ui_scaling(), 1.25, "the user's own choice wins");
+        assert_eq!(applied_ui_scaling(1.0, Some(9.0)), 2.0, "within the supported scales");
     }
 }

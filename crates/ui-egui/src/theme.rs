@@ -211,11 +211,29 @@ pub fn app_sizes() -> Arc<AppSizes> {
     Arc::clone(&SHARED)
 }
 
+/// The smallest type the interface sets, in points at 100%: smaller type is not readable.
+pub const MIN_FONT: f32 = 9.0;
+
+/// `size`, a font size in points, no smaller than [`MIN_FONT`].
+pub fn readable(size: f32) -> f32 {
+    if size.is_finite() { size.max(MIN_FONT) } else { MIN_FONT }
+}
+
 pub fn semibold(size: f32) -> FontId {
-    FontId::new(size, FontFamily::Name(lantern::ui::fonts::SEMIBOLD.into()))
+    FontId::new(readable(size), FontFamily::Name(lantern::ui::fonts::SEMIBOLD.into()))
 }
 pub fn mono(size: f32) -> FontId {
-    FontId::monospace(size)
+    FontId::monospace(readable(size))
+}
+
+/// Accessibility settings of the operating system that the host reads itself, for a platform whose settings the
+/// framework's reader does not report (Windows' contrast themes and Text size).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct OsAccess {
+    /// A contrast theme is on.
+    pub high_contrast: bool,
+    /// How much larger than normal the user set the system's text.
+    pub text_scale: Option<f32>,
 }
 
 #[cfg(test)]
@@ -232,6 +250,21 @@ mod tests {
         assert_eq!(Brightness::parse("LIGHT"), Some(Brightness::Light));
         assert_eq!(Brightness::parse("medium"), None);
         assert_eq!(Brightness::parse(""), None);
+    }
+
+    /// No font of the interface is smaller than [`MIN_FONT`], in the app's sizes too.
+    #[test]
+    fn no_font_is_below_the_minimum() {
+        for size in [0.0, 5.4, 8.9, f32::NAN, f32::NEG_INFINITY] {
+            assert_eq!((semibold(size).size, mono(size).size), (MIN_FONT, MIN_FONT), "asked for {size}");
+        }
+        assert_eq!(semibold(13.0).size, 13.0);
+        let sizes: serde_json::Value = serde_json::from_slice(SIZES).unwrap();
+        for (name, size) in sizes.as_object().unwrap().values().flat_map(|set| set.as_object().unwrap()) {
+            if name.starts_with("typography.") && name.ends_with(".size") {
+                assert!(size.as_f64().is_some_and(|s| s >= f64::from(MIN_FONT)), "{name}: {size}");
+            }
+        }
     }
 
     /// A size `app_sizes` cannot read is only logged and dropped, which brings the pill buttons back unnoticed.

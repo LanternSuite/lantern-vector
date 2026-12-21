@@ -92,12 +92,13 @@ impl Glyph for ShapeModeGlyph {
             return;
         }
         let token = |t: ColorToken| Color32::from(Srgba::from(tokens.tokens().color(t)));
-        let side = (rect.width() * 0.42).round();
+        // The mark is large enough for its sign to be read ([`crate::theme::MIN_FONT`]).
+        let side = (rect.width() * 0.42).max(crate::theme::MIN_FONT / 0.8).round();
         let mark = Rect::from_min_size(rect.right_bottom() - vec2(side, side), vec2(side, side));
         let painter = painter.with_clip_rect(rect);
         painter.circle_filled(mark.center(), side * 0.5, token(ColorToken::SurfacePanel));
         painter.circle_stroke(mark.center(), side * 0.5, Stroke::new(1.0, token(ColorToken::LineBorder)));
-        painter.text(mark.center(), Align2::CENTER_CENTER, "?", FontId::proportional(side * 0.8), token(ColorToken::TextNormal));
+        painter.text(mark.center(), Align2::CENTER_CENTER, "?", FontId::proportional(crate::theme::readable(side * 0.8)), token(ColorToken::TextNormal));
     }
 }
 

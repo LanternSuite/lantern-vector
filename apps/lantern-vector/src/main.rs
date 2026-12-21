@@ -55,6 +55,7 @@ mod mac_window;
 mod nightly_session;
 #[cfg(target_os = "macos")]
 mod open_documents;
+mod os_access;
 mod prefs_dir;
 mod presentation;
 mod printing;
@@ -936,7 +937,12 @@ fn main() -> std::process::ExitCode {
                 if let Some(window) = &winit_window {
                     restore_main_window(window, &windows.monitors(), &placement, settings.lock().get().ui.legacy_window, wayland);
                 }
-                let spec = main_window_spec(shell_info, windows, host_services::open_link).placement(Arc::new(Mutex::new(placement))).frame(decision);
+                // The system's reduced motion and, where the desktop reports them, its contrast and text size.
+                let changed = ctx.clone();
+                let spec = main_window_spec(shell_info, windows, host_services::open_link)
+                    .placement(Arc::new(Mutex::new(placement)))
+                    .frame(decision)
+                    .system(lantern::ui::runtime::env::SystemReader::start(move || changed.request_repaint()));
                 let spec = match start_pen(&winit_window) {
                     Some(pen) => spec.pen(pen),
                     None => spec,
@@ -982,6 +988,7 @@ fn main() -> std::process::ExitCode {
                 prefs_dir::attach_script_data(&mut session);
                 let mut app = LanternVectorApp::new(session, services(winit_window.clone()));
                 load_prefs(&mut app, &settings);
+                app.set_os_access(os_access::read());
                 let fonts = lantern_vector_ui_egui::configure_ui_fonts(ctx, app.ui_language(), None);
                 embed::install(ctx, spec, &fonts).map_err(|e| e.to_string())?;
                 egui_extras::install_image_loaders(ctx);
