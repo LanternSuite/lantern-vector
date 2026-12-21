@@ -3024,3 +3024,127 @@ fn orphan_message_rows_are_reported() {
         }
     }
 }
+
+/// The runs of words of `text`, Rust code or a message as code writes it: a run ends at a quote, a line's end and a
+/// `{placeholder}`, escapes are read, and a line ended by `\\` goes on in the next.
+fn phrases(text: &str) -> Vec<Vec<String>> {
+    let chars: Vec<char> = text.chars().collect();
+    let (mut out, mut words, mut word) = (vec![], vec![], String::new());
+    let end_word = |words: &mut Vec<String>, word: &mut String| {
+        if !word.is_empty() {
+            words.push(std::mem::take(word));
+        }
+    };
+    let space = |c: char| matches!(c, ' ' | '\t' | '\n' | '\r');
+    let mut i = 0;
+    while i < chars.len() {
+        let (c, next) = (chars[i], chars.get(i + 1).copied());
+        let mut cut = false;
+        match (c, next) {
+            ('\\', Some('\r' | '\n')) => {
+                i += 2;
+                while i < chars.len() && space(chars[i]) {
+                    i += 1;
+                }
+                continue;
+            }
+            ('\\', Some(d)) => {
+                if matches!(d, 'n' | 't') {
+                    end_word(&mut words, &mut word);
+                } else {
+                    word.push(d);
+                }
+                i += 1;
+            }
+            ('{', Some('{')) | ('}', Some('}')) => {
+                word.push(c);
+                i += 1;
+            }
+            ('{', _) => {
+                let held = |c: &char| c.is_ascii_alphanumeric() || "_.:?#<>+*$".contains(*c);
+                let end = i + 1 + chars[i + 1..].iter().take_while(|c| held(c)).count();
+                if chars.get(end) == Some(&'}') {
+                    cut = true;
+                    i = end;
+                } else {
+                    word.push(c);
+                }
+            }
+            ('"' | '\n', _) => cut = true,
+            _ if space(c) => end_word(&mut words, &mut word),
+            _ => word.push(c),
+        }
+        if cut {
+            end_word(&mut words, &mut word);
+            if !words.is_empty() {
+                out.push(std::mem::take(&mut words));
+            }
+        }
+        i += 1;
+    }
+    end_word(&mut words, &mut word);
+    out.push(words);
+    out
+}
+
+/// The pairs of neighbouring words in the code of every crate and app, tests left out, by hash.
+fn code_word_pairs() -> std::collections::HashSet<u64> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut stack = vec![root.join("apps"), root.join("crates")];
+    let mut pairs = std::collections::HashSet::new();
+    while let Some(folder) = stack.pop() {
+        for entry in std::fs::read_dir(&folder).into_iter().flatten().flatten() {
+            let (path, name) = (entry.path(), entry.file_name().to_string_lossy().into_owned());
+            if path.is_dir() {
+                if !["tests", "target", "node_modules"].contains(&name.as_str()) {
+                    stack.push(path);
+                }
+            } else if name.ends_with(".rs") && !name.starts_with("tests") {
+                let text = std::fs::read_to_string(&path).unwrap_or_default();
+                pairs.extend(phrases(&text).iter().flat_map(|words| words.windows(2)).map(pair_hash));
+            }
+        }
+    }
+    pairs
+}
+
+fn pair_hash(pair: &[String]) -> u64 {
+    use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+    let mut hasher = DefaultHasher::new();
+    pair.hash(&mut hasher);
+    hasher.finish()
+}
+
+/// Whether the code still holds every pair of neighbouring words of the message row `source` (its English, both forms
+/// of a plural one).
+fn matches_the_code(context: &str, source: &str, pairs: &std::collections::HashSet<u64>) -> bool {
+    let forms: Vec<&str> = if context == "@msgplural" { source.split('|').collect() } else { vec![source] };
+    forms.iter().all(|form| {
+        let written = unescaped(form).replace('\\', "\\\\").replace('"', "\\\"");
+        phrases(&written).iter().flat_map(|words| words.windows(2)).all(|pair| pairs.contains(&pair_hash(pair)))
+    })
+}
+
+/// Message rows the code does not hold as they are, one a line: messages built at run time, and wordings that are gone.
+/// Only take lines out; a new message gets a row that matches it.
+const KNOWN_ORPHANS: &str = include_str!("orphan-rows.txt");
+
+/// Every `@msg` and `@msgplural` row still matches a message in the code: a message whose words change takes its rows
+/// with it, or no language shows it translated.
+#[test]
+fn every_message_row_still_matches_the_code() {
+    let pairs = code_word_pairs();
+    assert!(pairs.len() > 500_000, "the scan found only {} word pairs", pairs.len());
+    assert!(!matches_the_code("@msg", "the hedgehog refuses this artboard: {why}", &pairs), "a planted orphan passes");
+    assert!(matches_the_code("@msg", "no document open", &pairs));
+    let known: std::collections::BTreeSet<&str> = KNOWN_ORPHANS.lines().collect();
+    let mut orphans = std::collections::BTreeSet::new();
+    for (_, _, catalog) in unpacked() {
+        for (context, source) in message_rows(&catalog) {
+            if !known.contains(source) && !orphans.contains(source) && !matches_the_code(context, source, &pairs) {
+                orphans.insert(source.to_owned());
+            }
+        }
+    }
+    assert!(orphans.is_empty(), "{} message rows match no message:\n{}", orphans.len(), orphans.into_iter().collect::<Vec<_>>().join("\n"));
+}

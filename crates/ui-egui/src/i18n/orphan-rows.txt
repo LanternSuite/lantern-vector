@@ -1,0 +1,134 @@
+(fonts not copied: {fonts})
+1 hidden object
+1 locked object
+Alignment must be one of the choices
+CDR text, bitmaps, blends, contours, brush strokes and other objects Lantern Vector doesn't read yet were left out
+Choose a .js or .jsx script
+Couldn't read {name}: {e}
+DXF options: {e}
+DXF scale must be a positive number up to {_1}, not {scale}
+Export for Screens writes png, png8, jpg, webp, gif, tiff, bmp, tga, psd, svg, svgz, pdf, eps, ai or lantern-vector
+Flare click coordinates must be finite numbers
+Graphics map onto planar faces: use the Extrude or Plane object type
+Line Gap must be a number
+Lock Workspace is not available in Lantern Vector
+Move Panel to New Window is not available: floating panels stay in the main window
+New Window isn't available yet: a document opens in one window
+Packaged {n} file ({note}) in {folder}|Packaged {n} files ({note}) in {folder}
+Running “{name}”…
+Script file writing is not available
+Sent to {_1}
+Targa files are RGB: colorModel rgb
+Unknown dimension style
+Unknown unit
+`fontAxes` must be an object of axis tags and values, such as {"wght"}
+`in` must be [x, y]
+`kinsoku` must be "none", "hard" or "soft"
+`leading` must be from 0.1 to 5000, or null for Auto
+`path` must name a .js or .jsx file
+`points` must be three [x, y] pairs of numbers
+`render` must be an object holding only `mode`, set to shaded or wireframe
+`{GRAPHICS}` face must be front or back
+a PostScript error ({name} in `{op}`: {at}), in {procs}
+a PostScript error ({name} in `{op}`: {at}; {meaning}), in {procs}
+a PostScript error ({name} in `{op}`; {meaning}), in {procs}
+a hold shortcut is a key that types a character, alone or with Shift ({shown} has Cmd, Ctrl or Alt)
+a layer couldn't be read
+a number <= {_1}
+a number <= {_1} ({_2})
+a number > {_1} and <= {_2}
+a number > {_1} and <= {_2} ({_3})
+a {width}×{height} screenshot's byte count overflows
+an integer >= {_1}
+angle and roundness must be finite
+artboardLayout must be {layout?, columns?, spacing?, rightToLeft?}
+artboardLayout must be {{layout?, columns?, spacing?, rightToLeft?}}
+automation path rejected: reserved device names are not allowed: {path}
+bad fill {v}
+bad shortcut
+before must name a panel
+below and above must name a panel floating in another group
+cannot distort a zero-size bounding box
+choice must be "merge" or "add", not `{choice}`
+choose a direction to divide in
+choose a file or folder first, or deny
+column docks a set as a dock column, with no anchor or icon
+commands[{i}]: `prefs.import` runs on its own, not as a batch step
+composer must be "singleLine" or "everyLine"
+compressed (RLE) bitmaps can't be read yet
+direct-select three anchor points, or give `points`
+docking action contains an unknown panel or an excessive split path
+duplicate attribute `{key}`
+duplicate expanded attribute `{key}`
+give `char` or `text`
+give `path`, an SVG file, or `svg`, SVG text
+give one of `path`, `name` and `data`
+give only one of onto, below and above
+give the settings to change, e.g. {"formats"}]}
+give {{key, value}} or {{values}}
+icon only docks a panel in the icon column, with no anchor
+images past the most pixels one file may hold were left out
+invalid native panel set
+invalid restored panel group
+its editing data is for a different page
+its layers use {_1}, which aren't read yet
+missing panel layout
+move requires a destination panel
+move requires an existing destination panel
+must have `kind` alert, confirm or prompt
+must have `kind` alert, confirm, prompt or window
+no similar objects found (rotated or reflected copies are not matched); change the Global Edit Options and try again
+not a stored central record
+numbers out of order in {{}} quantifier
+only a dock group above or below others collapses, not one beside another
+only a filter with the usual budget declares `commandAllowlist`
+onto must name a floating panel
+onto must name a panel floating in another group
+output.outputIntent: no profile is called “{name}”, and a {std} output intent embeds its profile
+output.outputIntent: no profile is called “{name}”: a {std} output intent embeds a profile, or names a registered printing condition (outputConditionId and registry)
+output.outputIntent: {std} files print in CMYK, and “{name}” is an RGB profile
+output.outputIntent: “{name}” is a grey profile, which can't be a {std} output intent
+panel group is empty
+passwords can have up to {MAX_PASSWORD} bytes
+saved panel layout is invalid; reset the workspace first
+sizeMode is "fixed" or "pressure", not `{other}`
+sizeMode is "fixed" or "pressure", not {other}
+sizeVariation must be 0 or more
+textureImage: give {{path}} or {{name, dataBase64}} of an image file, or a texture as effect.list gives it
+that makes too many pieces (at most 100000): make the dashes longer
+the EMF header is damaged
+the Save PDF dialog didn't open
+the WMF header is damaged
+the bitmaps hold more pixels than one file may
+the open and permissions passwords must differ
+the page of artboard {n} is {size}, longer than PDF's page limit of 14,400 pt (200 in): it is written with a UserUnit of {unit}, so apps that ignore UserUnit show it that many times smaller: turn on Write pages longer than 200 in at full size in points
+the screen color sampler did not answer
+the screen color sampler failed
+the window's {what} ({points} points × {scale} DPI) cannot size a screenshot
+this is a PostScript file (an .ai saved in an older format or without PDF compatibility, or an EPS file), which can't be opened yet: save it as PDF, PDF-compatible .ai or SVG
+this is not a Layer
+this script's file access can be allowed only once
+thumbnail: no page {n} (the file has 1)
+too many changed shortcuts
+too many in-scope namespace declarations
+too many library panels were opened in this session
+unknown OpenType feature `{t}` (liga, calt, dlig, smcp, frac, onum, tnum, ordn, swsh, ss01–ss20, salt, titl, pnum, lnum, sups, subs, numr, dnom, aalt; prefix - to turn off; swsh, ss01–ss20, salt, titl, pnum, lnum, sups, subs, numr, dnom and aalt take an alternate's number as `tag=N` with N from 0 to {_1}, as `salt=2`)
+unknown OpenType feature `{t}` (liga, calt, dlig, smcp, frac, onum, tnum, ordn, swsh, ss01–ss20, salt, titl, pnum, lnum, sups, subs, numr, dnom; prefix - to turn off)
+unknown artboardLayout key `{k}` (layout, columns, spacing, rightToLeft)
+unknown key `{k}`; a font takes name and parts
+unknown shape `{v}` (circle|ellipse|square|diamond|line)
+unknown snap option `{key}` (use {options})
+unsupported native docking operation
+variable `{name}` has no `trait`
+x and y must be provided together
+zone must be a string
+zone must be tab, center, left, right, top or bottom
+{_1} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing
+{_1} false is not available yet: gradients move with the art
+{_1} files can't be password-protected: remove the passwords or choose no standard
+{_1} files can't carry editing data: turn off preserveEditing
+{_1} files can't have PDF layers: turn off createLayers
+{_1} passwords can have up to {MAX_LEGACY_PASSWORD} ASCII characters (PDF 1.7 and later take any)
+{bpp}-bit bitmaps can't be read
+{name}: CRC mismatch
+{shown} can't be a hold shortcut: use a letter, a digit or a punctuation key
