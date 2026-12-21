@@ -98,6 +98,16 @@ pub(crate) struct MaskKey {
     own_mask: bool,
 }
 
+/// The mask rows' pictures.
+fn thumbnails(ctx: &egui::Context) -> Thumbnails<MaskKey> {
+    Thumbnails::in_context(ctx, "vc-mask-thumbs", ThumbnailOptions::new())
+}
+
+/// Keeps only the pictures of the documents in `uids`, the open ones.
+pub(crate) fn retain_open(ctx: &egui::Context, uids: &[u64]) {
+    thumbnails(ctx).retain(ctx, |key| uids.contains(&key.uid));
+}
+
 /// The mask row's pictures, rendered as jobs so a drag never waits for them.
 pub(crate) struct MaskThumbs<'a> {
     doc: &'a Arc<Document>,
@@ -172,7 +182,7 @@ fn mask_row(
 ) -> Vec<CollectionEvent<(), RowEvent>> {
     let Some(st) = app.session.active() else { return vec![] };
     let source = MaskThumbs { doc: &st.doc, revision: st.revision };
-    let store = Thumbnails::<MaskKey>::in_context(ui.ctx(), "vc-mask-thumbs", ThumbnailOptions::new());
+    let store = thumbnails(ui.ctx());
     let request = mask_thumb_request(ui);
     let state_of = |ui: &Ui, node: NodeId, bg, own_mask| {
         store.state(ui.ctx(), &source, &MaskKey { uid: st.uid, node, bg, own_mask }, &request, Priority::VISIBLE)

@@ -1048,6 +1048,12 @@ fn art_texture(app: &LanternVectorApp, layers: PrintLayers, area: DRect) -> Opti
     }))
 }
 
+/// Keeps only the preview's pictures of the documents in `uids`, the open ones.
+pub(crate) fn retain_open(ctx: &egui::Context, uids: &[u64]) {
+    let thumbs = Thumbnails::<ArtKey>::in_context(ctx, "print-preview-art", ThumbnailOptions::new().max_side(ART_PX as u32));
+    thumbs.retain(ctx, |key| matches!(key, ArtKey::Art { document, .. } if uids.contains(document)));
+}
+
 /// How many pictures the preview keeps on `ctx`: the blank paper, once it was shown, and each area's art.
 #[cfg(test)]
 pub(super) fn kept_art(ctx: &egui::Context) -> usize {

@@ -405,12 +405,21 @@ impl ThumbSource<LargeKey> for LargePicture<'_> {
     }
 }
 
+fn large_thumbs(ctx: &egui::Context) -> Thumbnails<LargeKey> {
+    Thumbnails::in_context(ctx, "gs-large", ThumbnailOptions::new().max_side(1024))
+}
+
+/// Keeps only the large previews of the documents in `uids`, the open ones.
+pub(crate) fn retain_open(ctx: &egui::Context, uids: &[u64]) {
+    large_thumbs(ctx).retain(ctx, |(uid, ..)| uids.contains(uid));
+}
+
 /// The large preview of style `g` ([`LargePicture`]), `px` pixels square, made again on a background job when the
 /// document, the selection, the style's look or the size changes; `None` until the first one is ready.
 fn object_preview(app: &LanternVectorApp, ctx: &egui::Context, g: &GraphicStyle, hash: u64, preview: Preview, px: u32) -> Option<CachedTexture> {
     let st = app.session.active()?;
     let source = LargePicture { st, g, hash, look: ThumbLook::of(app, preview) };
-    let thumbs = Thumbnails::<LargeKey>::in_context(ctx, "gs-large", ThumbnailOptions::new().max_side(1024));
+    let thumbs = large_thumbs(ctx);
     let key = (st.uid, g.name.clone(), preview);
     thumbs.state(ctx, &source, &key, &ThumbRequest::exact(px as f32, 1.0), Priority::VISIBLE).shown()
 }

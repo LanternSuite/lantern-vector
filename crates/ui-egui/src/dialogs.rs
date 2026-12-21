@@ -48,7 +48,7 @@ pub mod envelope;
 pub mod eps_options;
 pub mod expand;
 mod export_as;
-mod export_for_screens;
+pub(crate) mod export_for_screens;
 pub(crate) mod export_host;
 pub mod eyedropper;
 pub mod failed_plugins;

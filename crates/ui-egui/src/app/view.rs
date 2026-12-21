@@ -76,6 +76,9 @@ impl LanternVectorApp {
                 panels::layers::forget(ctx, *closed);
             }
             panels::layers::retain_open(ctx, &uids);
+            if self.view_uids.iter().any(|u| !uids.contains(u)) {
+                crate::caches::retain_open_documents(ctx, &uids);
+            }
         }
         self.view_uids = uids;
         crate::doc_windows::retain_views(self);

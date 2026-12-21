@@ -140,6 +140,16 @@ fn nav_key(uid: u64, options: &PanelOptions) -> NavKey {
     NavKey { uid, artboard_only: options.view_artboard_contents_only, solid_dashes: options.solid_dashes }
 }
 
+/// The documents' navigator pictures.
+fn thumbnails(ctx: &egui::Context) -> Thumbnails<NavKey> {
+    Thumbnails::in_context(ctx, "navigator", ThumbnailOptions::new())
+}
+
+/// Keeps only the pictures of the documents in `uids`, the open ones.
+pub(crate) fn retain_open(ctx: &egui::Context, uids: &[u64]) {
+    thumbnails(ctx).retain(ctx, |key| uids.contains(&key.uid));
+}
+
 /// The color the view box is drawn in: [`PanelOptions::color`], or Light Red when it is not a color.
 fn proxy_color(options: &PanelOptions) -> ProxyColor {
     ProxyColor::Custom(resolve(&options.color).unwrap_or(VIEW_BOX_RED))
@@ -266,7 +276,7 @@ pub fn show(app: &mut LanternVectorApp, ui: &mut Ui) {
                 .map(|a| Shape::rect_filled(Rect::from_two_pos(at(a.rect.x0, a.rect.y0), at(a.rect.x1, a.rect.y1)), 0.0, Color32::WHITE)),
         );
         cx.data_shapes(shapes);
-        let thumbs = Thumbnails::<NavKey>::in_context(ctx, "navigator", ThumbnailOptions::new());
+        let thumbs = thumbnails(ctx);
         thumbs.hold(busy);
         let source = NavThumbs::new(&doc, revision, region);
         let request = ThumbRequest::for_cell(fitted.width().max(fitted.height()), ctx.pixels_per_point());

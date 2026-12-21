@@ -46,7 +46,7 @@ use lantern::ui::list::ThumbAspect;
 use lantern::ui::menu::{Menu, MenuItem, PanelRow};
 use lantern::ui::notices::{Notice, NoticeIcon, NoticeLayout};
 use lantern::ui::pickers::Select;
-use lantern::ui::primitives::IconSpec;
+use lantern::ui::primitives::{IconSpec, textures};
 use lantern::ui::runtime::commands::{CommandState, CommandStates};
 use lantern::ui::sections::{DropAction, FooterAction, FooterBar};
 use lantern::ui::tile_grid::{BadgeKind, BadgeSlot, Tile, TileBadge, TileGrid};
@@ -126,7 +126,6 @@ pub(crate) fn paint_thumb(painter: &egui::Painter, revision: Revision, doc: &Doc
         static RENDERER: RefCell<lantern_vector_render::Renderer> = RefCell::new(lantern_vector_render::Renderer::new());
         /// The addresses of each asset's objects in one document revision (no tree walks per frame).
         static KEYS: RefCell<(Revision, HashMap<u64, Look>)> = RefCell::new(Default::default());
-        static CACHE: crate::graphics::TexCache<HashMap<(Look, u32), egui::TextureHandle>> = crate::graphics::TexCache::default();
     }
     painter.rect_filled(r, 0.0, Color32::WHITE);
     if !painter.clip_rect().intersects(r) {
@@ -142,22 +141,29 @@ pub(crate) fn paint_thumb(painter: &egui::Painter, revision: Revision, doc: &Doc
     });
     let px = (r.width() * painter.ctx().pixels_per_point()).round().max(8.0) as u32;
     let key = (nodes, px);
-    let tex = CACHE.with(|c| c.borrow().get(&key).cloned()).or_else(|| {
-        let art: Vec<&Node> = ids().iter().filter_map(|id| doc.node(*id)).collect();
-        let color = RENDERER.with(|rr| thumb_image(&mut rr.borrow_mut(), doc, &art, px))?;
-        let tex = painter.ctx().load_texture(format!("asset-thumb-{}", a.id), color, egui::TextureOptions::LINEAR);
-        CACHE.with(|c| {
-            let mut c = c.borrow_mut();
-            if c.len() > 512 {
-                c.clear();
-            }
-            c.insert(key, tex.clone());
-        });
-        Some(tex)
-    });
-    if let Some(t) = tex {
-        painter.image(t.id(), r, Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), Color32::WHITE);
-    }
+    let (ctx, store) = (painter.ctx(), pictures(painter.ctx()));
+    // The key names what the picture shows, so a key has one picture.
+    let version = textures::Revision::new(0);
+    let texture = match store.state(ctx, &key, version).shown() {
+        Some(texture) => texture,
+        None => {
+            let art: Vec<&Node> = ids().iter().filter_map(|id| doc.node(*id)).collect();
+            let Some(color) = RENDERER.with(|rr| thumb_image(&mut rr.borrow_mut(), doc, &art, px)) else { return };
+            store.put(ctx, key, version, color)
+        }
+    };
+    painter.image(texture.id, r, texture.uv(), Color32::WHITE);
+}
+
+/// The asset pictures of `ctx`, within the budget of a list's thumbnails (32 MiB).
+fn pictures(ctx: &egui::Context) -> textures::TextureStore<(Look, u32)> {
+    textures::TextureStore::in_context(ctx, "asset-pictures", textures::TextureStoreOptions::thumbnails())
+}
+
+/// Forgets the asset pictures, when a document has closed: they are named by its objects' addresses, which other
+/// objects may take. Those still shown are made again.
+pub(crate) fn forget_pictures(ctx: &egui::Context) {
+    pictures(ctx).clear(ctx);
 }
 
 /// The objects `art` of `doc` (back to front) fitted into `px` pixels square, transparent: the

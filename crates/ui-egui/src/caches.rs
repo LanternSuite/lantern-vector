@@ -441,3 +441,15 @@ pub struct Perf {
     /// Time plug-in event handlers took before the frame's UI pass, added to its `frame_ms`.
     pub early_events_ms: f64,
 }
+
+/// Drops the panels' and dialogs' textures of closed documents: only those of the documents in `uids`, the open ones, are
+/// kept. Every store also has a byte budget, past which the pictures shown longest ago go.
+pub(crate) fn retain_open_documents(ctx: &egui::Context, uids: &[u64]) {
+    use crate::{dialogs, panels};
+    dialogs::export_for_screens::retain_open(ctx, uids);
+    dialogs::print::retain_open(ctx, uids);
+    panels::graphic_styles::retain_open(ctx, uids);
+    panels::navigator::retain_open(ctx, uids);
+    panels::transparency::retain_open(ctx, uids);
+    panels::asset_export::forget_pictures(ctx);
+}

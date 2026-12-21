@@ -538,6 +538,11 @@ fn board_thumbs(ctx: &Context) -> Thumbnails<BoardKey> {
     Thumbnails::in_context(ctx, "artboard-pictures", ThumbnailOptions::new().store(store))
 }
 
+/// Keeps only the artboard pictures of the documents in `uids`, the open ones.
+pub(crate) fn retain_open(ctx: &Context, uids: &[u64]) {
+    board_thumbs(ctx).retain(ctx, |(uid, _)| uids.contains(uid));
+}
+
 /// A small picture of artboard `i` of `doc`, the document with this (uid, revision), made on a background job: the
 /// picture before an edit, or `None`, until it is ready.
 pub(super) fn artboard_thumb(ctx: &Context, key: (u64, u64), doc: &Arc<Document>, i: usize) -> Option<CachedTexture> {
@@ -551,6 +556,24 @@ pub(super) fn artboard_thumb(ctx: &Context, key: (u64, u64), doc: &Arc<Document>
 fn board_pictures(app: &LanternVectorApp, ctx: &Context) -> Vec<Option<CachedTexture>> {
     let Some(st) = app.session.active() else { return Vec::new() };
     (0..st.doc.artboards.len()).map(|i| artboard_thumb(ctx, (st.uid, st.revision), &st.doc, i)).collect()
+}
+
+/// How many artboard pictures `ctx` keeps, and their texture bytes with the most they may take.
+#[cfg(test)]
+pub(super) fn kept_pictures(ctx: &Context) -> (usize, usize, usize) {
+    let thumbs = board_thumbs(ctx);
+    let kept = thumbs.cache().statistics(ctx);
+    (kept.entries, kept.bytes, thumbs.cache().options().budget.max_bytes)
+}
+
+/// Keeps `n` pictures of the size of an artboard's, as a document of `n` artboards would.
+#[cfg(test)]
+pub(super) fn keep_pictures(ctx: &Context, n: u32) {
+    let side = THUMB_PX as usize;
+    for board in 0..n {
+        let picture = egui::ColorImage::filled([side, side], egui::Color32::WHITE);
+        board_thumbs(ctx).cache().put(ctx, (u64::MAX, board), Revision::new(0), picture);
+    }
 }
 
 /// Whether the picture of every artboard of the active document is there for the document as it is now.

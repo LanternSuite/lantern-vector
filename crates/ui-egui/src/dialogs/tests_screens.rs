@@ -316,6 +316,26 @@ fn pictures(app: &LanternVectorApp) -> Vec<Option<lantern::ui::primitives::textu
         .expect("the dialog is open")
 }
 
+/// Closing a document frees the textures of its artboards, and the pictures of 500 artboards stay within their budget.
+#[test]
+fn artboard_pictures_go_with_their_document_and_stay_within_their_budget() {
+    let (mut app, _) = app(3, false);
+    let ctx = app.ui_ctx.clone().expect("a test app has a window");
+    open(&mut app);
+    frame(&mut app);
+    assert_eq!(export_for_screens::kept_pictures(&ctx).0, 3, "a picture for each artboard");
+    let id = lantern::ui::dialog::dialog_id(export_for_screens::KIND);
+    app.dialogs().unwrap().with(|host| host.cancel_by_id(&ctx, id));
+    app.session.execute("file.close", &json!({"index": 0})).unwrap();
+    app.sync_views();
+    assert_eq!(export_for_screens::kept_pictures(&ctx).0, 0, "the closed document's pictures are gone");
+    export_for_screens::keep_pictures(&ctx, 500);
+    let (kept, bytes, most) = export_for_screens::kept_pictures(&ctx);
+    // The last frame hands the uploads over.
+    frame(&mut app);
+    assert!(kept <= 500 && bytes <= most, "{kept} pictures take {bytes} of {most} bytes");
+}
+
 /// The artboard pictures are rendered by background jobs: none on the UI thread, when the dialog opens or after an
 /// edit, whose picture takes the place of the one before it once its job has run.
 #[test]
