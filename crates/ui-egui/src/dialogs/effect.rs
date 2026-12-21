@@ -648,14 +648,31 @@ fn pick_texture_while(
         let Some(path) = picked.first_path() else { return Ok(Value::Null) };
         let bytes = match picked {
             Picked::Contents(mut files) if !files.is_empty() => files.swap_remove(0).1,
-            _ => {
-                let read = app.services.read.as_ref().ok_or("files can't be read here")?;
-                read(&path.to_string_lossy())?
-            }
+            _ => read_texture(app, &path.to_string_lossy())?,
         };
+        if bytes.len() > MAX_TEXTURE_FILE {
+            return Err(texture_too_large());
+        }
         then(app, path, texture_fields(&bytes)?);
         Ok(Value::Null)
     });
+}
+
+/// The largest texture image file a Load Texture… takes, in bytes.
+const MAX_TEXTURE_FILE: usize = 64 << 20;
+
+fn texture_too_large() -> String {
+    format!("the texture image is larger than {} MiB", MAX_TEXTURE_FILE >> 20)
+}
+
+/// The texture file at `path`: read one byte past the limit when the app can read a head of the file, so a larger file
+/// is refused without reading all of it.
+fn read_texture(app: &LanternVectorApp, path: &str) -> Result<Vec<u8>, String> {
+    match (&app.services.read_head, &app.services.read) {
+        (Some(read_head), _) => read_head(path, MAX_TEXTURE_FILE + 1),
+        (None, Some(read)) => read(path),
+        (None, None) => Err("files can't be read here".to_string()),
+    }
 }
 
 /// The fields a texture image sets: `textureImage` as the effect stores it and `texture` at Loaded
@@ -876,6 +893,21 @@ mod tests {
 
     /// Glass, Texturizer and Rough Pastels: a picked image goes into `textureImage` and
     /// `texture: "loaded"`, the Texture options end with Loaded Texture, and OK applies both.
+    #[test]
+    fn an_oversized_texture_file_is_refused_before_it_is_all_read() {
+        let mut app = LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default());
+        let asked = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let seen = asked.clone();
+        app.services.read_head = Some(Box::new(move |_, limit| {
+            seen.store(limit, std::sync::atomic::Ordering::SeqCst);
+            Ok(vec![0u8; limit])
+        }));
+        let bytes = read_texture(&app, "huge.png").unwrap();
+        assert!(bytes.len() > MAX_TEXTURE_FILE, "one byte past the limit tells a larger file apart");
+        assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), MAX_TEXTURE_FILE + 1);
+        assert!(texture_too_large().contains("64 MiB"));
+    }
+
     #[test]
     fn load_texture_reads_the_picked_image_into_the_effect() {
         let mut png = Vec::new();
