@@ -7703,7 +7703,7 @@ fn app_with_controlled_worker(
     app.session.execute("file.new", &json!({"width": 400, "height": 300})).unwrap();
     app.canvas.worker_started = true;
     // Handled, as the egui context requires of every frame's textures.
-    frame_output(&mut app, &ctx).textures_delta.clear();
+    frame_output(&mut app, &ctx).1.clear();
     app.canvas.worker = Some(worker);
     app.canvas.last_ms = 50.0;
     (app, ctx)
