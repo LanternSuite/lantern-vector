@@ -23,6 +23,7 @@ mod stats;
 mod test262;
 mod test_lint;
 mod ui_commands;
+mod unsafe_sites;
 mod version;
 mod web_fonts;
 
@@ -37,6 +38,7 @@ commands:
   brands          check that user-visible text (labels, params docs, MCP, docs, packaging) names no other vendor's products
   cursors         warn about Cursor values with no entry in crates/tools/src/cursors.toml (never fails)
   grant-sites     check that only the listed shipped code makes a plug-in grant token or records a grant
+  unsafe-sites    check that only the listed files allow unsafe code
   test-lint [--base <rev>] [--all]
                   weak tests in the lines changed since the base: fail on self-compares, reasonless
                   #[ignore], sleeps, reads of Rust source and tests no CI target runs; list only
@@ -50,7 +52,7 @@ commands:
   layers          enforce the crate dependency layering (plan/architecture.md §3)
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates, the web app and its plug-in worker
   test            the workspace tests (cargo nextest when installed, else cargo test), then the doctests
-  ci              fmt --check, clippy -D warnings, test, doctests, no-bundled-fonts, no-bundled-fonts-tests, pdf-deps, assets, brands, grant-sites, cursors (warnings only), test-lint, ui-commands --check, layers, wasm (stops at first failure)
+  ci              fmt --check, clippy -D warnings, test, doctests, no-bundled-fonts, no-bundled-fonts-tests, pdf-deps, assets, brands, grant-sites, unsafe-sites, cursors (warnings only), test-lint, ui-commands --check, layers, wasm (stops at first failure)
   ci shard        shard $GATE_SHARD of $GATE_SHARDS of ci's tests (xtask/src/shards.rs): from the
                   nextest archive in $NEXTEST_ARCHIVE_FILE when set, otherwise it builds them and
                   also runs the doctests of its crates
@@ -95,6 +97,7 @@ fn main() -> ExitCode {
         Some("brands") => brands::run(&root()),
         Some("cursors") => cursors::run(&root()),
         Some("grant-sites") => grant_sites::run(&root()),
+        Some("unsafe-sites") => unsafe_sites::run(&root()),
         Some("test-lint") => test_lint::run(&root(), &rest),
         Some("i18n-report") => cmd_i18n_report(),
         Some("ui-commands") => ui_commands::run(&root(), rest.contains(&"--check")),
@@ -663,6 +666,7 @@ fn ci_steps() -> Vec<Step> {
         ("assets", Box::new(|| assets::run(&root()))),
         ("brands", Box::new(|| brands::run(&root()))),
         ("grant-sites", Box::new(|| grant_sites::run(&root()))),
+        ("unsafe-sites", Box::new(|| unsafe_sites::run(&root()))),
         ("cursors", Box::new(|| cursors::run(&root()))),
         ("test-lint", Box::new(|| test_lint::run(&root(), &[]))),
         ("i18n-report", Box::new(cmd_ci_i18n_report)),

@@ -25,7 +25,8 @@
 //! - `import`: the reader, entities to art, blocks to symbols.
 //! - `dwg`: DWG drawings converted to DXF by lantern-dwg, in a child process on desktop builds.
 //! - `hpgl`: the HP-GL reader, the pen's moves to paths, and the writer, paths to pen moves.
-#![doc(test(attr(deny(unsafe_code))))]
+#![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 
 mod aci;
 pub mod dwg;

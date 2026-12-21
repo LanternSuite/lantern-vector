@@ -31,7 +31,8 @@
 //! formats.
 //!
 //! The app walks its document and maps its drawing operations to the shared writers.
-#![doc(test(attr(deny(unsafe_code))))]
+#![forbid(unsafe_code)]
+#![doc(test(attr(forbid(unsafe_code))))]
 
 #[cfg(test)]
 mod bytes;

@@ -4,6 +4,8 @@
 //! module it checks and each filter it runs, through the loader Trunk writes for it
 //! (`lantern-vector-plugin-worker_loader.js`). Each message, both ways, is one `Uint8Array`.
 
+#![forbid(unsafe_code)]
+
 #[cfg(target_arch = "wasm32")]
 fn main() {
     use std::cell::RefCell;
