@@ -911,7 +911,7 @@ pub fn places_with_importer(name: &str) -> bool {
 
 /// Whether File › Open opens a file of extension `ext` (lower case) as something other than a
 /// document: a plug-in (installed), a shortcut set, a script (checked), flattener, PDF, print,
-/// perspective grid or export presets or composite fonts (imported), a Libraries panel library, or a
+/// tracing, perspective grid or export presets or composite fonts (imported), a Libraries panel library, or a
 /// swatch or graphic style library.
 pub fn opens_as_other(ext: &str) -> bool {
     [
@@ -922,6 +922,7 @@ pub fn opens_as_other(ext: &str) -> bool {
         crate::cmd::pdfcmds::PRESET_EXTS,
         crate::cmd::printpresets::PRESET_EXTS,
         crate::cmd::perspgrid::PRESET_EXTS,
+        crate::cmd::TRACE_PRESET_EXTS,
         screens::PRESET_FILE_EXTS,
         crate::cmd::compositefonts::EXTS,
         crate::cmd::library::LIBRARY_EXTS,

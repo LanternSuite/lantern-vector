@@ -826,3 +826,43 @@ pub fn ask_revert(app: &mut LanternVectorApp) -> Result<Value, String> {
 pub fn place_bytes(app: &mut LanternVectorApp, name: &str, bytes: &[u8]) -> Result<(), String> {
     crate::place::run_for_user(app, &serde_json::json!({ "name": name, "dataBase64": lantern_vector_format::base64_encode(bytes) })).map(|_| ())
 }
+
+#[cfg(test)]
+mod routing_tests {
+    use lantern_vector_engine::cmd;
+
+    use super::*;
+
+    /// File › Open and a drop (the UI's [`opens_as`]) and the engine's loader and filters
+    /// ([`fileio::opens_as_other`]) agree on which extensions are not documents, the old names and the new.
+    #[test]
+    fn the_ui_and_the_engine_route_every_non_document_extension_alike() {
+        let lists: [&[&str]; 12] = [
+            cmd::plugin::EXTS,
+            cmd::shortcutset::EXTS,
+            cmd::scripts::EXTS,
+            cmd::flatten::PRESET_EXTS,
+            cmd::pdfcmds::PRESET_EXTS,
+            cmd::printpresets::PRESET_EXTS,
+            cmd::perspgrid::PRESET_EXTS,
+            cmd::TRACE_PRESET_EXTS,
+            fileio::SCREEN_EXPORT_PRESET_EXTS,
+            cmd::compositefonts::EXTS,
+            cmd::library::LIBRARY_EXTS,
+            cmd::swatchlib::LIBRARY_EXTS,
+        ];
+        let styles = lantern_vector_doc::style_libs::STYLES_EXTS;
+        let mut checked = 0;
+        for ext in lists.iter().copied().flatten().chain(styles) {
+            let name = format!("file.{ext}");
+            assert!(opens_as(&name).is_some(), "{ext}: the UI opens it as a document");
+            assert!(fileio::opens_as_other(ext), "{ext}: the engine opens it as a document");
+            checked += 1;
+        }
+        assert!(checked > 12);
+        for document in ["a.lvector", "a.vectorcraft", "a.drawcraft", "a.lvectortpl", "a.vctemplate", "a.svg"] {
+            assert!(opens_as(document).is_none(), "{document}");
+            assert!(!fileio::opens_as_other(&fileio::extension(document)), "{document}");
+        }
+    }
+}
