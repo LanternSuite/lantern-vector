@@ -16,6 +16,29 @@ pub(crate) const MAX_CONTEXT_SIDE: u32 = MAX_RASTER_SIDE;
 /// Largest raster an export may ask for in total (16384², 1 GiB of RGBA pixels).
 pub const MAX_RASTER_PIXELS: u64 = 1 << 28;
 
+/// Bytes of memory a raster export may need in all: the rendered image, its converted copy and the encoded file, about
+/// three times the RGBA pixels. The limit is [`MAX_RASTER_PIXELS`] pixels at that estimate unless the
+/// `LANTERN_VECTOR_RASTER_MEMORY_MB` environment variable names a smaller budget in MiB.
+pub fn raster_memory_budget() -> u64 {
+    #[cfg(test)]
+    if let Some(budget) = TEST_BUDGET.with(std::cell::Cell::get) {
+        return budget;
+    }
+    let ceiling = MAX_RASTER_PIXELS * 4 * RASTER_COPIES;
+    std::env::var("LANTERN_VECTOR_RASTER_MEMORY_MB")
+        .ok()
+        .and_then(|mb| mb.trim().parse::<u64>().ok())
+        .map_or(ceiling, |mb| mb.saturating_mul(1 << 20).min(ceiling))
+}
+
+/// How many times the RGBA pixels of a raster export are held at once.
+const RASTER_COPIES: u64 = 3;
+
+#[cfg(test)]
+thread_local! {
+    static TEST_BUDGET: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+}
+
 /// Pixel size of `region` rendered at `scale` (as [`Renderer::render_region`] rounds it), or an error
 /// when it exceeds [`MAX_RASTER_SIDE`] / [`MAX_RASTER_PIXELS`]. Raster exports check this first,
 /// because the renderer can only clamp (wrong picture) or fail (abort) at those sizes.
@@ -28,6 +51,15 @@ pub fn raster_size(region: Rect, scale: f64) -> Result<(u32, u32), String> {
         return Err(format!(
             "the image would be {w} × {h} pixels; raster exports are limited to {MAX_RASTER_SIDE} pixels per side and {} megapixels: lower the scale or resolution",
             MAX_RASTER_PIXELS / 1_000_000
+        ));
+    }
+    let needed = u64::from(w) * u64::from(h) * 4 * RASTER_COPIES;
+    let budget = raster_memory_budget();
+    if needed > budget {
+        return Err(format!(
+            "the image would be {w} × {h} pixels and need about {} MiB of memory, over the {} MiB set aside for exports: lower the scale or resolution",
+            needed >> 20,
+            budget >> 20
         ));
     }
     Ok((w, h))
@@ -441,5 +473,22 @@ impl Rendered {
         }
         let un = |c: u8| ((c as u32 * 255 + a / 2) / a).min(255) as u8;
         [un(p[0]), un(p[1]), un(p[2]), p[3]]
+    }
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::*;
+
+    #[test]
+    fn an_export_over_the_memory_budget_is_refused_with_a_message_and_one_under_it_is_not() {
+        let region = Rect::new(0.0, 0.0, 1000.0, 1000.0);
+        assert_eq!(raster_size(region, 1.0), Ok((1000, 1000)));
+        // 1000 × 1000 pixels need 12 MB at three copies: a 4 MiB budget refuses them.
+        TEST_BUDGET.with(|b| b.set(Some(4 << 20)));
+        let refused = raster_size(region, 1.0).unwrap_err();
+        TEST_BUDGET.with(|b| b.set(None));
+        assert!(refused.contains("MiB of memory") && refused.contains("lower the scale"), "{refused}");
+        assert_eq!(raster_size(region, 1.0), Ok((1000, 1000)));
     }
 }
