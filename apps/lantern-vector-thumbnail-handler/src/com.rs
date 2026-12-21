@@ -158,10 +158,10 @@ impl Read for StreamReader {
 /// The picture of `document`, at most `cx` pixels on its longer side.
 fn thumbnail(document: &mut Document<StreamReader>, cx: u32) -> std::result::Result<Picture, String> {
     let size = crate::request_size(cx).ok_or("a thumbnail of 0 pixels")?;
-    let bytes = document.bytes(MAX_FILE).map_err(|e| e.to_string())?;
+    let input = document.staged(&staging_folder(), MAX_FILE).map_err(|e| e.to_string())?;
     let dll = module_path()?;
     let cli = PathBuf::from(dll).parent().ok_or("the DLL's folder is unknown")?.join(CLI);
-    let png = crate::render(&cli, bytes, size, &staging_folder(), DEADLINE)?;
+    let png = crate::render_file(&cli, input, size, DEADLINE)?;
     crate::picture(&png, size)
 }
 

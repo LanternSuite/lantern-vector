@@ -46,8 +46,9 @@ pub const THUMBNAIL_SHELL_EX: &str = "{e357fccd-a995-4576-b01f-234630154e96}";
 pub const EXTENSIONS: &[&str] = &[".lvector", ".vectorcraft", ".drawcraft", ".lvectortpl", ".vctemplate"];
 /// The description in the class key.
 pub const DESCRIPTION: &str = "Lantern Vector document thumbnail handler";
-/// The largest file the handler reads, in bytes, the limit `lantern-vector-cli thumbnail` applies.
-pub const MAX_FILE: u64 = 256 << 20;
+/// The largest file the handler takes from Explorer, in bytes. Explorer loads the handler into its own process, so the
+/// limit is below the 256 MiB that `lantern-vector-cli thumbnail` applies; the file goes to disk as it is read, never into memory.
+pub const MAX_FILE: u64 = 64 << 20;
 /// The largest `--size` `lantern-vector-cli thumbnail` takes. Explorer asks for sizes up to 1024.
 pub const MAX_SIDE: u32 = 1024;
 /// The largest PNG the handler reads back, in bytes: an uncompressed 1024 by 1024 RGBA picture
@@ -127,11 +128,13 @@ pub fn read_bounded(r: impl Read, max: u64) -> io::Result<Vec<u8>> {
 pub struct Document<R> {
     stream: Option<R>,
     bytes: Option<Vec<u8>>,
+    /// The stream copied to a temporary file by [`Document::staged`], removed with the document.
+    staged: Option<TempFile>,
 }
 
 impl<R: Read> Document<R> {
     pub fn new(stream: R) -> Self {
-        Self { stream: Some(stream), bytes: None }
+        Self { stream: Some(stream), bytes: None, staged: None }
     }
 
     /// The document's bytes, read from the stream when it holds at most `max` bytes. When the
@@ -141,6 +144,17 @@ impl<R: Read> Document<R> {
             self.bytes = Some(read_bounded(stream, max)?);
         }
         self.bytes.as_deref().ok_or_else(|| io::Error::other("the document's stream could not be read"))
+    }
+
+    /// The document as a file in `dir`, copied from the stream as it is read when it holds at most `max` bytes: its
+    /// bytes are never all in memory. A document over `max` is refused and leaves no file. The file stays until the
+    /// document is dropped, so a later request gets the same document; when the first copy fails, this call and
+    /// every later one return an error.
+    pub fn staged(&mut self, dir: &Path, max: u64) -> io::Result<&Path> {
+        if let Some(stream) = self.stream.take() {
+            self.staged = Some(copy_to_input(dir, stream, max)?);
+        }
+        self.staged.as_ref().map(|t| t.0.as_path()).ok_or_else(|| io::Error::other("the document's stream could not be read"))
     }
 }
 
@@ -165,24 +179,37 @@ impl Drop for TempFile {
     }
 }
 
-/// Writes `bytes` to a new file `lantern-vector-thumbnail-<pid>-<n>.lvector` in `dir`, with the
-/// first `n` whose name no file has.
-fn write_input(dir: &Path, bytes: &[u8]) -> io::Result<TempFile> {
-    use std::io::Write;
+/// A new file `lantern-vector-thumbnail-<pid>-<n>.lvector` in `dir`, with the first `n` whose name no file has.
+fn new_input(dir: &Path) -> io::Result<(File, TempFile)> {
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     loop {
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let path = dir.join(format!("lantern-vector-thumbnail-{}-{n}.lvector", std::process::id()));
         match File::options().write(true).create_new(true).open(&path) {
-            Ok(mut file) => {
-                let temp = TempFile(path);
-                file.write_all(bytes)?;
-                return Ok(temp);
-            }
+            Ok(file) => return Ok((file, TempFile(path))),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
             Err(e) => return Err(e),
         }
     }
+}
+
+/// Writes `bytes` to a new input file in `dir`.
+fn write_input(dir: &Path, bytes: &[u8]) -> io::Result<TempFile> {
+    use std::io::Write;
+    let (mut file, temp) = new_input(dir)?;
+    file.write_all(bytes)?;
+    Ok(temp)
+}
+
+/// Copies `r` to a new input file in `dir` as it reads, when it holds at most `max` bytes; a longer one is an error
+/// and leaves no file.
+fn copy_to_input(dir: &Path, r: impl Read, max: u64) -> io::Result<TempFile> {
+    let (mut file, temp) = new_input(dir)?;
+    let copied = io::copy(&mut r.take(max.saturating_add(1)), &mut file)?;
+    if copied > max {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, format!("larger than {max} bytes")));
+    }
+    Ok(temp)
 }
 
 /// Runs `cli thumbnail --size SIZE IN OUT` with `bytes` written to a new file IN in `dir` and
@@ -190,9 +217,15 @@ fn write_input(dir: &Path, bytes: &[u8]) -> io::Result<TempFile> {
 /// longer than `deadline`. IN and OUT are removed before this returns.
 pub fn render(cli: &Path, bytes: &[u8], size: u32, dir: &Path, deadline: Duration) -> Result<Vec<u8>, String> {
     let input = write_input(dir, bytes).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let output = TempFile(input.0.with_extension("png"));
+    render_file(cli, &input.0, size, deadline)
+}
+
+/// [`render`] for a document that is already a file: `input` is left in place, the PNG beside it (`input` with
+/// `.png`) is removed before this returns.
+pub fn render_file(cli: &Path, input: &Path, size: u32, deadline: Duration) -> Result<Vec<u8>, String> {
+    let output = TempFile(input.with_extension("png"));
     let mut command = Command::new(cli);
-    command.args(arguments(size, &input.0, &output.0)).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    command.args(arguments(size, input, &output.0)).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     no_console_window(&mut command);
     let mut child = command.spawn().map_err(|e| format!("{}: {e}", cli.display()))?;
     let end = Instant::now() + deadline;

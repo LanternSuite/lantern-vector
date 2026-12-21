@@ -101,6 +101,28 @@ fn a_second_request_gets_the_same_document() {
     assert!(large.bytes(10).is_err());
 }
 
+/// A document over the limit is refused as it is read, with no file left behind; one under it is kept as a file for
+/// later requests and removed with the document.
+#[test]
+fn a_document_over_the_limit_is_refused_while_streaming_and_leaves_no_file() {
+    let dir = std::env::temp_dir().join(format!("lantern-vector-thumbnail-handler-{}-staged", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let count = || std::fs::read_dir(&dir).unwrap().count();
+    // 300 MiB that exist only as a stream: reading stops past the limit.
+    let mut huge = Document::new(io::repeat(7).take(300 << 20));
+    assert_eq!(huge.staged(&dir, MAX_FILE).unwrap_err().kind(), io::ErrorKind::InvalidData);
+    assert!(huge.staged(&dir, MAX_FILE).is_err());
+    assert_eq!(count(), 0, "the refused document left a file");
+    let mut small = Document::new(io::Cursor::new(vec![1u8, 2, 3]));
+    let path = small.staged(&dir, 10).unwrap().to_path_buf();
+    assert_eq!(std::fs::read(&path).unwrap(), [1, 2, 3]);
+    assert_eq!(small.staged(&dir, 10).unwrap(), path);
+    drop(small);
+    assert_eq!(count(), 0, "the document's file went with it");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn the_size_asked_of_the_command_is_at_most_its_limit() {
     assert_eq!(request_size(0), None);
