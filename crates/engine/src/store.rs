@@ -788,7 +788,7 @@ impl Session {
         let mut clean = preset.clone();
         clean.settings.clear_passwords();
         let file = format!("{}.{PRESET_FORMAT}", file_stem(&clean.name));
-        let bytes = match serde_json::to_vec_pretty(&PresetFile::new(vec![clean])) {
+        let bytes = match serde_json::to_vec_pretty(&PresetFile::new(vec![clean.clone()])) {
             Ok(bytes) => bytes,
             Err(e) => {
                 log::warn!("can't save the PDF preset `{}`: {e}", preset.name);
