@@ -224,6 +224,8 @@ impl LanternVectorApp {
             held_confirms: Vec::new(),
             held_saves: Vec::new(),
             os_access: Default::default(),
+            deferred_start: None,
+            frame_shown: false,
             control_rotate_press: None,
             pointer_waits: Vec::new(),
             context: 0,
@@ -581,6 +583,9 @@ impl LanternVectorApp {
 
     /// [`Self::tick`]'s work.
     fn tick_frame(&mut self, ctx: &egui::Context) {
+        if self.frame_shown {
+            self.settle_start();
+        }
         self.ticked_pass = Some(ctx.cumulative_pass_nr());
         if ctx.current_pass_index() == 0 {
             self.perf.early_events_ms = 0.0;
@@ -812,6 +817,10 @@ impl LanternVectorApp {
                     ctx.request_repaint();
                 }
                 if !ctx.will_discard() {
+                    self.frame_shown = true;
+                    if !self.start_settled() {
+                        ctx.request_repaint();
+                    }
                     self.perf.frame_ms += monotonic_ms() - t0;
                 } else {
                     self.perf.early_events_ms += monotonic_ms() - t0;
@@ -1105,5 +1114,29 @@ mod os_access_tests {
         app.session.prefs.ui_scaling = 1.25;
         assert_eq!(app.ui_scaling(), 1.25, "the user's own choice wins");
         assert_eq!(applied_ui_scaling(1.0, Some(9.0)), 2.0, "within the supported scales");
+    }
+}
+
+#[cfg(test)]
+mod deferred_start_tests {
+    use super::*;
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    /// What the start left for later runs in the frame after the first shown one, once, and not before it.
+    #[test]
+    fn the_first_frame_is_shown_before_the_rest_of_the_start_runs() {
+        let mut app = crate::testing::windowed(LanternVectorApp::new(lantern_vector_engine::Session::new(), Default::default()));
+        let ctx = app.ui_ctx.clone().unwrap();
+        let order = Rc::new(RefCell::new(Vec::new()));
+        let rest = order.clone();
+        app.defer_start(move |_| rest.borrow_mut().push("stores attached"));
+        crate::testing::app_frame(&mut app, &ctx, Default::default());
+        assert!(!app.start_settled(), "the first frame does not wait for the stores");
+        order.borrow_mut().push("first frame shown");
+        crate::testing::app_frame(&mut app, &ctx, Default::default());
+        crate::testing::app_frame(&mut app, &ctx, Default::default());
+        assert_eq!(*order.borrow(), ["first frame shown", "stores attached"]);
+        assert!(app.start_settled());
     }
 }

@@ -68,6 +68,8 @@ impl LanternVectorApp {
                 self.deferred_control = Some(req);
                 break;
             }
+            // A request may read what the start left for later.
+            self.settle_start();
             let roots = self.automation_roots.clone();
             self.ui.answering_control = true;
             self.saves.caller = None;

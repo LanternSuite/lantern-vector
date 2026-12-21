@@ -79,7 +79,10 @@ impl eframe::App for App {
         file_access::unconfined(|| self.app.ui(ui));
         // Preferences are written when confirmed, not only at exit: a session ended any other way
         // (the system shutting down, the process ended or crashing) used to lose them (#1747).
-        file_access::unconfined(|| save_tick(&mut self.app, &self.settings, std::time::Instant::now()));
+        // Not before the start is done: the PDF presets of the preferences are not read until then.
+        if self.app.start_settled() {
+            file_access::unconfined(|| save_tick(&mut self.app, &self.settings, std::time::Instant::now()));
+        }
         // The native dialogs the app asked for in this frame show now, over the window, in the
         // interface language.
         let lang = lantern_vector_ui_egui::i18n::current();
@@ -115,6 +118,8 @@ impl App {
         // of a stall the interface came back from is removed.
         let log_dir = super::prefs::log_dir().filter(|_| super::prefs::prefs_enabled());
         super::hang_watch::closing(log_dir.as_deref(), &super::hang_watch::CLOSING, &BEACON);
+        // A window closed before its second frame still has the rest of its start to do.
+        self.app.settle_start();
         file_access::unconfined(|| flush(&self.app, &self.settings));
         // A ready update installs once the process has exited. The macOS exit below skips
         // dropping the app, so the helper is started here.

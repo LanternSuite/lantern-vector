@@ -1002,15 +1002,20 @@ fn main() -> std::process::ExitCode {
                 // Loads started later (a preference change, the end of Safe Mode) are waited for,
                 // after the launch's own.
                 app.session.load_plugins_in_background(false);
-                // The saved PDF presets live in their own folder (also read by lantern-vector-cli),
-                // which takes over from the copy the preferences file used to hold.
-                prefs_dir::attach_pdf_preset_store(&mut app.session);
-                // The custom dictionary's words, kept in their own file next to the preferences.
-                prefs_dir::attach_custom_dictionary(&mut app.session);
-                // The custom arrowheads, kept in their own file next to the preferences.
-                prefs_dir::attach_arrowheads(&mut app.session);
-                // The custom bevels, kept in their own file next to the preferences.
-                prefs_dir::attach_bevels(&mut app.session);
+                // The first frame shows none of these, so it does not wait for their files.
+                app.defer_start(|app| {
+                    file_access::unconfined(|| {
+                        // The saved PDF presets live in their own folder (also read by lantern-vector-cli),
+                        // which takes over from the copy the preferences file used to hold.
+                        prefs_dir::attach_pdf_preset_store(&mut app.session);
+                        // The custom dictionary's words, kept in their own file next to the preferences.
+                        prefs_dir::attach_custom_dictionary(&mut app.session);
+                        // The custom arrowheads, kept in their own file next to the preferences.
+                        prefs_dir::attach_arrowheads(&mut app.session);
+                        // The custom bevels, kept in their own file next to the preferences.
+                        prefs_dir::attach_bevels(&mut app.session);
+                    });
+                });
                 // The window's placement comes back through the framework's placement store.
                 #[cfg(windows)]
                 if let Some(w) = &winit_window {
@@ -1173,6 +1178,10 @@ fn main() -> std::process::ExitCode {
                 {
                     let _ = in_window_menus;
                     single_instance::set_ui(&cc.egui_ctx);
+                }
+                // A document or a script opened with the app may use any of its stores.
+                if !command_line_files.is_empty() || app.session.prefs.run_startup_scripts {
+                    app.settle_start();
                 }
                 let held_files = file_access::unconfined(|| open_or_hold(&mut app, command_line_files));
                 // The files Finder or the Dock asked the earlier start to open were lost on the way.

@@ -138,6 +138,9 @@ pub(crate) use services::browsable_url;
 pub use services::{DownloadFn, ExistsFn, Inbox, ReadFn, SaveStreamFn, SaveWriteFn, ScreenDensity, ScreenPpi, Services, SharedReadFn, WriteFn};
 pub use ui_fonts::{configure_ui_fonts, ui_fonts};
 
+/// The part of the start that waits for the first shown frame ([`LanternVectorApp::defer_start`]).
+pub(crate) type DeferredStart = Box<dyn FnOnce(&mut LanternVectorApp)>;
+
 pub struct LanternVectorApp {
     pub session: Session,
     pub ui: UiState,
@@ -198,6 +201,10 @@ pub struct LanternVectorApp {
     pub(crate) held_saves: Vec<control::HeldConfirm>,
     /// The accessibility settings of the system that the host read ([`LanternVectorApp::set_os_access`]).
     pub(crate) os_access: theme::OsAccess,
+    /// The rest of the start, for the frame after the first shown one ([`LanternVectorApp::defer_start`]).
+    pub(crate) deferred_start: Option<DeferredStart>,
+    /// A frame of the window has been shown.
+    pub(crate) frame_shown: bool,
     /// Where a control-channel Rotate View drag began, kept between its requests.
     pub(crate) control_rotate_press: Option<control::RotateViewPress>,
     /// The `ui.pointer` replies that wait for the edit their gesture started on another thread.
@@ -430,6 +437,26 @@ impl LanternVectorApp {
     /// Takes the accessibility settings of the system that the host read itself, for the frames from the next one on.
     pub fn set_os_access(&mut self, access: theme::OsAccess) {
         self.os_access = access;
+    }
+
+    /// Leaves `rest`, the part of the start that the first frame does not show, for the frame after it, so the window
+    /// comes up without waiting for it. What the start left before runs now. It also runs before anything that may read
+    /// what it sets up: a control request, or [`Self::settle_start`].
+    pub fn defer_start(&mut self, rest: impl FnOnce(&mut LanternVectorApp) + 'static) {
+        self.settle_start();
+        self.deferred_start = Some(Box::new(rest));
+    }
+
+    /// Whether nothing of the start is left to do ([`Self::defer_start`]).
+    pub fn start_settled(&self) -> bool {
+        self.deferred_start.is_none()
+    }
+
+    /// Runs what the start left for later, if anything.
+    pub fn settle_start(&mut self) {
+        if let Some(rest) = self.deferred_start.take() {
+            rest(self);
+        }
     }
 
     /// The background job service: the one the window's host installed, the app's own host (the one
