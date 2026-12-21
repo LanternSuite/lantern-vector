@@ -119,7 +119,17 @@ impl<S: PartialEq + Send + 'static, K: Send + 'static> ThumbWorker<S, K> {
                         continue;
                     }
                     let t0 = lantern::platform::clock::monotonic_ms();
-                    let img = (job.run)(&mut r);
+                    // A render that panics gives no image (the panel keeps what it shows), and the next job
+                    // starts on a fresh renderer.
+                    let run = job.run;
+                    let img = match lantern_vector_engine::guard::catch_panic(|| run(&mut r)) {
+                        Ok(img) => img,
+                        Err(message) => {
+                            log::error!("lantern-vector: a thumbnail render panicked: {message}");
+                            r = Renderer::new();
+                            None
+                        }
+                    };
                     let done = Done { key: job.key, img, ms: lantern::platform::clock::monotonic_ms() - t0 };
                     // Sent under the lock, so a `forget` either drops it here or comes after it
                     // and finds it in the next `poll`.
@@ -260,6 +270,21 @@ mod tests {
         assert_eq!(w.wait().map(|d| d.key), Some(0), "the running job finishes");
         assert_eq!(w.wait().map(|d| d.key), Some(2), "slot 1's jobs were dropped");
         assert_eq!(w.wait().map(|d| d.key), Some(4), "a job submitted after the discard runs");
+    }
+
+    /// A job that panics gives an empty result, and the worker renders the next one.
+    #[test]
+    fn a_job_that_panics_gives_no_image_and_the_next_job_renders() {
+        let w = ThumbWorker::<u8, u32>::start(&crate::testing::ui_context(), "test").expect("the worker thread starts");
+        let boom: JobFn = Box::new(|_| panic!("a thumbnail went wrong"));
+        assert!(w.submit(0, 1, boom));
+        let first = w.wait().expect("a result for the job that panicked");
+        assert_eq!(first.key, 1);
+        assert!(first.img.is_none(), "no image");
+        let fine: JobFn = Box::new(|_| Some(Rendered { width: 2, height: 1, pixels: vec![0; 8] }));
+        assert!(w.submit(0, 2, fine), "the worker is still there");
+        let next = w.wait().expect("the next job is done");
+        assert_eq!((next.key, next.img.map(|i| i.width)), (2, Some(2)));
     }
 
     #[test]

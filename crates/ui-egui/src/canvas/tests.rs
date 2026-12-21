@@ -7684,3 +7684,79 @@ fn a_3d_panel_drag_draws_rendered_3d_at_draft_quality() {
     assert_eq!(drawn(&mut app), (false, false), "after the release");
     assert_eq!(undo_len(&app), history + 1, "the drag is one undo step");
 }
+
+
+/// A job the canvas queued on a controlled worker for a viewport of `size`.
+fn queued_job(app: &mut LanternVectorApp, ctx: &egui::Context, jobs: &std::sync::mpsc::Receiver<crate::render_worker::Job>, size: egui::Vec2) -> crate::render_worker::Job {
+    let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, size)), ..Default::default() };
+    let mut out = ctx.run_ui(raw, |ui| show(app, ui));
+    out.textures_delta.clear();
+    jobs.try_recv().expect("the canvas queued a job")
+}
+
+/// An app with a document, its first frame drawn here, and a controlled worker taking over.
+fn app_with_controlled_worker(
+    worker: crate::render_worker::Worker,
+) -> (LanternVectorApp, egui::Context) {
+    let ctx = crate::testing::ui_context();
+    let mut app = LanternVectorApp::new(Session::new(), Default::default());
+    app.session.execute("file.new", &json!({"width": 400, "height": 300})).unwrap();
+    app.canvas.worker_started = true;
+    frame_output(&mut app, &ctx);
+    app.canvas.worker = Some(worker);
+    app.canvas.last_ms = 50.0;
+    (app, ctx)
+}
+
+/// A render that panics sends a blank frame of the job's size and key, and the worker renders the next job from a fresh
+/// renderer.
+#[test]
+fn a_render_that_panics_leaves_the_worker_rendering() {
+    let (worker, jobs, _completed) = crate::render_worker::Worker::test_channel();
+    let (mut app, ctx) = app_with_controlled_worker(worker);
+    let first = queued_job(&mut app, &ctx, &jobs, vec2(500.0, 300.0));
+    let second = queued_job(&mut app, &ctx, &jobs, vec2(520.0, 300.0));
+    let (first_key, first_w, second_w) = (first.key.clone(), first.w, second.w);
+    assert_ne!(first_w, second_w);
+    let (tx, jobs_in) = std::sync::mpsc::channel();
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let fresh = std::sync::Arc::new(std::sync::Mutex::new(vec![]));
+    let seen = fresh.clone();
+    let thread_ctx = ctx.clone();
+    let thread = std::thread::spawn(move || {
+        crate::render_worker::run_jobs(jobs_in, done_tx, thread_ctx, move |job, after_panic| {
+            seen.lock().unwrap().push(after_panic);
+            if job.w == first_w {
+                panic!("a render went wrong");
+            }
+            crate::render_worker::Done { ms: 7.0, ..crate::render_worker::blank(&job) }
+        });
+    });
+    tx.send(first).unwrap();
+    let blank = done_rx.recv_timeout(crate::testing::WAIT_TIMEOUT).expect("a frame comes back for the panicking job");
+    assert_eq!(blank.key, first_key);
+    assert_eq!((blank.img.width, blank.img.height), (first_w, blank.img.height));
+    assert!(blank.img.pixels.iter().all(|p| *p == 0), "nothing drawn");
+    tx.send(second).unwrap();
+    let next = done_rx.recv_timeout(crate::testing::WAIT_TIMEOUT).expect("the worker renders the next job");
+    assert_eq!(next.ms, 7.0);
+    assert_eq!(*fresh.lock().unwrap(), [false, true], "the renderer after a panic starts afresh");
+    drop(tx);
+    thread.join().unwrap();
+}
+
+/// A worker whose thread has stopped is started again by the next job.
+#[test]
+fn a_stopped_render_worker_is_started_again_by_the_next_job() {
+    let ctx = crate::testing::ui_context();
+    let (worker, jobs, _completed) = crate::render_worker::Worker::test_channel_respawning(ctx.clone());
+    let (mut app, ctx) = app_with_controlled_worker(worker);
+    let job = queued_job(&mut app, &ctx, &jobs, vec2(500.0, 300.0));
+    let mut worker = app.canvas.worker.take().unwrap();
+    // The thread is gone: nothing takes the jobs.
+    drop(jobs);
+    let key = job.key.clone();
+    assert!(worker.submit(job), "the job is queued on a new thread");
+    let done = worker.wait(crate::testing::WAIT_TIMEOUT).expect("the new thread renders it");
+    assert_eq!(done.key, key);
+}

@@ -71,6 +71,49 @@ pub struct Worker {
     tx: Sender<Job>,
     rx: Receiver<Done>,
     pub pending: Option<CacheKey>,
+    /// What starts the thread again when it has stopped ([`Worker::submit`]); none for a controlled worker.
+    respawn: Option<egui::Context>,
+}
+
+/// The frame a job whose render panicked gives: its size, nothing drawn. The canvas shows it as it shows a frame, so the
+/// panic costs one frame and not the worker.
+pub(crate) fn blank(job: &Job) -> Done {
+    Done {
+        key: job.key.clone(),
+        doc: Arc::clone(&job.doc),
+        opts: job.opts.clone(),
+        img: Rendered { width: job.w, height: job.h, pixels: vec![0u32; (job.w as usize).saturating_mul(job.h as usize)] },
+        ms: 0.0,
+        moved: 0,
+        reused: false,
+        view_sized: false,
+    }
+}
+
+/// The worker thread's loop: take the newest job, render it with `render` (which is told when the job before it
+/// panicked, so it starts from a fresh renderer) and send the frame; a job that panics sends a blank frame and the loop
+/// goes on. Ends when either channel is closed.
+pub(crate) fn run_jobs(jobs: Receiver<Job>, done_tx: Sender<Done>, ctx: egui::Context, mut render: impl FnMut(Job, bool) -> Done) {
+    let mut panicked = false;
+    while let Ok(mut job) = jobs.recv() {
+        // Skip stale jobs: only the newest matters.
+        while let Ok(newer) = jobs.try_recv() {
+            job = newer;
+        }
+        let fallback = blank(&job);
+        let done = match lantern_vector_engine::guard::catch_panic(|| render(job, std::mem::take(&mut panicked))) {
+            Ok(done) => done,
+            Err(message) => {
+                log::error!("lantern-vector: a canvas render panicked: {message}");
+                panicked = true;
+                fallback
+            }
+        };
+        if done_tx.send(done).is_err() {
+            break;
+        }
+        ctx.request_repaint();
+    }
 }
 
 impl Worker {
@@ -79,26 +122,30 @@ impl Worker {
         if cfg!(target_arch = "wasm32") {
             return None;
         }
+        let (tx, rx) = Self::start(&ctx)?;
+        Some(Self { tx, rx, pending: None, respawn: Some(ctx) })
+    }
+
+    fn start(ctx: &egui::Context) -> Option<(Sender<Job>, Receiver<Done>)> {
         let (tx, jobs) = channel::<Job>();
         let (done_tx, rx) = channel::<Done>();
+        let ctx = ctx.clone();
         std::thread::Builder::new()
             .name("lantern-vector-render".into())
             .spawn(move || {
                 let mut r = Renderer::new();
                 let mut kept = None;
-                while let Ok(mut job) = jobs.recv() {
-                    // Skip stale jobs: only the newest matters.
-                    while let Ok(newer) = jobs.try_recv() {
-                        job = newer;
+                run_jobs(jobs, done_tx, ctx, move |job, after_panic| {
+                    if after_panic {
+                        // The state a panic stopped in is not trusted.
+                        r = Renderer::new();
+                        kept = None;
                     }
-                    if done_tx.send(render(&mut r, &mut kept, job)).is_err() {
-                        break;
-                    }
-                    ctx.request_repaint();
-                }
+                    render(&mut r, &mut kept, job)
+                });
             })
             .ok()?;
-        Some(Self { tx, rx, pending: None })
+        Some((tx, rx))
     }
 
     /// A controlled worker: tests receive jobs and decide when a frame completes.
@@ -106,7 +153,15 @@ impl Worker {
     pub(crate) fn test_channel() -> (Self, Receiver<Job>, Sender<Done>) {
         let (tx, jobs) = channel();
         let (done_tx, rx) = channel();
-        (Self { tx, rx, pending: None }, jobs, done_tx)
+        (Self { tx, rx, pending: None, respawn: None }, jobs, done_tx)
+    }
+
+    /// [`Worker::test_channel`] for a worker that starts a real thread when its jobs are not taken any more.
+    #[cfg(test)]
+    pub(crate) fn test_channel_respawning(ctx: egui::Context) -> (Self, Receiver<Job>, Sender<Done>) {
+        let (mut worker, jobs, done_tx) = Self::test_channel();
+        worker.respawn = Some(ctx);
+        (worker, jobs, done_tx)
     }
 
     /// Queue `job`, unless the job pending is the same frame. Whether it was queued.
@@ -115,8 +170,17 @@ impl Worker {
             return false;
         }
         self.pending = Some(job.key.clone());
-        // A worker that has stopped renders nothing: the canvas keeps the frame it shows.
-        self.tx.send(job).is_ok()
+        match self.tx.send(job) {
+            Ok(()) => true,
+            // A worker that has stopped is started again; without one the canvas keeps the frame it shows.
+            Err(std::sync::mpsc::SendError(job)) => match self.respawn.as_ref().and_then(Self::start) {
+                Some((tx, rx)) => {
+                    (self.tx, self.rx) = (tx, rx);
+                    self.tx.send(job).is_ok()
+                }
+                None => false,
+            },
+        }
     }
 
     /// The newest finished frame, if any.
