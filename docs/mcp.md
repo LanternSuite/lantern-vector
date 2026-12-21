@@ -11944,6 +11944,9 @@ the units it was saved in, keep their units. Clicking another Recent or Saved ca
 made in. Units chosen in the dialog's Units menu, or set with `ui.dialog.set` (the `units` field), stay when another
 tab or preset is chosen. These are Lantern Vector's own rules. `file.newWithoutDialog` (Cmd/Ctrl+Alt+N) runs `file.new`
 with those settings and the next untitled name, without opening the dialog, and returns what `file.new` returns.
+`window.nextPanel` (F6) and `window.previousPanel` (Shift+F6) move the keyboard focus through the canvas and the panels
+shown, in the order of the layout, and return `{panel}` (`canvas` for the canvas). Tab hides no panel while the canvas has
+the focus from these keys; a press on the canvas gives Tab back to `window.dock`.
 `window.nextDocument` (Cmd/Ctrl+F6) and `window.previousDocument` (Cmd/Ctrl+Shift+F6) make the next and the previous
 open document in tab order the current one, as a click on its tab does, and return `{index}`. After the last document
 comes the first, and before the first document comes the last. From the Home screen they go to the first and the last

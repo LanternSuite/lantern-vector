@@ -482,8 +482,8 @@ Fill/Stroke chips and panel shortcuts: the Control bar's and Properties' Fill an
 forward (`paint.toggleActive {fill}`) and open a popover with the Swatches panel (Shift-click: the Color panel's mixer);
 a swatch clicked there runs `paint.setFill` / `paint.setStroke`. The Properties panel has them with nothing selected
 too (they set up the next object), with the Control bar's Stroke link (the Stroke panel as a popover) and weight
-spinner. Panel keys (Brushes F5, Color F6, Layers F7, Color Guide Shift+F3, Graphic Styles Shift+F5, Appearance
-Shift+F6, Align Shift+F7, Transform Shift+F8, Info Cmd+F8, Gradient Cmd+F9, Pathfinder Cmd+Shift+F9, Stroke Cmd+F10,
+spinner. Panel keys (Brushes F5, Color Alt+F6, Layers F7, Color Guide Shift+F3, Graphic Styles Shift+F5, Appearance
+Alt+Shift+F6, Align Shift+F7, Transform Shift+F8, Info Cmd+F8, Gradient Cmd+F9, Pathfinder Cmd+Shift+F9, Stroke Cmd+F10,
 Transparency Cmd+Shift+F10, Attributes Cmd+F11, Symbols Cmd+Shift+F11, Character Cmd+T, Paragraph Cmd+Alt+T, Tabs
 Cmd+Shift+T, OpenType Cmd+Alt+Shift+T; Cmd is Ctrl on Windows and Linux) run `window.panel {panel}`, can be changed in
 Edit › Keyboard Shortcuts (entry `panel:<id>`, every panel) and pressed with `ui.key`; `ui.menu.list` shows them on

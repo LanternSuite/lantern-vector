@@ -1191,6 +1191,46 @@ impl Harness {
     }
 }
 
+/// F6 moves the keyboard focus from the canvas through every panel shown and back to the canvas, and Shift+F6 goes the
+/// other way. Tab on a canvas reached that way hides no panel; after a press on the canvas it does again.
+#[test]
+fn f6_moves_the_focus_through_the_canvas_and_the_panels() {
+    use egui::{Key, Modifiers};
+
+    let mut h = Harness::new();
+    let on_canvas = |h: &Harness| {
+        let win = crate::doc_windows::current(&h.app).expect("a document");
+        lantern::ui::runtime::focus::has(&h.ctx, crate::canvas::canvas_id(win))
+    };
+    let panes = super::panes(&h.app);
+    assert!(panes.iter().any(|p| p == CANVAS) && panes.len() > 2, "{panes:?}");
+    let at = panes.iter().position(|p| p == CANVAS).unwrap();
+    h.press(Key::F6, Modifiers::NONE);
+    assert!(on_canvas(&h), "the first F6 goes to the canvas");
+    let mut focused = 0;
+    for step in 1..panes.len() {
+        h.press(Key::F6, Modifiers::NONE);
+        let want = &panes[(at + step) % panes.len()];
+        assert_eq!(h.app.dock_rt.stepped.as_ref(), Some(want), "step {step} of {panes:?}");
+        focused += usize::from(h.app.dock_rt.focus_now.as_ref() == Some(want));
+    }
+    assert!(focused > 0, "a panel's group holds the focus: {panes:?}");
+    h.press(Key::F6, Modifiers::NONE);
+    assert!(on_canvas(&h), "after the last panel comes the canvas");
+    h.press(Key::F6, Modifiers::SHIFT);
+    assert_eq!(h.app.dock_rt.stepped.as_ref(), Some(&panes[(at + panes.len() - 1) % panes.len()]), "Shift+F6 goes back");
+    h.press(Key::F6, Modifiers::NONE);
+    assert!(on_canvas(&h) && h.app.canvas.by_keys);
+    h.press(Key::Tab, Modifiers::NONE);
+    h.frames(2);
+    assert!(panels_shown(&h.app), "Tab hides no panel while the keyboard is on the canvas");
+    let center = h.canvas().center();
+    h.click(center);
+    h.press(Key::Tab, Modifiers::NONE);
+    h.frames(2);
+    assert!(!panels_shown(&h.app), "after a press on the canvas Tab hides the panels as before");
+}
+
 /// The tabs of a docked group that does not fit them are reached from the keyboard through the strip's More tabs menu:
 /// Tab moves key focus onto the strip, Alt+Down opens the menu with the focus on its first row, the arrow keys move
 /// through its rows, Escape closes it and gives the focus back to the strip, and Enter shows the picked panel, with

@@ -62,11 +62,11 @@ pub(crate) fn ui_command_default(id: &str, sc: &'static str, p: lantern::keymap:
 /// id, shortcut). Every panel can be given one in the editor (entry key `panel:<id>`).
 pub const PANEL_SHORTCUTS: &[(&str, &str)] = &[
     ("brushes", "F5"),
-    ("color", "F6"),
+    ("color", "Alt+F6"),
     ("layers", "F7"),
     ("colorGuide", "Shift+F3"),
     ("graphicStyles", "Shift+F5"),
-    ("appearance", "Shift+F6"),
+    ("appearance", "Alt+Shift+F6"),
     ("align", "Shift+F7"),
     ("transform", "Shift+F8"),
     ("info", "Cmd+F8"),

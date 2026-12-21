@@ -817,6 +817,8 @@ fn run_ui_part6(app: &mut LanternVectorApp, id: &str, p: &Value) -> Option<Resul
         "window.arrange.floatAllInWindows" => crate::doc_windows::float_all(app),
         "window.arrange.consolidateAllWindows" if p.get("index").is_some_and(|i| !i.is_null()) => crate::doc_windows::dock(app, p),
         "window.arrange.consolidateAllWindows" => crate::canvas::consolidate(app),
+        "window.nextPanel" => crate::panel_docking::step_pane(app, true),
+        "window.previousPanel" => crate::panel_docking::step_pane(app, false),
         "window.nextDocument" => crate::chrome::step_document(app, true),
         "window.previousDocument" => crate::chrome::step_document(app, false),
         "tool.select" => match s("tool") {

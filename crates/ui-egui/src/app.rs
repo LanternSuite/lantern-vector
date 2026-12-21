@@ -175,6 +175,7 @@ impl LanternVectorApp {
                 escaped_press: false,
                 pressed_at: None,
                 keys_at: None,
+                by_keys: false,
                 host_caps_lock: None,
                 committed_preview: false,
                 panes: Default::default(),
@@ -538,6 +539,8 @@ impl LanternVectorApp {
         if self.os_access.high_contrast {
             root = root.contrast(ContrastChoice::High);
         }
+        // Someone who reached the canvas with the keyboard goes on with it: Tab moves the focus, and hides no panel.
+        root.tab_toggles_chrome &= !self.canvas.by_keys;
         FrameInput::new(root).commands(menus::model::command_input(self)).host(self.host.clone())
     }
 

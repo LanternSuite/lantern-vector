@@ -59,6 +59,12 @@ pub(crate) struct Runtime {
     space: Option<FloatSpace<String>>,
     /// A panel a command showed: its floating window comes forward on the next frame.
     raise: Option<String>,
+    /// The panel whose group takes the keyboard focus on the next frame ([`step_pane`]).
+    focus: Option<String>,
+    /// The panel of the group that held the keyboard focus last pass, if one did.
+    focus_now: Option<String>,
+    /// Where [`step_pane`] moved the focus last: [`CANVAS`] or a panel. `None` once the canvas was pressed.
+    pub(crate) stepped: Option<String>,
     /// The panel the user last clicked or pressed in (a tab, a panel body, a drop).
     focused: Option<String>,
     /// Where each dock column was placed last pass, named by a panel of its first group.
@@ -1410,6 +1416,7 @@ pub(crate) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui, keeps_tools: b
         HidePanels::None
     };
     let hand_over = app.dock_rt.hand_over.take();
+    let focus = app.dock_rt.focus.take();
     let output = {
         let mut panels = Panels { app: &mut *app };
         let mut area = DockArea::new(
@@ -1429,6 +1436,9 @@ pub(crate) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui, keeps_tools: b
         .flyout(Bind::bound(&mut flyout));
         if let Some((panel, grab)) = hand_over {
             area = area.continue_move((panel, grab));
+        }
+        if let Some(panel) = focus {
+            area = area.focus(panel);
         }
         if auto_collapse { area.auto_collapse().show(ui) } else { area.show(ui) }
     };
@@ -1469,12 +1479,62 @@ pub(crate) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui, keeps_tools: b
     if output.float_space.is_some() {
         app.dock_rt.space = output.float_space;
     }
+    app.dock_rt.focus_now = output.focused.clone();
     if let Some(panel) = output.focused {
         app.dock_rt.focused = Some(panel);
     }
     app.dock_rt.columns = output.columns;
     app.dock_rt.windows = output.windows;
     settle(app);
+}
+
+/// The canvas, while a document shows, and the panels the user sees, in the order of the layout: where [`step_pane`]
+/// goes. A group counts once, by the panel it shows.
+fn panes(app: &LanternVectorApp) -> Vec<String> {
+    let layout = layout_of(&app.ui);
+    let has_canvas = app.session.active().is_some() && !crate::menus::home_showing(app);
+    let shown = |panel: &str| {
+        if panel == CANVAS { has_canvas } else { visible(app, panel) && !layout.opens_in_flyout(&panel.to_owned()) }
+    };
+    layout.panels().into_iter().filter(|panel| shown(panel.as_str())).cloned().collect()
+}
+
+/// `window.nextPanel` (`forward`) and `window.previousPanel`: moves the keyboard focus through the canvas and the panels
+/// shown, round and round. With the focus on neither, it goes to the canvas. Returns `{panel}`.
+pub(crate) fn step_pane(app: &mut LanternVectorApp, forward: bool) -> Result<Value, String> {
+    use lantern::ui::runtime::focus::{FocusTarget, has, request};
+    let ctx = app.ui_ctx.clone().ok_or("no window")?;
+    let panes = panes(app);
+    let canvas = crate::doc_windows::current(app).map(crate::canvas::canvas_id);
+    // A group that takes no focus of its own (a tool rail) still counts as reached, with the focus left on the canvas.
+    let stepped = app.dock_rt.stepped.clone();
+    let now = if canvas.is_some_and(|id| has(&ctx, id)) && stepped.as_deref().is_none_or(|panel| panel == CANVAS) {
+        Some(CANVAS.to_owned())
+    } else {
+        app.dock_rt.focus_now.clone().or(stepped)
+    };
+    let first = panes.iter().position(|panel| panel == CANVAS).unwrap_or(0);
+    let n = panes.len();
+    let next = match now.and_then(|now| panes.iter().position(|panel| *panel == now)) {
+        Some(at) if forward => (at + 1) % n,
+        Some(at) => (at + n - 1) % n,
+        None => first,
+    };
+    let Some(panel) = panes.get(next).cloned() else { return Err("no panel shows".into()) };
+    app.dock_rt.stepped = Some(panel.clone());
+    match canvas {
+        Some(id) if panel == CANVAS => {
+            app.canvas.by_keys = true;
+            app.dock_rt.focus = None;
+            request(&ctx, FocusTarget::Id(id));
+        }
+        _ => {
+            app.canvas.by_keys = false;
+            app.dock_rt.focus = Some(panel.clone());
+        }
+    }
+    ctx.request_repaint();
+    Ok(json!({ "panel": panel }))
 }
 
 /// Is a modal window open in this pass: a modal dialog, Preferences, Keyboard Shortcuts or a file

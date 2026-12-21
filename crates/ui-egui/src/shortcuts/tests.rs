@@ -266,10 +266,10 @@ fn named_panel_default_chords_toggle_their_panels() {
     let (shift, c) = (Modifiers::SHIFT, cmd());
     for (panel, key, mods) in [
         ("brushes", Key::F5, Modifiers::NONE),
-        ("color", Key::F6, Modifiers::NONE),
+        ("color", Key::F6, Modifiers::ALT),
         ("layers", Key::F7, Modifiers::NONE),
         ("graphicStyles", Key::F5, shift),
-        ("appearance", Key::F6, shift),
+        ("appearance", Key::F6, Modifiers::ALT | shift),
         ("align", Key::F7, shift),
         ("transform", Key::F8, shift),
         ("info", Key::F8, c),

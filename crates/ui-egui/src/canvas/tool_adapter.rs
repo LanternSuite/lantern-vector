@@ -706,6 +706,8 @@ pub(crate) fn run(app: &mut LanternVectorApp, ui: &mut Ui, pass: &ToolPass) -> T
         ui.input(|i| i.events.iter().filter_map(|e| if let egui::Event::PointerButton { pos, .. } = e { Some(*pos) } else { None }).collect());
     if !presses.is_empty() && presses.iter().all(|&at| over(Some(at)) && ui.ctx().layer_id_at(at) == Some(ui.layer_id())) {
         app.canvas.pressed_at = Some(ui.input(|i| i.time));
+        app.canvas.by_keys = false;
+        app.dock_rt.stepped = None;
     }
     if ui.ctx().memory(|m| m.focused()).is_none_or(|id| id == pass.id) {
         app.canvas.keys_at = Some(ui.input(|i| i.time));

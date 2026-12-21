@@ -139,6 +139,9 @@ pub struct CanvasCache {
     /// The input time of the last pass in which the canvas or nothing had the focus, so that the canvas or the app's
     /// shortcuts took its keys: the menus' state key leaves those keys out (`menus::model::last_press`).
     pub keys_at: Option<f64>,
+    /// The keyboard moved the focus onto the canvas ([`crate::panel_docking::step_pane`]) and nothing pressed it since:
+    /// Tab then goes on through the art instead of hiding the panels.
+    pub by_keys: bool,
     /// The host's Caps Lock state at the last canvas pass, which `LanternVectorApp::follow_caps_lock` compares with the
     /// next reading; `None` before the first pass.
     pub host_caps_lock: Option<bool>,

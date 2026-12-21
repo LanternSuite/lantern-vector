@@ -985,6 +985,18 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "{index?, view?} show one document at a time again, under its tab, after Tile, Float in Window, Float All in Windows or Cascade; returns {tiled: false, floating: []}; with `index`, only document `index` (its view `view`, else its current view) goes back under its tab and becomes the current one, the other windows and Tile staying as they are, as when a document window is dragged by its title bar (an OS window by the tab at its top) onto the tab strip; returns {tiled, floating} (document indices)",
     ),
     (
+        "window.nextPanel",
+        "Next Panel",
+        "F6",
+        "{} move the keyboard focus from the canvas to the first shown panel, from a panel to the shown panel after it, and from the last one back to the canvas; returns {panel}, `canvas` for the canvas",
+    ),
+    (
+        "window.previousPanel",
+        "Previous Panel",
+        "Shift+F6",
+        "{} move the keyboard focus as window.nextPanel does, the other way round; returns {panel}, `canvas` for the canvas",
+    ),
+    (
         "window.nextDocument",
         "Next Document",
         "Cmd+F6",
