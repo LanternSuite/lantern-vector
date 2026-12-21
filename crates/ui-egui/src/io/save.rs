@@ -30,6 +30,13 @@ pub(crate) type Done = Box<dyn FnOnce(&mut LanternVectorApp, Result<Value, Strin
 #[cfg(not(target_arch = "wasm32"))]
 type QueuedSave = Box<dyn FnOnce(&mut LanternVectorApp)>;
 
+/// Where the control request that asked for a queued save gets the save's final result, once the app holds the
+/// request's reply for it ([`LanternVectorApp::run_control`]); empty for a caller that takes the queued reply.
+pub(crate) type Caller = std::rc::Rc<std::cell::RefCell<Option<std::sync::mpsc::Sender<Value>>>>;
+
+/// The `pending` value of a save that waits for the job its document runs.
+pub(crate) const QUEUED: &str = "saveInProgress";
+
 /// What [`pump`] needs to go on with a document's save once its flow answers.
 #[cfg(not(target_arch = "wasm32"))]
 struct SaveDone {
@@ -92,6 +99,8 @@ pub(crate) struct Saves {
     pub(crate) written_beside: HashMap<u64, Vec<String>>,
     /// The files the OK of the replace question allows the save it runs again to replace.
     pub(crate) replace_files_ok: Vec<String>,
+    /// The caller of the last save automation asked for that was queued, until the request's reply is held for it.
+    pub(crate) caller: Option<Caller>,
     #[cfg(not(target_arch = "wasm32"))]
     done: HashMap<u64, SaveDone>,
     #[cfg(not(target_arch = "wasm32"))]
@@ -118,6 +127,7 @@ impl Saves {
             waker,
             written_beside: HashMap::new(),
             replace_files_ok: Vec::new(),
+            caller: None,
             #[cfg(not(target_arch = "wasm32"))]
             done: HashMap::new(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -165,8 +175,8 @@ pub(crate) fn checks_pending(app: &LanternVectorApp) -> bool {
 
 /// Whether document `uid`'s save has to wait: the document shows a dialog's preview or a drag not
 /// yet committed, which the save would write (typing in progress is saved, as by any Save), or
-/// writing it activates its document, which would put it under an open dialog or file picker of
-/// another document, cancel a drag in progress in the active one, or fail while a script runs.
+/// writing it puts its document in front ([`in_document`]), under an open dialog or file picker of
+/// another document, a drag or a tool's edit in progress in the active one, or a running script.
 #[cfg(not(target_arch = "wasm32"))]
 fn held(app: &LanternVectorApp, uid: u64) -> bool {
     if app.session.documents().iter().any(|d| d.uid == uid && d.interaction.as_ref().is_some_and(|it| it.label != "Typing")) {
@@ -177,8 +187,34 @@ fn held(app: &LanternVectorApp, uid: u64) -> bool {
         && (app.any_dialog_open()
             || app.file_dialog_open()
             || active.is_some_and(|d| d.interaction.is_some())
+            || app.session.tool_editing()
             || app.canvas.grab.is_some()
             || app.session.script_running())
+}
+
+/// Runs `f`, which saves document `uid`, with that document in front, and puts the document shown before back without
+/// switching the tabs. A question or a dialog `f` leaves open is about document `uid`: its tab is shown then.
+fn in_document(
+    app: &mut LanternVectorApp,
+    uid: u64,
+    f: impl FnOnce(&mut LanternVectorApp) -> Result<Value, String>,
+) -> Result<Value, String> {
+    let position = |app: &LanternVectorApp, uid: u64| app.session.documents().iter().position(|d| d.uid == uid);
+    let index = position(app, uid).ok_or(file_asks::closed())?;
+    let shown = app.session.active().map(|d| d.uid);
+    if shown == Some(uid) {
+        return f(app);
+    }
+    app.session.lend_front(index);
+    let r = f(app);
+    if let Some(back) = shown.and_then(|shown| position(app, shown)) {
+        app.session.lend_front(back);
+    }
+    let asks = r.as_ref().is_ok_and(|v| v["pending"].as_str().is_some_and(|p| ![QUEUED, "checkingFile"].contains(&p)));
+    if asks && let Some(index) = position(app, uid) {
+        app.run("document.activate", json!({ "index": index }))?;
+    }
+    r
 }
 
 /// Whether document `uid`'s save waits for the comparison of its file.
@@ -461,10 +497,12 @@ fn proceed(app: &mut LanternVectorApp, step: SaveStep<u64>) -> Result<Value, Str
 /// made into the file the picked type names, asking before it replaces a file the panel did not
 /// ask about.
 fn write_step(app: &mut LanternVectorApp, uid: u64, path: &str, target: SaveTarget, file_type: Option<usize>) -> Result<Value, String> {
-    let index = app.session.documents().iter().position(|d| d.uid == uid).ok_or(file_asks::closed())?;
-    if app.session.active_index() != Some(index) {
-        app.run("document.activate", json!({ "index": index }))?;
-    }
+    in_document(app, uid, |app| write_front(app, uid, path, target, file_type))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// [`write_step`] for document `uid`, which is in front.
+fn write_front(app: &mut LanternVectorApp, uid: u64, path: &str, target: SaveTarget, file_type: Option<usize>) -> Result<Value, String> {
     let (mode, params, ask, suggested, retrying, retry, picked_ext) = {
         let done = app.saves.done.get_mut(&uid).ok_or(file_asks::closed())?;
         // `None` without a picked type: the typed or suggested extension decides (macOS has no type menu).
@@ -1420,6 +1458,9 @@ fn last_document_job(app: &LanternVectorApp, uid: u64) -> Option<u64> {
     app.background.jobs.iter().rfind(|job| job.doc == Some(uid)).map(background::Job::id)
 }
 
+/// Runs `save` once `job`, the work document `uid` runs now, has ended and nothing holds the save ([`held`]). The
+/// document's tab is not shown for it ([`in_document`]), and a control request that asked for it is answered with its
+/// final result ([`Caller`]).
 fn queue_save(
     app: &mut LanternVectorApp,
     uid: u64,
@@ -1428,19 +1469,15 @@ fn queue_save(
 ) -> Value {
     let scope = ScopeHandle::capture();
     let automated = app.automation_asked();
+    let caller = Caller::default();
+    app.saves.caller = automated.then(|| caller.clone());
     let resume = move |app: &mut LanternVectorApp| {
-        let Some(index) = app.session.documents().iter().position(|doc| doc.uid == uid) else { return };
-        let result = scope.run(|| {
-            file_asks::as_automated(app, automated, |app| {
-                if app.session.active_index() != Some(index) {
-                    app.run("document.activate", json!({ "index": index }))?;
-                }
-                save(app)
-            })
-        });
-        if let Err(error) = result {
-            app.status(error);
+        app.saves.caller = None;
+        let result = scope.run(|| file_asks::as_automated(app, automated, |app| in_document(app, uid, save)));
+        if let Err(error) = &result {
+            app.status(error.clone());
         }
+        answer_caller(app, uid, &caller, result);
     };
     background::after(app, job, move |app, _| {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1451,7 +1488,34 @@ fn queue_save(
         }
         resume(app);
     });
-    json!({ "pending": "saveInProgress" })
+    json!({ "pending": QUEUED })
+}
+
+/// Answers the control request that waits for a queued save of document `uid`, which ran with `result`: at once, or once
+/// the file it writes in the background is written. When the save was queued again, the request waits on.
+fn answer_caller(app: &mut LanternVectorApp, uid: u64, caller: &Caller, result: Result<Value, String>) {
+    let Some(reply) = caller.borrow_mut().take() else { return };
+    match &result {
+        Ok(v) if v["pending"] == QUEUED => {
+            if let Some(next) = app.saves.caller.take() {
+                *next.borrow_mut() = Some(reply);
+            }
+        }
+        Ok(v) if v["background"] == true => match last_document_job(app, uid) {
+            Some(job) => background::after(app, job, move |app, written| send_result(app, &reply, written)),
+            None => send_result(app, &reply, &result),
+        },
+        _ => send_result(app, &reply, &result),
+    }
+}
+
+/// Sends a save's `result` to `reply`, which the next frame passes on ([`LanternVectorApp::poll_held`]).
+fn send_result(app: &LanternVectorApp, reply: &std::sync::mpsc::Sender<Value>, result: &Result<Value, String>) {
+    // The client may have gone away: nobody to tell.
+    let _ = reply.send(lantern::automation::control::result_reply(result.clone()));
+    if let Some(ctx) = &app.ui_ctx {
+        ctx.request_repaint();
+    }
 }
 
 /// Write a planned save through the services and report it in the status bar.
@@ -1474,8 +1538,15 @@ fn write_plan(
         && let Some(job) = last_document_job(app, uid)
     {
         return Ok(queue_save(app, uid, job, move |app| {
-            let updated = fileio::save_plan(&app.session, plan.mode, &again.1).map_err(|e| e.to_string())?;
-            write_plan(app, updated, again, retry)
+            let now = fileio::save_plan(&app.session, plan.mode, &again.1).map_err(|e| e.to_string())?;
+            // The save to a path the user or a client gave keeps the plan it was confirmed with: the options as they
+            // were picked, not the ones the save it waited for left. A Save goes to the document's file as it is now.
+            let confirmed = if plan.path_given {
+                SavePlan { lossy_source: plan.lossy_source.and(now.lossy_source), ..plan }
+            } else {
+                now
+            };
+            write_plan(app, confirmed, again, retry)
         }));
     }
     let refused = plan.path.clone().unwrap_or_else(|| plan.name.clone());

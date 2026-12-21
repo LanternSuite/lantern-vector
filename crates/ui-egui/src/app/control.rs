@@ -46,7 +46,7 @@ impl LanternVectorApp {
         self.finish_captures(finished);
         let settle = settle_ms(ctx.global_style().animation_time);
         let mut handled = 0usize;
-        while let Some(req) = self.deferred_control.take().or_else(|| self.channel.as_mut().and_then(ControlChannel::next_request)) {
+        while let Some(mut req) = self.deferred_control.take().or_else(|| self.channel.as_mut().and_then(ControlChannel::next_request)) {
             // A request held past its deadline is answered as one still queued then.
             if req.deadline.is_some_and(|deadline| self.instant() >= deadline) {
                 let _ = req.reply.send(json!({"ok": false, "error": lantern::automation::control::expired_error()}));
@@ -70,6 +70,7 @@ impl LanternVectorApp {
             }
             let roots = self.automation_roots.clone();
             self.ui.answering_control = true;
+            self.saves.caller = None;
             // Guarded per request: a panic must not stop the requests behind it.
             let answer = file_access::confine(roots.as_ref(), || lantern_vector_engine::guard::catch_panic(|| control::handle(self, ctx, &req)));
             self.ui.answering_control = false;
@@ -81,6 +82,14 @@ impl LanternVectorApp {
                     control::err(format!("internal error: {msg} (please report this bug)"))
                 }
             };
+            // A save queued behind another one is answered with its own end, not with its place in the queue.
+            if let Some(caller) = self.saves.caller.take()
+                && matches!(&reply, lantern::automation::Reply::Done(reply) if reply["result"]["pending"] == crate::io::save::QUEUED)
+            {
+                self.held_saves.push(control::HeldConfirm::hold(&mut req, None, control::Hiding::default()));
+                *caller.borrow_mut() = Some(req.reply.clone());
+                continue;
+            }
             let document = self.document_identity();
             let now = self.instant();
             self.settle_control(req, reply, document, settle, now);
@@ -156,16 +165,22 @@ impl LanternVectorApp {
         {
             dialogs.with(|host| channel.poll_held(host));
         }
-        if self.held_confirms.is_empty() {
+        if self.held_confirms.is_empty() && self.held_saves.is_empty() {
             return;
         }
         // What a reply hides is read once, and only when an answer has come under a read root.
         let hiding = std::cell::OnceCell::new();
         let roots = self.automation_roots.clone();
         let mut held = std::mem::take(&mut self.held_confirms);
+        let mut saves = std::mem::take(&mut self.held_saves);
         let app = &*self;
-        file_access::confine(roots.as_ref(), || held.retain(|confirm| confirm.forward(|| hiding.get_or_init(|| control::deferred_hiding(app)))));
+        file_access::confine(roots.as_ref(), || {
+            for held in [&mut held, &mut saves] {
+                held.retain(|confirm| confirm.forward(|| hiding.get_or_init(|| control::deferred_hiding(app))));
+            }
+        });
         self.held_confirms = held;
+        self.held_saves = saves;
     }
 
     /// Answers the `ui.pointer` replies held on the tool's edit ([`control::PointerWait`]). The canvas

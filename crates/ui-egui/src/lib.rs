@@ -194,6 +194,8 @@ pub struct LanternVectorApp {
     pub(crate) held_before: control::Hiding,
     /// The confirms whose replies wait for the app's answer to a dialog's held OK.
     pub(crate) held_confirms: Vec<control::HeldConfirm>,
+    /// The control requests whose replies wait for the end of the save they queued ([`io::save::Caller`]).
+    pub(crate) held_saves: Vec<control::HeldConfirm>,
     /// Where a control-channel Rotate View drag began, kept between its requests.
     pub(crate) control_rotate_press: Option<control::RotateViewPress>,
     /// The `ui.pointer` replies that wait for the edit their gesture started on another thread.

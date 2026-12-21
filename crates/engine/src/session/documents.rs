@@ -317,6 +317,22 @@ impl Session {
         }
     }
 
+    /// Puts the document in tab `index` in front for work the user does not see, such as writing a queued save: its
+    /// fonts and color profiles are the ones in use, and unlike [`Session::set_active`] the tool in use is left alone and
+    /// the document does not become the one used last. The caller puts the document shown before back in front the same
+    /// way, before the next frame. False when there is no such tab.
+    pub fn lend_front(&mut self, index: usize) -> bool {
+        if index >= self.docs.len() {
+            return false;
+        }
+        if self.active != Some(index) {
+            self.active = Some(index);
+            self.sync_front_composite_fonts();
+            self.sync_front_profiles();
+        }
+        true
+    }
+
     /// Make the profiles the document in front is assigned the ones colors are drawn and converted
     /// through, in place of the working spaces (with no document open, or none assigned: the working
     /// spaces), after a switch, an open, a close, a revert or a restored document brought another

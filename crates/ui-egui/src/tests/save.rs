@@ -65,6 +65,107 @@ fn a_save_waits_for_its_document_job_without_blocking_the_caller() {
     let _ = std::fs::remove_dir_all(folder);
 }
 
+/// Work on document `uid` that ends when the returned sender sends, as another save of it would run.
+fn busy(app: &mut LanternVectorApp, uid: u64) -> std::sync::mpsc::Sender<()> {
+    let (release, wait) = std::sync::mpsc::channel::<()>();
+    let work = move |_: crate::background::Writer| {
+        let _ = wait.recv_timeout(crate::testing::WAIT_TIMEOUT);
+        Ok(serde_json::Value::Null)
+    };
+    crate::background::run(app, true, String::new(), Some(uid), work, |_, result| result).unwrap();
+    release
+}
+
+/// An app writing on worker threads, with a drawing of a rectangle; its uid is the second value.
+fn threaded_app() -> (LanternVectorApp, u64) {
+    let mut app = app();
+    crate::tests_background::threaded(&mut app);
+    app.services.write_shared = Some(std::sync::Arc::new(|p: &str, b: &[u8]| std::fs::write(p, b).map_err(|e| e.to_string())));
+    app.run("file.new", json!({"width": 200, "height": 100})).unwrap();
+    rect(&mut app);
+    let uid = app.session.doc().unwrap().uid;
+    (app, uid)
+}
+
+/// A queued save that a dialog over another document holds is written with the options it was asked with once the
+/// dialog closes, and the other document's tab stays the one shown.
+#[test]
+fn a_queued_save_held_by_a_dialog_keeps_its_options_and_the_shown_tab() {
+    let folder = dir("save-queued-held");
+    let path = folder.join("held.lvector");
+    let (mut app, uid) = threaded_app();
+    let release = busy(&mut app, uid);
+    let queued = app.run("file.save", json!({"path": path, "pdfCompatible": false})).unwrap();
+    app.run("file.new", json!({"width": 100, "height": 100})).unwrap();
+    let prompt = lantern::ui::dialog::StandardPrompt::changed_on_disk("other");
+    app.dialogs().unwrap().with(|h| h.open(prompt));
+    release.send(()).unwrap();
+    crate::background::wait_all(&mut app);
+    let held = !path.exists() && io::save::checking(&app, uid);
+    answer_top(&mut app, false);
+    io::save::pump(&mut app, &egui::Context::default());
+    crate::background::wait_all(&mut app);
+    let written = path.is_file();
+    let _ = std::fs::remove_dir_all(folder);
+    assert_eq!(queued["pending"], "saveInProgress");
+    assert!(held, "the save waits while the dialog is open");
+    assert!(written, "the save is written once the dialog closes");
+    let saved = app.session.documents().iter().find(|d| d.uid == uid).unwrap();
+    assert!(!saved.is_dirty(), "the document counts as saved");
+    assert_eq!(saved.save_options.get("pdfCompatible"), Some(&json!(false)), "with the options the save was asked with");
+    assert_eq!(app.session.active_index(), Some(1), "the other document's tab stays shown");
+}
+
+/// Close with Save waits for a save that is queued behind other work, then closes the document once it is written.
+#[test]
+fn close_waits_for_a_queued_save() {
+    let folder = dir("save-queued-close");
+    let path = folder.join("closing.lvector");
+    let (mut app, uid) = threaded_app();
+    let release = busy(&mut app, uid);
+    app.run("file.save", json!({"path": path})).unwrap();
+    crate::unsaved::saving_for_test(&mut app, uid);
+    let ctx = egui::Context::default();
+    crate::unsaved::pump(&mut app, &ctx);
+    let waiting = app.closing.is_some() && app.session.documents().len() == 1;
+    release.send(()).unwrap();
+    crate::background::wait_all(&mut app);
+    crate::unsaved::pump(&mut app, &ctx);
+    let written = path.is_file();
+    let _ = std::fs::remove_dir_all(folder);
+    assert!(waiting, "the document stays open while its save is queued");
+    assert!(written, "the queued save is written");
+    assert!(app.session.documents().is_empty(), "the document closes once it is saved");
+}
+
+/// A control client whose save is queued gets the save's own result, once its file is written.
+#[test]
+fn a_queued_save_answers_its_control_client_with_the_final_result() {
+    let folder = dir("save-queued-control");
+    let path = folder.join("asked.lvector");
+    let (app, uid) = threaded_app();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let mut app = app.with_control(rx);
+    let release = busy(&mut app, uid);
+    let ctx = app.ui_ctx.clone().unwrap();
+    let (req, reply) = lantern::automation::ControlRequest::new("app.save", json!({"path": path}));
+    tx.send(req).unwrap();
+    app.run_control(&ctx);
+    let early = reply.try_recv();
+    release.send(()).unwrap();
+    crate::background::wait_all(&mut app);
+    app.run_control(&ctx);
+    let answer = reply.try_recv();
+    let written = path.is_file();
+    let _ = std::fs::remove_dir_all(folder);
+    assert!(early.is_err(), "no reply while the save is queued: {early:?}");
+    let answer = answer.expect("a reply once the save has ended");
+    assert_eq!(answer["ok"], true, "{answer}");
+    assert_eq!(answer["result"]["path"], json!(path), "{answer}");
+    assert!(answer["result"].get("pending").is_none() && answer["result"].get("background").is_none(), "the final result: {answer}");
+    assert!(written, "the file is written before the reply");
+}
+
 /// Press OK (or Cancel) on the dialog or question open on top.
 fn answer_top(app: &mut LanternVectorApp, ok: bool) {
     let id = open_dialogs(app).pop().map(|d| d.id).expect("a dialog is open");

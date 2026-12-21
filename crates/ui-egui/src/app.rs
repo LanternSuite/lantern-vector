@@ -221,6 +221,7 @@ impl LanternVectorApp {
             held_set: None,
             held_before: crate::control::Hiding::default(),
             held_confirms: Vec::new(),
+            held_saves: Vec::new(),
             control_rotate_press: None,
             pointer_waits: Vec::new(),
             context: 0,
