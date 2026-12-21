@@ -28,6 +28,7 @@ pub(crate) mod bar_place;
 mod context_menu;
 mod contour_bar;
 mod cursor;
+mod describe;
 mod drops;
 mod fill;
 mod grid;
@@ -325,6 +326,7 @@ pub(crate) fn show_document(app: &mut LanternVectorApp, ui: &mut Ui, win: Win, k
     if kind == BodyKind::Pane || presenting {
         return pressed;
     }
+    describe::show(app, ui.ctx(), output.response.id, &view_now);
     if let Some(space) = output.space.as_ref() {
         context_menu::show(app, ui, space, &output.response, request);
     }

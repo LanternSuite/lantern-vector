@@ -1276,6 +1276,39 @@ fn the_keyboard_selects_and_moves_objects_and_anchors() {
     assert!(at(&h, 0) == before.0 && at(&h, 1).y > before.1.y, "the arrow moves that anchor alone: {before:?}");
 }
 
+/// A screen reader finds the art on the canvas: a group for the layer, and in it a named node for each object, which says
+/// whether the object is selected and where it is.
+#[test]
+fn the_art_on_the_canvas_is_described_to_screen_readers() {
+    use egui::accesskit::Role;
+
+    let mut h = Harness::new();
+    let mut made = |command: &str| {
+        let made = h.app.run(command, json!({"x": 10, "y": 10, "width": 50, "height": 30})).unwrap();
+        lantern_vector_doc::NodeId(made["id"].as_u64().unwrap())
+    };
+    let ids = [made("shape.rectangle"), made("shape.ellipse")];
+    h.app.run("select.set", json!({"ids": [ids[1].0]})).unwrap();
+    h.frames(2);
+    let doc = &h.app.session.active().unwrap().doc;
+    let objects: Vec<_> = h.nodes.iter().map(|(_, n)| n).filter(|n| n.role() == Role::GraphicsObject).collect();
+    for (id, selected) in ids.into_iter().zip([false, true]) {
+        let name = doc.node(id).unwrap().display_name();
+        let name = name.trim_start_matches('<').trim_end_matches('>');
+        let node = objects.iter().find(|n| n.label() == Some(name)).unwrap_or_else(|| panic!("no node named {name}: {objects:?}"));
+        assert_eq!(node.is_selected(), Some(selected), "{name}");
+        let at = node.bounds().expect("where the object is");
+        let canvas = h.canvas();
+        assert!(at.x1 > at.x0 && canvas.contains(pos2(at.x0 as f32, at.y0 as f32)), "{name}: {at:?} in {canvas:?}");
+    }
+    assert_eq!(objects.len(), ids.len(), "nothing else is art: {objects:?}");
+    let layer = doc.layers[0].display_name();
+    let inside = |n: &egui::accesskit::Node| {
+        n.children().iter().any(|child| h.nodes.iter().any(|(id, n)| id == child && n.role() == Role::GraphicsObject))
+    };
+    assert!(h.nodes.iter().any(|(_, n)| n.role() == Role::Group && n.label() == Some(layer.as_str()) && inside(n)), "the layer holds them");
+}
+
 /// The tabs of a docked group that does not fit them are reached from the keyboard through the strip's More tabs menu:
 /// Tab moves key focus onto the strip, Alt+Down opens the menu with the focus on its first row, the arrow keys move
 /// through its rows, Escape closes it and gives the focus back to the strip, and Enter shows the picked panel, with
