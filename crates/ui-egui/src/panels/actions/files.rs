@@ -619,7 +619,7 @@ fn read_file(
     }
     let exts = [ACTIONS_EXTS, lantern_vector_engine::cmd::actionset::EXTS].concat();
     let request = PickRequest::open("actions").filter("Action sets", &exts);
-    Ok(file_asks::ask(app, request, Owner::Free, move |app, picked| {
+    Ok(file_asks::ask_to_read(app, request, Owner::Free, MAX_SET_FILE + 1, move |app, picked| {
         let read = match picked {
             Picked::Contents(files) => {
                 let (name, bytes) = files.into_iter().next().ok_or("cancelled")?;

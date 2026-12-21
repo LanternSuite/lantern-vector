@@ -484,10 +484,11 @@ pub(crate) fn pump(app: &mut LanternVectorApp, _ctx: &egui::Context) {
                 let request = PickRequest::open("document").filter("Text", &["txt", "tsv", "csv"]);
                 let owner = import_owner.clone();
                 let current = import_owner.clone();
-                file_asks::ask_while(
+                file_asks::ask_to_read_while(
                     app,
                     request,
                     Owner::Document,
+                    MAX_IMPORT_BYTES + 1,
                     move |app| {
                         app.dialogs().is_some_and(|dialogs| {
                             dialogs.with(|host| host.get::<GraphDataDialog>().is_some_and(|d| Arc::ptr_eq(&d.import_owner, &current)))

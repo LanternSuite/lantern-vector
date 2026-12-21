@@ -5,6 +5,7 @@
 // PLAN: this crate needs `lantern-host` and `lantern-dialogs` in its Cargo.toml (hub-w1 owns the manifest).
 
 use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 #[cfg(not(target_arch = "wasm32"))]
 use lantern::dialogs::ui::UnavailableWords;
@@ -50,7 +51,17 @@ struct Waiting {
     /// Automation asked ([`LanternVectorApp::automation_asked`]): the continuation runs as its.
     automated: bool,
     current: Option<PickGuard>,
+    /// The caller takes the picked file's bytes, at most this many ([`ask_to_read`]).
+    read: Option<usize>,
     then: Then,
+}
+
+/// A picked file being read off the UI thread for the ask `waiting`.
+struct Reading {
+    waiting: Waiting,
+    /// Its path, handed on as the name of its contents.
+    path: String,
+    done: Receiver<Result<Vec<u8>, String>>,
 }
 
 /// A replace question on the dialog host, and what proceeding runs.
@@ -67,6 +78,7 @@ struct Replacing {
 #[derive(Default)]
 pub(crate) struct FileAsks {
     waiting: Vec<Waiting>,
+    reading: Vec<Reading>,
     replacing: Vec<Replacing>,
     /// Numbers the replace questions so each is its own dialog.
     next_question: u64,
@@ -142,6 +154,81 @@ pub(crate) fn ask_while(
     start(app, owner, |files| files.pick(request), false, Some(Box::new(current)), then)
 }
 
+/// Like [`ask`] for a caller that takes the file's bytes, at most `limit` of them: where the app has threads, a picked path
+/// is read off the UI thread first and `then` gets its contents under the path as the name ([`Picked::Contents`]), as a
+/// browser answers. Elsewhere `then` gets the path and reads it. A longer file comes cut at `limit`, so pass one byte
+/// past the caller's own limit.
+pub(crate) fn ask_to_read(
+    app: &mut LanternVectorApp,
+    request: PickRequest,
+    owner: Owner,
+    limit: usize,
+    then: impl FnOnce(&mut LanternVectorApp, Picked) -> Result<Value, String> + 'static,
+) -> Value {
+    ask_to_read_while(app, request, owner, limit, |_| true, then)
+}
+
+/// [`ask_to_read`] with the check of [`ask_while`], made once the file has been read.
+pub(crate) fn ask_to_read_while(
+    app: &mut LanternVectorApp,
+    request: PickRequest,
+    owner: Owner,
+    limit: usize,
+    current: impl FnOnce(&LanternVectorApp) -> bool + 'static,
+    then: impl FnOnce(&mut LanternVectorApp, Picked) -> Result<Value, String> + 'static,
+) -> Value {
+    let filed = app.file_asks.waiting.len();
+    let answer = ask_while(app, request, owner, current, then);
+    if let Some(w) = app.file_asks.waiting.get_mut(filed) {
+        w.read = Some(limit);
+    }
+    answer
+}
+
+/// Starts reading the file `picked` names off the UI thread when the ask `w` takes its bytes and the app can; gives both
+/// back when `then` gets the answer as it is.
+fn read_first(app: &mut LanternVectorApp, w: Waiting, picked: Picked) -> Option<(Waiting, Picked)> {
+    let path = match &picked {
+        Picked::Paths(paths) => paths.first().map(|path| path.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    // A `.kys` shortcut set is read by its own reader, from its path.
+    let path = path.filter(|path| !crate::dialogs::shortcut_import::is_kys(path));
+    let reader = app.services.read_shared.clone().filter(|_| crate::opening::available());
+    let (Some(limit), Some(path), Some(read)) = (w.read, path, reader) else { return Some((w, picked)) };
+    let (tx, done) = channel();
+    let (name, scope, ctx) = (path.clone(), w.scope.clone(), app.ui_ctx.clone());
+    app.jobs().spawn(
+        "lantern-vector-picked-file",
+        Box::new(move || {
+            let bytes = scope.run(|| lantern_vector_engine::guard::catch_panic(|| read_at_most(&name, limit, &read)));
+            // The app may have quit meanwhile: nothing to hand it to.
+            let _ = tx.send(bytes.unwrap_or_else(|e| Err(format!("internal error: {e} (please report this bug)"))));
+            if let Some(ctx) = ctx {
+                ctx.request_repaint();
+            }
+        }),
+    );
+    app.file_asks.reading.push(Reading { waiting: w, path, done });
+    None
+}
+
+/// The file at `path`, cut at `limit` bytes: one within the limit through the host's reader, a longer one only its start.
+fn read_at_most(path: &str, limit: usize, read: &crate::services::SharedReadFn) -> Result<Vec<u8>, String> {
+    use std::io::Read as _;
+    lantern_vector_engine::file_access::check_read(path)?;
+    if std::fs::metadata(path).is_ok_and(|m| m.len() > limit as u64) {
+        let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+        let mut bytes = Vec::new();
+        file.take(limit as u64).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+        return Ok(bytes);
+    }
+    read(path).map(|mut bytes| {
+        bytes.truncate(limit);
+        bytes
+    })
+}
+
 /// Save `bytes` as the file service saves them (`Files::save`: the desktop asks where with `request` and
 /// writes the file, the browser opens its save picker or downloads them) and run `then` with the answer.
 /// Returns as [`ask`] does.
@@ -171,7 +258,7 @@ fn start(
         Owner::Free => None,
     };
     let (scope, automated) = (ScopeHandle::capture(), app.automation_asked());
-    app.file_asks.waiting.push(Waiting { ticket, saving, doc, scope, automated, current, then: Box::new(then) });
+    app.file_asks.waiting.push(Waiting { ticket, saving, doc, scope, automated, current, read: None, then: Box::new(then) });
     json!({ "pending": "fileDialog" })
 }
 
@@ -315,8 +402,16 @@ pub(crate) fn poll(app: &mut LanternVectorApp) {
     // Taken first: a continuation may ask again.
     for w in std::mem::take(&mut app.file_asks.waiting) {
         match host.files().take_answer(w.ticket) {
-            Some(picked) => answered.push((w, picked)),
+            Some(picked) => answered.extend(read_first(app, w, picked)),
             None => app.file_asks.waiting.push(w),
+        }
+    }
+    for r in std::mem::take(&mut app.file_asks.reading) {
+        match r.done.try_recv() {
+            Ok(Ok(bytes)) => answered.push((r.waiting, Picked::Contents(vec![(r.path, bytes)]))),
+            Ok(Err(e)) => report(app, Err(e)),
+            Err(TryRecvError::Empty) => app.file_asks.reading.push(r),
+            Err(TryRecvError::Disconnected) => report(app, Err("the file stopped being read (please report this bug)".into())),
         }
     }
     for (w, picked) in answered {
@@ -467,5 +562,58 @@ mod tests {
                 assert_eq!(app.session.active_index(), Some(0));
             }
         }
+    }
+    /// A picked file is read on a job of its own: handling the answer calls no reader of the UI thread, and the caller
+    /// gets the bytes, a longer file cut at its limit, once they are there.
+    #[test]
+    fn a_picked_file_is_read_off_the_ui_thread() {
+        use std::sync::Mutex;
+        let mut app = crate::testing::windowed(LanternVectorApp::new(Session::new(), Default::default()));
+        let picker = crate::tests::picks::scripted(&mut app);
+        let blocked = Arc::new(Mutex::new(0));
+        let (whole, head) = (blocked.clone(), blocked.clone());
+        app.services.read = Some(Box::new(move |_| {
+            *whole.lock().unwrap() += 1;
+            Err("read on the UI thread".into())
+        }));
+        app.services.read_head = Some(Box::new(move |_, _| {
+            *head.lock().unwrap() += 1;
+            Err("read on the UI thread".into())
+        }));
+        let here = std::thread::current().id();
+        let readers = Arc::new(Mutex::new(Vec::new()));
+        let seen = readers.clone();
+        app.services.read_shared = Some(Arc::new(move |path| {
+            seen.lock().unwrap().push(std::thread::current().id());
+            std::fs::read(path).map_err(|e| e.to_string())
+        }));
+        let dir = lantern_vector_testkit::TempDir::new("picked-file-read");
+        let file = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        let (short, long) = (file("short.txt"), file("long.txt"));
+        std::fs::write(&short, b"abc").unwrap();
+        std::fs::write(&long, b"abcdefgh").unwrap();
+        crate::opening::tests::with_threads(|| {
+            for (path, wanted) in [(&short, &b"abc"[..]), (&long, &b"abcde"[..])] {
+                let got = Arc::new(Mutex::new(None));
+                let answer = got.clone();
+                ask_to_read(&mut app, PickRequest::open("test"), Owner::Free, 5, move |_, picked| {
+                    *answer.lock().unwrap() = Some(picked);
+                    Ok(Value::Null)
+                });
+                picker.answer(&[path.as_str()]);
+                poll(&mut app);
+                for _ in 0..500 {
+                    if got.lock().unwrap().is_some() {
+                        break;
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                    poll(&mut app);
+                }
+                let name = path.clone();
+                assert_eq!(got.lock().unwrap().take(), Some(Picked::Contents(vec![(name, wanted.to_vec())])));
+            }
+        });
+        assert_eq!(*blocked.lock().unwrap(), 0, "the answer's handler read a file");
+        assert!(!readers.lock().unwrap().contains(&here), "the reader ran on the UI thread");
     }
 }

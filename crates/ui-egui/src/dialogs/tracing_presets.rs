@@ -265,7 +265,9 @@ fn run(app: &mut LanternVectorApp, act: Action, current: &str) -> Result<(), Str
             let name = file_asks::filter_name(crate::i18n::current(), "Tracing presets");
             let request = PickRequest::open("tracingPresets").filter(name, TRACE_PRESET_EXTS);
             // The answer, or its failure, reaches the status bar from the continuation; nothing is pending here.
-            let _ = file_asks::ask(app, request, Owner::Free, move |app, answer| picked(app, answer, ImportSource::Picker(owner)));
+            let _ = file_asks::ask_to_read(app, request, Owner::Free, TRACE_PRESET_MAX_BYTES + 1, move |app, answer| {
+                picked(app, answer, ImportSource::Picker(owner))
+            });
         }
         Action::Export => {
             crate::io::save_command_output(app, "imageTrace.presets.export", TRACE_PRESET_FORMAT, json!({}), |_, _| Ok(Value::Null))?;

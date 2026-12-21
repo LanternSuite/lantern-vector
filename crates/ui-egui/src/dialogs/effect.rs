@@ -644,7 +644,7 @@ fn pick_texture_while(
     use lantern_vector_engine::cmd::fileio;
     let rasters = fileio::FORMATS.iter().filter(|f| f.read && f.raster);
     let request = rasters.fold(PickRequest::open("texture"), |r, f| r.filter(f.label, fileio::read_extensions(f)));
-    file_asks::ask_while(app, request, owner, current, move |app: &mut LanternVectorApp, picked: Picked| {
+    file_asks::ask_to_read_while(app, request, owner, MAX_TEXTURE_FILE + 1, current, move |app: &mut LanternVectorApp, picked: Picked| {
         let Some(path) = picked.first_path() else { return Ok(Value::Null) };
         let bytes = match picked {
             Picked::Contents(mut files) if !files.is_empty() => files.swap_remove(0).1,

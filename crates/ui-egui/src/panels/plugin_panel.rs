@@ -457,7 +457,7 @@ fn pick_file(app: &mut LanternVectorApp, id: &str, target: String, extensions: V
     let serial = installed(&id).map(|p| p.serial());
     let asker = id.clone();
     let current = move |_: &LanternVectorApp| installed(&asker).map(|p| p.serial()) == serial;
-    file_asks::ask_while(app, request, owner, current, move |app, picked| {
+    file_asks::ask_to_read_while(app, request, owner, MAX_FILE + 1, current, move |app, picked| {
         match read_picked(app, picked)? {
             Ok((name, bytes)) => {
                 let event = json!({ "type": "file", "target": target, "name": name, "dataBase64": lantern_vector_format::base64_encode(&bytes) });

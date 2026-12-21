@@ -1311,7 +1311,7 @@ pub(crate) fn show(app: &mut LanternVectorApp, ui: &mut egui::Ui) {
             }
         }
         Some(Outcome::Import { .. }) => {
-            file_asks::ask(app, crate::dialogs::shortcut_import::open_request(), Owner::Free, |app, picked| {
+            file_asks::ask_to_read(app, crate::dialogs::shortcut_import::open_request(), Owner::Free, SET_READ_LIMIT, |app, picked| {
                 with_picked_set(app, picked, import_into_dialog)
             });
         }
@@ -1362,6 +1362,13 @@ fn report(app: &mut LanternVectorApp, result: Result<Value, String>) {
     }
 }
 
+/// The most bytes read of a shortcut set file: one past what its readers take.
+const SET_READ_LIMIT: usize = if lantern::keymap::MAX_EXPORT_BYTES + 1 > lantern_vector_engine::cmd::shortcutset::READ_LIMIT {
+    lantern::keymap::MAX_EXPORT_BYTES + 1
+} else {
+    lantern_vector_engine::cmd::shortcutset::READ_LIMIT
+};
+
 type SetReader = fn(&mut LanternVectorApp, &str, &[u8]) -> Result<Value, String>;
 
 /// Runs `then` on the file an Open answer chose: as the browser read it, or read from its path. A
@@ -1382,7 +1389,7 @@ fn with_set_at(app: &mut LanternVectorApp, path: &str, then: SetReader) -> Resul
         return crate::dialogs::shortcut_import::command(app, &json!({ "path": path }));
     }
     let bytes = match (&app.services.read_head, &app.services.read) {
-        (Some(read), _) => read(path, (lantern::keymap::MAX_EXPORT_BYTES + 1).max(lantern_vector_engine::cmd::shortcutset::READ_LIMIT))?,
+        (Some(read), _) => read(path, SET_READ_LIMIT)?,
         (None, Some(read)) => read(path)?,
         _ => return Err("no file reader".into()),
     };
@@ -1783,7 +1790,7 @@ fn import(app: &mut LanternVectorApp, p: &Value) -> Result<Value, String> {
     }
     match text_param(p, "path")? {
         Some(path) => with_set_at(app, &path, import_bytes),
-        None => Ok(file_asks::ask(app, crate::dialogs::shortcut_import::open_request(), Owner::Free, |app, picked| {
+        None => Ok(file_asks::ask_to_read(app, crate::dialogs::shortcut_import::open_request(), Owner::Free, SET_READ_LIMIT, |app, picked| {
             with_picked_set(app, picked, import_bytes)
         })),
     }
