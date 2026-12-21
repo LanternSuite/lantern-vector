@@ -992,7 +992,9 @@ fn publish(
     entries: &BTreeSet<String>,
 ) -> std::result::Result<(), String> {
     let name = format!("{file}{DOC_EXT}");
-    let second_slot = entries.contains(&name) && manifest(store, file)?.is_some_and(|m| !m.second_slot);
+    // A manifest that can't be read names no slot to keep: the copy goes to slot 1 and replaces it, rather than
+    // every later write failing on it.
+    let second_slot = entries.contains(&name) && manifest(store, file).ok().flatten().is_some_and(|m| !m.second_slot);
     let mut record = MANIFEST_MAGIC.to_vec();
     serde_json::to_writer(&mut record, &Manifest { second_slot, meta }).map_err(|e| e.to_string())?;
     if bytes.len() > SNAPSHOT_LIMIT || record.len() > META_LIMIT {
@@ -1005,7 +1007,15 @@ fn publish(
     Ok(())
 }
 
+/// Remove copy `file`'s entries, taking its turn with the writes that publish and sweep ([`WRITES`]), so a removal
+/// never lands between another write's snapshot and its manifest.
 fn remove_entries(store: &dyn RecoveryStore, file: &str) -> std::result::Result<(), String> {
+    let _turn = WRITES.lock().unwrap_or_else(|e| e.into_inner());
+    remove_entries_held(store, file)
+}
+
+/// [`remove_entries`] for a caller that already holds [`WRITES`].
+fn remove_entries_held(store: &dyn RecoveryStore, file: &str) -> std::result::Result<(), String> {
     store.remove(&format!("{file}{DOC_EXT}"))?;
     let _ = store.remove(&format!("{file}{META_EXT}"));
     let _ = store.remove(&snapshot_name(file, false));
@@ -1085,9 +1095,14 @@ fn sweep(store: &dyn RecoveryStore, area: &str) {
     let Ok(names) = store.list() else { return };
     let in_area = |n: &&String| n.split_once('/').is_some_and(|(a, _)| a == area);
     let mut named = BTreeSet::new();
+    // The snapshot each manifest points to; any other `.snapshot-N` entry is left behind by a write that stopped.
+    let mut current = BTreeSet::new();
     for file in names.iter().filter(in_area).filter_map(|n| n.strip_suffix(DOC_EXT)) {
         let meta = match manifest(store, file) {
-            Ok(Some(m)) => Ok(m.meta),
+            Ok(Some(m)) => {
+                current.insert(snapshot_name(file, m.second_slot));
+                Ok(m.meta)
+            }
             Ok(None) => legacy_meta(store, file),
             Err(e) => Err(e),
         };
@@ -1099,6 +1114,11 @@ fn sweep(store: &dyn RecoveryStore, area: &str) {
     }
     for n in names.iter().filter(in_area).filter(|n| n.ends_with(BLOB_EXT)) {
         if n.split_once('/').is_some_and(|(_, b)| !named.contains(b)) {
+            let _ = store.remove(n);
+        }
+    }
+    for n in names.iter().filter(in_area).filter(|n| n.ends_with(".snapshot-1") || n.ends_with(".snapshot-2")) {
+        if !current.contains(n) {
             let _ = store.remove(n);
         }
     }
@@ -1281,6 +1301,12 @@ fn fresh_name(area: &str, stem: &str, taken: &[String]) -> String {
 /// when it has none and a copy is needed) → (jobs, skipped: `[{title, reason}]` for modified
 /// documents that get none).
 pub fn jobs(s: &mut Session, store: &Arc<dyn RecoveryStore>) -> Result<(Vec<RecoveryJob>, Vec<Value>)> {
+    // A document that has become too complex for recovery keeps no copy of an earlier state: nothing would say that
+    // copy is out of date.
+    let stale: Vec<u64> = s.documents().iter().filter(|st| st.recovery.is_some() && excluded_for_complexity(s, st)).map(|st| st.uid).collect();
+    for uid in stale {
+        forget(s, uid);
+    }
     // A lost lock is taken again first: copies that go with it are written again, even of
     // documents unchanged since.
     if s.recovery.own.as_ref().is_some_and(|o| o.store.location() == store.location()) {
@@ -1697,8 +1723,8 @@ fn install_copy(s: &mut Session, store: &Arc<dyn RecoveryStore>, file: &str, cop
         }
         publish(store.as_ref(), &mine, &bytes, meta.clone(), &entries).map_err(EngineError::Other)?;
         // Keep the source copy if it could not be removed, without offering a duplicate.
-        if let Err(error) = remove_entries(store.as_ref(), file) {
-            let _ = remove_entries(store.as_ref(), &mine);
+        if let Err(error) = remove_entries_held(store.as_ref(), file) {
+            let _ = remove_entries_held(store.as_ref(), &mine);
             sweep(store.as_ref(), &area);
             return Err(EngineError::Other(error));
         }

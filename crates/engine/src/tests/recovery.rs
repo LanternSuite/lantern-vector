@@ -1934,3 +1934,69 @@ fn a_copy_without_readable_details_restores_as_a_scripts_document() {
         }
     }
 }
+
+/// The copy entry of the one document `store` holds (its manifest) and the area it lies in.
+fn manifest_entry(store: &dyn RecoveryStore) -> (String, String) {
+    let names = store.list().unwrap();
+    let entry = names.iter().find(|n| n.ends_with(".vectorcraft")).cloned().expect("a copy");
+    let area = entry.split_once('/').unwrap().0.to_string();
+    (entry, area)
+}
+
+#[test]
+fn a_sweep_removes_a_snapshot_no_manifest_points_to() {
+    let (mut s, store) = session();
+    s.execute("file.recovery.save", &json!({})).unwrap();
+    let (_, area) = manifest_entry(store.as_ref());
+    store.write(&format!("{area}/ghost-1.snapshot-1"), b"left behind by a write that stopped").unwrap();
+    s.execute("shape.rectangle", &json!({"x": 1, "y": 1, "width": 5, "height": 5})).unwrap();
+    s.execute("file.recovery.save", &json!({})).unwrap();
+    let names = store.list().unwrap();
+    assert!(!names.iter().any(|n| n.contains("ghost-1")), "{names:?}");
+    assert_eq!(offered_after_crash(s, &store), 1);
+}
+
+/// The copies offered once `s` is gone, as after a crash.
+fn offered_after_crash(s: Session, store: &Arc<MemoryStore>) -> usize {
+    drop(s);
+    let mut s = relaunch(store);
+    offered(&mut s).len()
+}
+
+#[test]
+fn an_unreadable_manifest_is_replaced_by_the_next_copy() {
+    let (mut s, store) = session();
+    s.execute("file.recovery.save", &json!({})).unwrap();
+    let (entry, _) = manifest_entry(store.as_ref());
+    // Its start is intact and the rest is cut off: it names a manifest and cannot be read as one.
+    let bytes = store.read(&entry).unwrap();
+    let cut = bytes.iter().position(|b| *b == b'{').map_or(bytes.len() / 2, |i| i + 3);
+    store.write(&entry, &bytes[..cut]).unwrap();
+    s.execute("shape.rectangle", &json!({"x": 1, "y": 1, "width": 5, "height": 5})).unwrap();
+    let saved = s.execute("file.recovery.save", &json!({})).unwrap();
+    assert_eq!(saved["saved"].as_array().unwrap().len(), 1, "{saved}");
+    assert_eq!(offered_after_crash(s, &store), 1);
+}
+
+#[test]
+fn a_document_that_becomes_complex_loses_its_earlier_copy() {
+    let (mut s, store) = session();
+    s.execute("file.recovery.save", &json!({})).unwrap();
+    assert_eq!(copies(store.as_ref()).len(), 1);
+    // The same document grows past the limit and stays modified.
+    let st = s.doc_mut().unwrap();
+    let d = Arc::make_mut(&mut st.doc);
+    let layer = d.layers[0].id;
+    for i in 0..=cmd::recovery::COMPLEX_OBJECTS {
+        let id = d.alloc_id();
+        let r = lantern_vector_geom::Rect::new(0.0, 0.0, 1.0, 1.0);
+        let n = lantern_vector_doc::Node::path(id, lantern_vector_geom::shapes::rectangle(r), lantern_vector_doc::Appearance::default_art());
+        d.insert(Some(layer), 1000 + i, n).unwrap();
+    }
+    st.mark_unsaved();
+    s.prefs.recovery_off_for_complex = true;
+    let r = s.execute("file.recovery.save", &json!({})).unwrap();
+    assert!(r["skipped"][0]["reason"].as_str().unwrap().starts_with("complex document"), "{r}");
+    assert!(copies(store.as_ref()).is_empty(), "the earlier copy is not offered as the document's current state");
+    assert_eq!(offered_after_crash(s, &store), 0);
+}
