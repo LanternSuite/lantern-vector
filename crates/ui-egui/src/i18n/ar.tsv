@@ -12908,3 +12908,135 @@ variable-list-two	{0}, {1}	{0}، {1}
 	Coming Soon	قريبًا
 	Next Panel	اللوحة التالية
 	Previous Panel	اللوحة السابقة
+@msg	1 locked object	كائن مقفل واحد
+@msg	Alignment must be one of the choices	يجب أن تكون المحاذاة أحد الخيارات
+@msg	CDR text, bitmaps, blends, contours, brush strokes and other objects Lantern Vector doesn't read yet were left out	استُبعدت نصوص CDR وصوره النقطية وعمليات المزج والخطوط الكنتورية وضربات الفرشاة وكائنات أخرى لا يقرأها Lantern Vector بعد
+@msg	Couldn't read {name}: {e}	تعذرت قراءة {name}: {e}
+@msg	DXF options: {e}	خيارات DXF: {e}
+@msg	DXF scale must be a positive number up to {_1}, not {scale}	يجب أن يكون مقياس DXF عددًا موجبًا لا يتجاوز {_1}، وليس {scale}
+@msg	EvalError: {e}	EvalError: {e}
+@msg	Flare click coordinates must be finite numbers	يجب أن تكون إحداثيات نقر التوهج أعدادًا محدودة
+@msg	Line Gap must be a number	يجب أن تكون فجوة الخط عددًا
+@msg	Lock Workspace is not available in Lantern Vector	قفل مساحة العمل غير متاح في Lantern Vector
+@msg	Move Panel to New Window is not available: floating panels stay in the main window	نقل اللوحة إلى نافذة جديدة غير متاح: تبقى اللوحات العائمة في النافذة الرئيسية
+@msg	New Window isn't available yet: a document opens in one window	النافذة الجديدة غير متاحة بعد: يُفتح المستند في نافذة واحدة
+@msg	PDF security settings are not an object	إعدادات أمان PDF ليست كائنًا
+@msg	PDF settings are not an object	إعدادات PDF ليست كائنًا
+@msg	Recolor Artwork is no longer open	لم تعد إعادة تلوين العمل الفني مفتوحة
+@msg	Targa files are RGB: colorModel rgb	ملفات Targa بنظام RGB: colorModel rgb
+@msg	The list's items changed before the choice was taken	تغيّرت عناصر القائمة قبل تنفيذ الاختيار
+@msg	URIError: {e}	URIError: {e}
+@msg	`kinsoku` must be "none", "hard" or "soft"	يجب أن تكون قيمة `kinsoku` "none" أو "hard" أو "soft"
+@msg	`leading` must be from 0.1 to 5000, or null for Auto	يجب أن تكون قيمة `leading` من 0.1 إلى 5000، أو null للتلقائي
+@msg	`render` must be an object holding only `mode`, set to shaded or wireframe	يجب أن يكون `render` كائنًا يحتوي على `mode` فقط، بقيمة shaded أو wireframe
+@msg	`source` is the only path in series group `target`	`source` هو المسار الوحيد في مجموعة السلسلة `target`
+@msg	`{name}` can't be edited this way	لا يمكن تحرير `{name}` بهذه الطريقة
+@msg	a DXF drawing has one origin: pass useArtboards: true for one drawing per artboard	لرسم DXF نقطة أصل واحدة: مرّر useArtboards: true للحصول على رسم واحد لكل لوح تصميم
+@msg	a bitmap is empty	إحدى الصور النقطية فارغة
+@msg	a bitmap is too large to read	إحدى الصور النقطية أكبر من أن تُقرأ
+@msg	a hold shortcut is a key that types a character, alone or with Shift ({shown} has Cmd, Ctrl or Alt)	اختصار التثبيت هو مفتاح يكتب حرفًا، وحده أو مع Shift ({shown} يتضمن Cmd أو Ctrl أو Alt)
+@msg	a layer couldn't be read	تعذرت قراءة إحدى الطبقات
+@msg	a variable library holds text variables, and the document has none	تحتوي مكتبة المتغيرات على متغيرات نصية، ولا يوجد أي منها في المستند
+@msg	a {width}×{height} screenshot's byte count overflows	يتجاوز عدد بايتات لقطة شاشة بأبعاد {width}×{height} الحد
+@msg	anchor must name a registered panel	يجب أن يسمّي anchor لوحة مسجّلة
+@msg	artboardLayout.columns must be 1 or more	يجب أن تكون قيمة artboardLayout.columns 1 أو أكثر
+@msg	artboards must be a number	يجب أن تكون artboards عددًا
+@msg	automation path rejected: reserved device names are not allowed: {path}	رُفض مسار الأتمتة: أسماء الأجهزة المحجوزة غير مسموح بها: {path}
+@msg	bad fill {v}	تعبئة غير صالحة {v}
+@msg	bad shortcut	اختصار غير صالح
+@msg	before must name a panel	يجب أن يسمّي before لوحة
+@msg	below and above must name a panel floating in another group	يجب أن يسمّي below وabove لوحة عائمة في مجموعة أخرى
+@msg	cannot distort a zero-size bounding box	لا يمكن تشويه مربع إحاطة حجمه صفر
+@msg	check a layer to export	حدد طبقة لتصديرها
+@msg	choice must be "merge" or "add", not `{choice}`	يجب أن تكون قيمة choice "merge" أو "add"، وليس `{choice}`
+@msg	choose a direction to divide in	اختر اتجاهًا للتقسيم
+@msg	choose a file or folder first, or deny	اختر ملفًا أو مجلدًا أولًا، أو ارفض
+@msg	column docks a set as a dock column, with no anchor or icon	يُرسي column مجموعة كعمود إرساء، بدون anchor أو icon
+@msg	commands[{i}]: missing `command`	commands[{i}]: `command` مفقود
+@msg	compressed (RLE) bitmaps can't be read yet	لا يمكن قراءة الصور النقطية المضغوطة (RLE) بعد
+@msg	docking action contains an unknown panel or an excessive split path	يحتوي إجراء الإرساء على لوحة غير معروفة أو مسار تقسيم مفرط الطول
+@msg	give `path`, an SVG file, or `svg`, SVG text	أدخل `path`، وهو ملف SVG، أو `svg`، وهو نص SVG
+@msg	give one of `path`, `name` and `data`	أدخل واحدًا من `path` و`name` و`data`
+@msg	give only one of onto, below and above	أدخل واحدًا فقط من onto وbelow وabove
+@msg	give the path `id` and the width point `index`	أدخل `id` المسار و`index` نقطة العرض
+@msg	group must be true or false	يجب أن تكون قيمة group true أو false
+@msg	icon only docks a panel in the icon column, with no anchor	يُرسي icon لوحة في عمود الأيقونات فقط، بدون anchor
+@msg	images past the most pixels one file may hold were left out	استُبعدت الصور التي تتجاوز أقصى عدد من البكسلات يمكن أن يحتويه ملف واحد
+@msg	invalid native panel set	مجموعة لوحات أصلية غير صالحة
+@msg	invalid restored panel group	مجموعة لوحات مستعادة غير صالحة
+@msg	it has more than one artboard	يحتوي على أكثر من لوح تصميم واحد
+@msg	its editing data has no layers	لا تحتوي بيانات التحرير الخاصة به على طبقات
+@msg	its editing data is damaged	بيانات التحرير الخاصة به تالفة
+@msg	its layers use {_1}, which aren't read yet	تستخدم طبقاته {_1}، وهي لا تُقرأ بعد
+@msg	missing panel layout	تخطيط اللوحات مفقود
+@msg	more than one action is named “{_1}”	أكثر من إجراء واحد يحمل الاسم “{_1}”
+@msg	move requires a destination panel	يتطلب النقل لوحة وجهة
+@msg	move requires an existing destination panel	يتطلب النقل لوحة وجهة موجودة
+@msg	must have `kind` alert, confirm, prompt or window	يجب أن تكون قيمة `kind` alert أو confirm أو prompt أو window
+@msg	no gradient stop or freeform point is selected	لم يتم تحديد أي توقف تدرج أو نقطة حرة الشكل
+@msg	no preset editor	لا يوجد محرر إعدادات مسبقة
+@msg	not a stored central record	ليس سجلًا مركزيًا مخزنًا
+@msg	only a dock group above or below others collapses, not one beside another	لا تُطوى إلا مجموعة إرساء فوق مجموعات أخرى أو تحتها، وليس مجموعة بجانب أخرى
+@msg	onto must name a floating panel	يجب أن يسمّي onto لوحة عائمة
+@msg	onto must name a panel floating in another group	يجب أن يسمّي onto لوحة عائمة في مجموعة أخرى
+@msg	output.outputIntent: no profile is called “{name}”, and a {std} output intent embeds its profile	output.outputIntent: لا يوجد ملف تعريف باسم “{name}”، وهدف الإخراج {std} يضمّن ملف تعريفه
+@msg	output.outputIntent: no profile is called “{name}”: a {std} output intent embeds a profile, or names a registered printing condition (outputConditionId and registry)	output.outputIntent: لا يوجد ملف تعريف باسم “{name}”: هدف الإخراج {std} يضمّن ملف تعريف، أو يسمّي حالة طباعة مسجّلة (outputConditionId وregistry)
+@msg	output.outputIntent: {std} files print in CMYK, and “{name}” is an RGB profile	output.outputIntent: ملفات {std} تُطبع بنظام CMYK، و“{name}” ملف تعريف RGB
+@msg	output.outputIntent: “{name}” is a grey profile, which can't be a {std} output intent	output.outputIntent: “{name}” ملف تعريف رمادي، ولا يمكن أن يكون هدف إخراج {std}
+@msg	panel group is empty	مجموعة اللوحات فارغة
+@msg	panel is not in a dock group	اللوحة ليست في مجموعة إرساء
+@msg	panel must name a registered panel	يجب أن يسمّي panel لوحة مسجّلة
+@msg	passwords can have up to {MAX_PASSWORD} bytes	يمكن أن تحتوي كلمات المرور على {MAX_PASSWORD} بايت كحد أقصى
+@msg	procedures nested too deeply	الإجراءات متداخلة بعمق مفرط
+@msg	saved panel layout is invalid; reset the workspace first	تخطيط اللوحات المحفوظ غير صالح؛ أعد تعيين مساحة العمل أولًا
+@msg	select the art to export first	حدد الرسم المراد تصديره أولًا
+@msg	size must be positive	يجب أن يكون الحجم موجبًا
+@msg	sizeMode is "fixed" or "pressure", not `{other}`	يجب أن تكون قيمة sizeMode "fixed" أو "pressure"، وليس `{other}`
+@msg	sizeMode is "fixed" or "pressure", not {other}	يجب أن تكون قيمة sizeMode "fixed" أو "pressure"، وليس {other}
+@msg	that makes too many pieces (at most 100000): make the dashes longer	ينتج عن ذلك عدد كبير جدًا من القطع (100000 كحد أقصى): اجعل الشرطات أطول
+@msg	the EMF header is damaged	ترويسة EMF تالفة
+@msg	the PDF is no longer loaded	لم يعد ملف PDF محمّلًا
+@msg	the Save PDF dialog didn't open	لم يُفتح مربع حوار حفظ PDF
+@msg	the Simplify slider is not open	شريط تمرير التبسيط غير مفتوح
+@msg	the Smooth slider is not open	شريط تمرير التنعيم غير مفتوح
+@msg	the WMF header is damaged	ترويسة WMF تالفة
+@msg	the action set ids are not a list	معرّفات مجموعات الإجراءات ليست قائمة
+@msg	the art on them differs from the page's in {_1}% of it: they come from its editing data all the same	يختلف الرسم الموجود عليها عن رسم الصفحة في {_1}% منه: ومع ذلك تأتي من بيانات التحرير الخاصة به
+@msg	the bitmaps hold more pixels than one file may	تحتوي الصور النقطية على بكسلات أكثر مما يمكن أن يحتويه ملف واحد
+@msg	the dialog it was opened over is no longer open	مربع الحوار الذي فُتح فوقه لم يعد مفتوحًا
+@msg	the drawing is no longer loaded	لم يعد الرسم محمّلًا
+@msg	the file is no longer loaded	لم يعد الملف محمّلًا
+@msg	the open and permissions passwords must differ	يجب أن تختلف كلمة مرور الفتح عن كلمة مرور الأذونات
+@msg	the paint behind the proxy is not a gradient	الطلاء خلف الوكيل ليس تدرجًا
+@msg	the panels are not shown	اللوحات غير معروضة
+@msg	the screen color sampler did not answer	لم تستجب أداة أخذ عينات ألوان الشاشة
+@msg	the screen color sampler failed	فشلت أداة أخذ عينات ألوان الشاشة
+@msg	the window's {what} ({points} points × {scale} DPI) cannot size a screenshot	لا يمكن أن تحدد {what} النافذة ({points} نقطة × {scale} DPI) حجم لقطة شاشة
+@msg	this is a DWG drawing, which can't be read: save it from the CAD app as a DXF and open that	هذا رسم DWG لا يمكن قراءته: احفظه من تطبيق CAD بتنسيق DXF وافتح ذلك الملف
+@msg	this is a DWG drawing, which can't be read: save it from the CAD app as an ASCII DXF and open that	هذا رسم DWG لا يمكن قراءته: احفظه من تطبيق CAD بتنسيق ASCII DXF وافتح ذلك الملف
+@msg	this script's file access can be allowed only once	لا يمكن السماح لهذا البرنامج النصي بالوصول إلى الملفات إلا مرة واحدة
+@msg	too many changed shortcuts	عدد كبير جدًا من الاختصارات المتغيرة
+@msg	too many library panels were opened in this session	فُتح عدد كبير جدًا من لوحات المكتبات في هذه الجلسة
+@msg	unknown artboardLayout key `{k}` (layout, columns, spacing, rightToLeft)	مفتاح artboardLayout غير معروف `{k}` (layout أو columns أو spacing أو rightToLeft)
+@msg	unknown key `{k}`; a font takes name and parts	مفتاح غير معروف `{k}`؛ يأخذ الخط name وparts
+@msg	unknown shape `{v}` (circle|ellipse|square|diamond|line)	شكل غير معروف `{v}` (circle|ellipse|square|diamond|line)
+@msg	unsupported native docking operation	عملية إرساء أصلية غير مدعومة
+@msg	width must be positive	يجب أن يكون العرض موجبًا
+@msg	x and y must be provided together	يجب إدخال x وy معًا
+@msg	zone must be a string	يجب أن تكون zone سلسلة نصية
+@msg	zone must be tab, center, left, right, top or bottom	يجب أن تكون قيمة zone tab أو center أو left أو right أو top أو bottom
+@msg	{_1} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing	لا يمكن لـ {_1} قصر الطباعة على الدقة المنخفضة: اختر PDF 1.4 أو أحدث، أو اسمح بالطباعة عالية الدقة
+@msg	{_1} files can't be password-protected: remove the passwords or choose no standard	لا يمكن حماية ملفات {_1} بكلمة مرور: أزل كلمات المرور أو لا تختر أي معيار
+@msg	{_1} files can't carry editing data: turn off preserveEditing	لا يمكن لملفات {_1} حمل بيانات التحرير: أوقف تشغيل preserveEditing
+@msg	{_1} files can't have PDF layers: turn off createLayers	لا يمكن أن تحتوي ملفات {_1} على طبقات PDF: أوقف تشغيل createLayers
+@msg	{_1} passwords can have up to {MAX_LEGACY_PASSWORD} ASCII characters (PDF 1.7 and later take any)	يمكن أن تحتوي كلمات مرور {_1} على {MAX_LEGACY_PASSWORD} حرف ASCII كحد أقصى (يقبل PDF 1.7 والأحدث أي أحرف)
+@msg	{bpp}-bit bitmaps can't be read	لا يمكن قراءة الصور النقطية بعمق {bpp} بت
+@msg	{name} `{s}`: {ids}	{name} `{s}`: {ids}
+@msg	{name}: CRC mismatch	{name}: عدم تطابق CRC
+@msg	{name}: line {line}, column {column} of {file}: {e} (stopped)	{name}: السطر {line}، العمود {column} من {file}: {e} (توقف)
+@msg	{name}: line {line}, column {column}: {e} (stopped)	{name}: السطر {line}، العمود {column}: {e} (توقف)
+@msg	{name}: {e} (limit)	{name}: {e} (حد)
+@msg	{name}: {e} (stopped)	{name}: {e} (توقف)
+@msg	{name}: {e} (syntax)	{name}: {e} (بناء الجملة)
+@msg	{reason} ({id}, {script})	{reason} ({id}، {script})
+@msg	{shown} can't be a hold shortcut: use a letter, a digit or a punctuation key	لا يمكن أن يكون {shown} اختصار تثبيت: استخدم حرفًا أو رقمًا أو مفتاح علامة ترقيم

@@ -5,6 +5,7 @@
 # Product names, file extensions, keyboard keys, units and placeholders stay as in the English.
 # Original 4,286 rows reviewed by a native Gujarati-speaking contributor.
 # All 387 later additions reviewed and approved by the contributor on 2026-11-14; 11 wording corrections applied.
+# The 407 message rows added on 2026-12-21 at the end of the file have not been reviewed by a native speaker.
 	  — missing	  — ગુમ
 	  — substituted by {style}	  — {style} દ્વારા બદલ્યું
 	  — {n} characters from another font	  — બીજા ફોન્ટમાંથી {n} અક્ષરો
@@ -10944,3 +10945,410 @@ swatch	[Registration]	[રજિસ્ટ્રેશન]
 	Anchors	એન્કર
 	Next Panel	આગળની પેનલ
 	Previous Panel	પાછલી પેનલ
+@msg	1 adjustment layer was not applied	1 એડજસ્ટમેન્ટ લેયર લાગુ કરાયું નહીં
+@msg	1 fill layer was not drawn (a gradient or pattern fill, a color that can't be read, or a shape that stores no pixels)	1 ફિલ લેયર દોરાયું નહીં (ગ્રેડિયન્ટ અથવા પેટર્ન ફિલ, વાંચી ન શકાય તેવો રંગ, અથવા પિક્સેલ ન સંગ્રહતો આકાર)
+@msg	1 hidden object	1 છુપાયેલો ઑબ્જેક્ટ
+@msg	1 layer clipped to a fill layer that wasn't drawn was left out	ન દોરાયેલા ફિલ લેયર પર ક્લિપ કરેલું 1 લેયર છોડી દેવાયું
+@msg	1 layer clipped to the layer below came in unclipped: the merge needs more memory than allowed	નીચેના લેયર પર ક્લિપ કરેલું 1 લેયર ક્લિપ વિના આવ્યું: મર્જને મંજૂર કરતાં વધુ મેમરી જોઈએ
+@msg	1 layer in blend modes Lantern Vector doesn't have came in as Normal: the merge needs more memory than allowed	Lantern Vector પાસે ન હોય તેવા બ્લેન્ડ મોડનું 1 લેયર સામાન્ય તરીકે આવ્યું: મર્જને મંજૂર કરતાં વધુ મેમરી જોઈએ
+@msg	1 layer was left out (hidden layers and the layers clipped to them)	1 લેયર છોડી દેવાયું (છુપાયેલાં લેયર અને તેમના પર ક્લિપ કરેલાં લેયર)
+@msg	1 locked object	1 લૉક કરેલો ઑબ્જેક્ટ
+@msg	1 slice lies outside the canvas or has no size and was left out	1 સ્લાઇસ કેનવાસની બહાર છે અથવા તેનું કોઈ કદ નથી, તેથી તેને છોડી દેવાઈ
+@msg	1 slice would lie outside the canvas and was left out	1 સ્લાઇસ કેનવાસની બહાર પડત, તેથી તેને છોડી દેવાઈ
+@msg	1 type layer came in as pixels: the text isn't editable	1 ટાઇપ લેયર પિક્સેલ તરીકે આવ્યું: તેનું ટેક્સ્ટ સંપાદિત કરી શકાતું નથી
+@msg	A browser with WebGPU or WebGL2 is required.	WebGPU અથવા WebGL2 ધરાવતું બ્રાઉઝર જરૂરી છે.
+@msg	A script is given at most 2,048 files: the files picked after them were left out	સ્ક્રિપ્ટને વધુમાં વધુ 2,048 ફાઇલો અપાય છે: તેના પછી પસંદ કરેલી ફાઇલો છોડી દેવાઈ
+@msg	Alignment must be one of the choices	સંરેખણ વિકલ્પોમાંથી એક હોવું જોઈએ
+@msg	All colors are within the CMYK gamut	બધા રંગો CMYK ગેમટની અંદર છે
+@msg	Automation asked to install this plug-in. To install it, choose Object › Plug-ins › Install Plug-in… yourself.	ઑટોમેશને આ પ્લગ-ઇન ઇન્સ્ટૉલ કરવા કહ્યું. તેને ઇન્સ્ટૉલ કરવા માટે, ઑબ્જેક્ટ › પ્લગ-ઇન્સ › પ્લગઇન ઇન્સ્ટૉલ કરો… જાતે પસંદ કરો.
+@msg	CDR envelopes were not applied, and the shapes under them keep their outlines	CDR એન્વેલોપ લાગુ કરાયાં નહીં, અને તેમની નીચેના આકારો પોતાની આઉટલાઇન જાળવે છે
+@msg	CDR fountain, pattern, texture and PostScript fills were left out	CDR ફાઉન્ટન, પેટર્ન, ટેક્સ્ચર અને PostScript ફિલ છોડી દેવાયાં
+@msg	CDR lenses and object transparency were not applied, and the objects they are on show opaque	CDR લેન્સ અને ઑબ્જેક્ટની પારદર્શકતા લાગુ કરાઈ નહીં, અને તે જેના પર છે તે ઑબ્જેક્ટ્સ અપારદર્શક દેખાય છે
+@msg	CDR library colors that the drawing stores only by number were opened as black spot colors	ડ્રૉઇંગ જે CDR લાઇબ્રેરી રંગોને ફક્ત સંખ્યાથી સંગ્રહે છે તે કાળા સ્પૉટ રંગો તરીકે ખોલાયા
+@msg	CDR outline arrowheads were left out	CDR આઉટલાઇનના એરોહેડ્સ છોડી દેવાયા
+@msg	CDR pages longer than 163,830 pt were opened at that length, and art near their edges lies outside the artboard	163,830 pt કરતાં લાંબાં CDR પેજ તેટલી લંબાઈએ ખોલાયાં, અને તેમની કિનારીઓ પાસેનું આર્ટ આર્ટબોર્ડની બહાર છે
+@msg	CDR text, bitmaps, blends, contours, brush strokes and other objects Lantern Vector doesn't read yet were left out	Lantern Vector હજુ ન વાંચતું હોય તેવા CDR ટેક્સ્ટ, બિટમેપ, બ્લેન્ડ, કોન્ટૂર, બ્રશ સ્ટ્રોક અને અન્ય ઑબ્જેક્ટ્સ છોડી દેવાયા
+@msg	CMX fills other than uniform colors were left out	એકસરખા રંગો સિવાયનાં CMX ફિલ છોડી દેવાયાં
+@msg	CMX lenses were not applied	CMX લેન્સ લાગુ કરાયા નહીં
+@msg	CMX library colors that the file stores only by number were opened as black spot colors	ફાઇલ જે CMX લાઇબ્રેરી રંગોને ફક્ત સંખ્યાથી સંગ્રહે છે તે કાળા સ્પૉટ રંગો તરીકે ખોલાયા
+@msg	CMX outline arrowheads were left out	CMX આઉટલાઇનના એરોહેડ્સ છોડી દેવાયા
+@msg	CMX pages longer than 163,830 pt were opened at that length, and art near their edges lies outside the artboard	163,830 pt કરતાં લાંબાં CMX પેજ તેટલી લંબાઈએ ખોલાયાં, અને તેમની કિનારીઓ પાસેનું આર્ટ આર્ટબોર્ડની બહાર છે
+@msg	CMX text, images, rectangles, ellipses, clipping paths and other objects Lantern Vector doesn't read yet were left out	Lantern Vector હજુ ન વાંચતું હોય તેવા CMX ટેક્સ્ટ, ઇમેજ, લંબચોરસ, એલિપ્સ, ક્લિપિંગ પાથ અને અન્ય ઑબ્જેક્ટ્સ છોડી દેવાયા
+@msg	Couldn't read {name}: {e}	{name} વાંચી શકાયું નહીં: {e}
+@msg	DXF doesn't take it (see document.formats)	DXF તેને લેતું નથી (document.formats જુઓ)
+@msg	EPS doesn't take it (see document.formats)	EPS તેને લેતું નથી (document.formats જુઓ)
+@msg	Error: {e}	ભૂલ: {e}
+@msg	EvalError: {e}	EvalError: {e}
+@msg	Exported {path}	{path} એક્સપોર્ટ કર્યું
+@msg	Exported {what}	{what} એક્સપોર્ટ કર્યું
+@msg	Exporting {_1}	{_1} એક્સપોર્ટ થઈ રહ્યું છે
+@msg	Extrude & Bevel	એક્સટ્રૂડ અને બેવલ
+@msg	Extrude & Bevel (Classic)	એક્સટ્રૂડ અને બેવલ (ક્લાસિક)
+@msg	Flare click coordinates must be finite numbers	ફ્લેર ક્લિકના કોઓર્ડિનેટ્સ મર્યાદિત સંખ્યાઓ હોવી જોઈએ
+@msg	Flat Logo mode does not use keepColors: it traces the colors named in logoColors, or the colors it finds.	ફ્લેટ લોગો મોડ keepColors વાપરતું નથી: તે logoColors માં આપેલા રંગો અથવા તેને મળતા રંગો ટ્રેસ કરે છે.
+@msg	Flat Logo traced the image at {_1} × {_2} pixels, averaged down from {_3} × {_4}.	ફ્લેટ લોગોએ ઇમેજને {_3} × {_4} પરથી સરેરાશ કાઢીને {_1} × {_2} પિક્સેલ પર ટ્રેસ કરી.
+@msg	Inflate	ફુલાવો
+@msg	Invalid panel layout; restored the default dock	અમાન્ય પેનલ લેઆઉટ; ડિફોલ્ટ ડૉક પુનઃસ્થાપિત કર્યું
+@msg	Lantern Vector failed to start: {e}	Lantern Vector શરૂ થઈ શક્યું નહીં: {e}
+@msg	Line Gap must be a number	રેખાઓ વચ્ચેનું અંતર સંખ્યા હોવી જોઈએ
+@msg	Loading Lantern Vector…	Lantern Vector લોડ થઈ રહ્યું છે…
+@msg	Lock Workspace is not available in Lantern Vector	Lantern Vector માં વર્કસ્પેસ લૉક કરો ઉપલબ્ધ નથી
+@msg	Matches replaced: {n}	બદલેલી મેળ ખાતી વસ્તુઓ: {n}
+@msg	Move Panel to New Window is not available: floating panels stay in the main window	પેનલને નવી વિન્ડોમાં ખસેડો ઉપલબ્ધ નથી: ફ્લોટિંગ પેનલ મુખ્ય વિન્ડોમાં જ રહે છે
+@msg	New Window isn't available yet: a document opens in one window	નવી વિન્ડો હજુ ઉપલબ્ધ નથી: દસ્તાવેજ એક જ વિન્ડોમાં ખૂલે છે
+@msg	No line breaks to remove	દૂર કરવા માટે કોઈ લાઇન બ્રેક નથી
+@msg	No paragraph breaks to remove	દૂર કરવા માટે કોઈ ફકરા બ્રેક નથી
+@msg	Nothing was traced: Ignore Color leaves out every area of the colors keepColors lists.	કંઈ ટ્રેસ થયું નહીં: રંગ અવગણો keepColors માં આપેલા રંગોના દરેક વિસ્તારને છોડી દે છે.
+@msg	Nothing was traced: none of the colors the trace found matches keepColors ({_1}).	કંઈ ટ્રેસ થયું નહીં: ટ્રેસને મળેલો કોઈ રંગ keepColors ({_1}) સાથે મેળ ખાતો નથી.
+@msg	Nothing was traced: the colors that match keepColors produce no paths.	કંઈ ટ્રેસ થયું નહીં: keepColors સાથે મેળ ખાતા રંગો કોઈ પાથ બનાવતા નથી.
+@msg	PDF 1.4 has no UserUnit, which a page longer than 14,400 pt (200 in) needs to stay within PDF/A-2's page limit of 14,400 units: the file is written as PDF 1.6	PDF 1.4 માં UserUnit નથી, જે 14,400 pt (200 in) કરતાં લાંબા પેજને PDF/A-2 ની 14,400 એકમની પેજ મર્યાદામાં રહેવા માટે જોઈએ: ફાઇલ PDF 1.6 તરીકે લખાઈ છે
+@msg	PDF 1.5 has no UserUnit, which a page longer than 14,400 pt (200 in) needs to keep its size: the file is written as PDF 1.6	PDF 1.5 માં UserUnit નથી, જે 14,400 pt (200 in) કરતાં લાંબા પેજને પોતાનું કદ જાળવવા માટે જોઈએ: ફાઇલ PDF 1.6 તરીકે લખાઈ છે
+@msg	PDF doesn't take it (see document.formats)	PDF તેને લેતું નથી (document.formats જુઓ)
+@msg	PDF security settings are not an object	PDF સુરક્ષા સેટિંગ્સ ઑબ્જેક્ટ નથી
+@msg	PDF settings are not an object	PDF સેટિંગ્સ ઑબ્જેક્ટ નથી
+@msg	Packaging {_1}	{_1} પૅકેજ થઈ રહ્યું છે
+@msg	Pasting	ચોંટાડી રહ્યું છે
+@msg	Placing {_1}	{_1} મુકાઈ રહ્યું છે
+@msg	RangeError: {e}	RangeError: {e}
+@msg	Recolor Artwork is no longer open	કલાકૃતિનો રંગ બદલો હવે ખુલ્લું નથી
+@msg	Recolor completed; {locked} and {hidden} were left unchanged	રંગ બદલવાનું પૂરું થયું; {locked} અને {hidden} બદલાયા વિના રહ્યા
+@msg	Recolor completed; {objects} was left unchanged	રંગ બદલવાનું પૂરું થયું; {objects} બદલાયા વિના રહ્યું
+@msg	Recolor completed; {objects} were left unchanged	રંગ બદલવાનું પૂરું થયું; {objects} બદલાયા વિના રહ્યા
+@msg	ReferenceError: {e}	ReferenceError: {e}
+@msg	Reload the page to go on (changes not saved yet may be lost).	આગળ વધવા માટે પેજ ફરી લોડ કરો (હજુ ન સાચવેલા ફેરફારો ગુમાવી શકાય છે).
+@msg	Reset {_1}	{_1} રીસેટ કર્યું
+@msg	Revolve	રિવોલ્વ
+@msg	Revolve (Classic)	રિવોલ્વ (ક્લાસિક)
+@msg	Rotate	ફેરવો
+@msg	Rotate (Classic)	ફેરવો (ક્લાસિક)
+@msg	Running a script	સ્ક્રિપ્ટ ચાલી રહી છે
+@msg	Running “{name}”…	“{name}” ચાલી રહ્યું છે…
+@msg	Saving	સાચવી રહ્યું છે
+@msg	Saving recovery data for {_1}	{_1} માટે પુનઃપ્રાપ્તિ ડેટા સાચવી રહ્યું છે
+@msg	Saving {_1}	{_1} સાચવી રહ્યું છે
+@msg	Script folder is not empty	સ્ક્રિપ્ટ ફોલ્ડર ખાલી નથી
+@msg	Sent to {_1}	{_1} પર મોકલ્યું
+@msg	Sent “{title}” to {to}	“{title}” ને {to} પર મોકલ્યું
+@msg	Sent “{title}” to {to}. The spooler replied: {note}	“{title}” ને {to} પર મોકલ્યું. સ્પૂલરે જવાબ આપ્યો: {note}
+@msg	Shape Builder: select all paths you want to merge	શેપ બિલ્ડર: તમે મર્જ કરવા માંગો છો તે બધા પાથ પસંદ કરો
+@msg	SyntaxError: {e}	SyntaxError: {e}
+@msg	TIFF encoding failed: {e}	TIFF એન્કોડિંગ નિષ્ફળ: {e}
+@msg	The art is too large to copy as a picture: other apps get no PNG of it	આર્ટ ચિત્ર તરીકે કૉપી કરવા માટે ખૂબ મોટું છે: બીજી ઍપ્સને તેનું PNG મળતું નથી
+@msg	The graphics processor tried first couldn't show the window, so Lantern Vector started again on {summary}	પહેલાં અજમાવેલું ગ્રાફિક્સ પ્રોસેસર વિન્ડો બતાવી શક્યું નહીં, તેથી Lantern Vector ફરી {summary} પર શરૂ થયું
+@msg	The graphics processor tried first couldn't show the window, so Lantern Vector started again on {summary} (Settings › Performance › Graphics Processor › Automatic uses the one that drives your display)	પહેલાં અજમાવેલું ગ્રાફિક્સ પ્રોસેસર વિન્ડો બતાવી શક્યું નહીં, તેથી Lantern Vector ફરી {summary} પર શરૂ થયું (સેટિંગ્સ › પ્રદર્શન › ગ્રાફિક્સ પ્રોસેસર › સ્વચાલિત તમારા ડિસ્પ્લેને ચલાવતું પ્રોસેસર વાપરે છે)
+@msg	The graphics were lost and couldn't be restarted.	ગ્રાફિક્સ ગુમાવાયું અને તેને ફરી શરૂ કરી શકાયું નહીં.
+@msg	The graphics were lost and have been restarted	ગ્રાફિક્સ ગુમાવાયું હતું અને તેને ફરી શરૂ કરાયું છે
+@msg	The image is {_1} × {_2} pixels, more than {LARGE_TRACE_SIDE} on a side: it is traced, but more slowly. A lower-fidelity preset or a smaller copy of the image traces faster.	ઇમેજ {_1} × {_2} પિક્સેલ છે, જે એક બાજુએ {LARGE_TRACE_SIDE} કરતાં વધુ છે: તે ટ્રેસ થાય છે, પણ વધુ ધીમેથી. ઓછી ચોકસાઈવાળું પ્રીસેટ અથવા ઇમેજની નાની કૉપી વધુ ઝડપથી ટ્રેસ થાય છે.
+@msg	The image was traced at {_1} × {_2} pixels, scaled down from {_3} × {_4} ({_5} megapixels at most).	ઇમેજને {_3} × {_4} પરથી ઘટાડીને {_1} × {_2} પિક્સેલ પર ટ્રેસ કરાઈ (વધુમાં વધુ {_5} મેગાપિક્સેલ).
+@msg	The last start of Lantern Vector ended on {name} before its window appeared, so it started on {summary}. To try that graphics processor again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set	Lantern Vector ની છેલ્લી શરૂઆત તેની વિન્ડો દેખાય તે પહેલાં {name} પર અટકી ગઈ, તેથી તે {summary} પર શરૂ થયું. તે ગ્રાફિક્સ પ્રોસેસર ફરી અજમાવવા માટે, પસંદગીઓ › પ્રદર્શન › ગ્રાફિક્સ પ્રોસેસર બદલો અથવા WGPU_BACKEND સેટ કરીને શરૂ કરો
+@msg	The last start of Lantern Vector ended while it listed the graphics processors, so it started on {summary} with OpenGL alone. To try the other graphics backends again, change Preferences › Performance › Graphics Processor or start with WGPU_BACKEND set	Lantern Vector ની છેલ્લી શરૂઆત ગ્રાફિક્સ પ્રોસેસરની યાદી બનાવતી વખતે અટકી ગઈ, તેથી તે ફક્ત OpenGL સાથે {summary} પર શરૂ થયું. બીજા ગ્રાફિક્સ બૅકએન્ડ ફરી અજમાવવા માટે, પસંદગીઓ › પ્રદર્શન › ગ્રાફિક્સ પ્રોસેસર બદલો અથવા WGPU_BACKEND સેટ કરીને શરૂ કરો
+@msg	The list's items changed before the choice was taken	પસંદગી લેવાય તે પહેલાં યાદીની આઇટમ્સ બદલાઈ ગઈ
+@msg	This effect	આ ઇફેક્ટ
+@msg	TypeError: {e}	TypeError: {e}
+@msg	URIError: {e}	URIError: {e}
+@msg	Unembedded to {_1}	{_1} પર અનએમ્બેડ કર્યું
+@msg	Your unsaved changes are kept in this browser: reload the page to get them back.	તમારા ન સાચવેલા ફેરફારો આ બ્રાઉઝરમાં રાખેલા છે: તેમને પાછા મેળવવા માટે પેજ ફરી લોડ કરો.
+@msg	`commands` must be a list of commands, each with an `id` and a `label`	`commands` આદેશોની યાદી હોવી જોઈએ, દરેકમાં `id` અને `label` સાથે
+@msg	`count` must be a whole number from 3 to 1000	`count` 3 થી 1000 સુધીની પૂર્ણ સંખ્યા હોવી જોઈએ
+@msg	`kind` must be one of: rectangle, ellipse, polygon, star, ring, arrow, cross, heart, gear, bubble	`kind` આમાંથી એક હોવું જોઈએ: rectangle, ellipse, polygon, star, ring, arrow, cross, heart, gear, bubble
+@msg	`kinsoku` must be "none", "hard" or "soft"	`kinsoku` "none", "hard" અથવા "soft" હોવું જોઈએ
+@msg	`leading` must be from 0.1 to 5000, or null for Auto	`leading` 0.1 થી 5000 સુધી હોવું જોઈએ, અથવા ઑટો માટે null
+@msg	`opacity` must be true or false	`opacity` true અથવા false હોવું જોઈએ
+@msg	`source` is the only path in series group `target`	`source` શ્રેણી ગ્રૂપ `target` માંનો એકમાત્ર પાથ છે
+@msg	`{_1}` is no save command	`{_1}` સાચવવાનો આદેશ નથી
+@msg	`{color}` is not a colour (#rrggbb or a preset name)	`{color}` રંગ નથી (#rrggbb અથવા પ્રીસેટ નામ)
+@msg	`{key}` must be a #rrggbb color or a layer color name	`{key}` #rrggbb રંગ અથવા લેયરના રંગનું નામ હોવું જોઈએ
+@msg	`{key}` must be from {_1} to {shift_max}	`{key}` {_1} થી {shift_max} સુધી હોવું જોઈએ
+@msg	`{name}` can't be edited this way	`{name}` આ રીતે સંપાદિત કરી શકાતું નથી
+@msg	`{name}` has no art (only scatter, art and pattern brushes do)	`{name}` પાસે કોઈ આર્ટ નથી (ફક્ત સ્કેટર, આર્ટ અને પેટર્ન બ્રશ પાસે હોય છે)
+@msg	`{name}` is a built-in workspace; choose another name	`{name}` બિલ્ટ-ઇન વર્કસ્પેસ છે; બીજું નામ પસંદ કરો
+@msg	`{name}`: {k}: baseline must be {_1} to {_2}%	`{name}`: {k}: બેઝલાઇન {_1} થી {_2}% હોવી જોઈએ
+@msg	`{name}`: {k}: give a font	`{name}`: {k}: ફોન્ટ આપો
+@msg	`{name}`: {k}: only kana can be scaled at the center	`{name}`: {k}: ફક્ત કાના જ કેન્દ્રમાં સ્કેલ કરી શકાય છે
+@msg	`{name}`: {k}: only kana, roman and numerals can be scaled	`{name}`: {k}: ફક્ત કાના, રોમન અને અંકો જ સ્કેલ કરી શકાય છે
+@msg	`{name}`: {k}: scale must be {_1} to {_2}%	`{name}`: {k}: સ્કેલ {_1} થી {_2}% હોવો જોઈએ
+@msg	`{name}`: {k}: size must be {_1} to {_2}%	`{name}`: {k}: કદ {_1} થી {_2}% હોવું જોઈએ
+@msg	`{s}` is not a colour (#rrggbb or a preset name)	`{s}` રંગ નથી (#rrggbb અથવા પ્રીસેટ નામ)
+@msg	`{to}` is not an available name	`{to}` ઉપલબ્ધ નામ નથી
+@msg	a PostScript error ({name} in `{op}`)	PostScript ભૂલ (`{op}` માં {name})
+@msg	a PostScript error ({name} in `{op}`), in {procs}	{procs} માં PostScript ભૂલ (`{op}` માં {name})
+@msg	a PostScript error ({name} in `{op}`: {at})	PostScript ભૂલ (`{op}` માં {name}: {at})
+@msg	a PostScript error ({name} in `{op}`: {at}), in {procs}	{procs} માં PostScript ભૂલ (`{op}` માં {name}: {at})
+@msg	a PostScript error ({name} in `{op}`: {at}; {meaning})	PostScript ભૂલ (`{op}` માં {name}: {at}; {meaning})
+@msg	a PostScript error ({name} in `{op}`: {at}; {meaning}), in {procs}	{procs} માં PostScript ભૂલ (`{op}` માં {name}: {at}; {meaning})
+@msg	a PostScript error ({name} in `{op}`; {meaning})	PostScript ભૂલ (`{op}` માં {name}; {meaning})
+@msg	a PostScript error ({name} in `{op}`; {meaning}), in {procs}	{procs} માં PostScript ભૂલ (`{op}` માં {name}; {meaning})
+@msg	a PostScript error ({name})	PostScript ભૂલ ({name})
+@msg	a PostScript error ({name}; {meaning})	PostScript ભૂલ ({name}; {meaning})
+@msg	a bitmap is empty	એક બિટમેપ ખાલી છે
+@msg	a bitmap is too large to read	એક બિટમેપ વાંચવા માટે ખૂબ મોટું છે
+@msg	a blur's stdDeviation	બ્લરનું stdDeviation
+@msg	a clipping path can't be attached to a path	ક્લિપિંગ પાથને પાથ સાથે જોડી શકાતો નથી
+@msg	a clipping path can't take objects	ક્લિપિંગ પાથ ઑબ્જેક્ટ્સ લઈ શકતો નથી
+@msg	a graph's records don't end where they should: its art was read as it is	ગ્રાફના રેકોર્ડ જ્યાં પૂરા થવા જોઈએ ત્યાં પૂરા થતા નથી: તેનું આર્ટ જેમ છે તેમ વંચાયું
+@msg	a layer couldn't be read	એક લેયર વાંચી શકાયું નહીં
+@msg	a line or other open path that encloses no area contributes no area to the compound shape; to include it, apply Object › Path › Outline Stroke to it first	રેખા કે અન્ય ખુલ્લો પાથ કોઈ ક્ષેત્રફળ ઘેરતો ન હોય તો તે કમ્પાઉન્ડ આકારમાં કોઈ ક્ષેત્રફળ ઉમેરતો નથી; તેને સામેલ કરવા, પહેલાં તેના પર ઑબ્જેક્ટ › પાથ › સ્ટ્રોકની આઉટલાઇન લાગુ કરો
+@msg	a line or other open path that encloses no area does not change the result's shape; to include it, apply Object › Path › Outline Stroke to it first	રેખા કે અન્ય ખુલ્લો પાથ કોઈ ક્ષેત્રફળ ઘેરતો ન હોય તો તે પરિણામનો આકાર બદલતો નથી; તેને સામેલ કરવા, પહેલાં તેના પર ઑબ્જેક્ટ › પાથ › સ્ટ્રોકની આઉટલાઇન લાગુ કરો
+@msg	a mask that covers several layers comes in as a clipping group in each layer it covers	ઘણાં લેયરને આવરતું માસ્ક તે આવરે છે તે દરેક લેયરમાં ક્લિપિંગ ગ્રૂપ તરીકે આવે છે
+@msg	a path inside a compound path, blend, envelope, repeat or Intertwine group can't take objects	કમ્પાઉન્ડ પાથ, બ્લેન્ડ, એન્વેલોપ, રિપીટ અથવા ઇન્ટરટ્વાઇન ગ્રૂપની અંદરનો પાથ ઑબ્જેક્ટ્સ લઈ શકતો નથી
+@msg	a preset named `{_1}` exists	`{_1}` નામનું પ્રીસેટ અસ્તિત્વમાં છે
+@msg	a script is running: stop it or wait for it to finish	સ્ક્રિપ્ટ ચાલી રહી છે: તેને રોકો અથવા તે પૂરી થાય તેની રાહ જુઓ
+@msg	a variable library holds text variables, and the document has none	વેરિએબલ લાઇબ્રેરીમાં ટેક્સ્ટ વેરિએબલ્સ હોય છે, અને દસ્તાવેજમાં એક પણ નથી
+@msg	a {width}×{height} screenshot's byte count overflows	{width}×{height} સ્ક્રીનશૉટના બાઇટની સંખ્યા મર્યાદા વટાવે છે
+@msg	an embedded image of {_1} × {_2} pixels was reduced to {_3} × {_4} pixels to keep the layers	લેયર જાળવવા માટે {_1} × {_2} પિક્સેલની એમ્બેડ કરેલી ઇમેજ ઘટાડીને {_3} × {_4} પિક્સેલ કરાઈ
+@msg	an image Lantern Vector can't read was left out	Lantern Vector વાંચી ન શકે તેવી એક ઇમેજ છોડી દેવાઈ
+@msg	an image of {declared_w} × {declared_h} pixels is too large to draw	{declared_w} × {declared_h} પિક્સેલની ઇમેજ દોરવા માટે ખૂબ મોટી છે
+@msg	an image of {w} × {h} pixels is shown at reduced size	{w} × {h} પિક્સેલની ઇમેજ ઘટાડેલા કદમાં બતાવાય છે
+@msg	an image that couldn't be read was left out	વાંચી ન શકાયેલી એક ઇમેજ છોડી દેવાઈ
+@msg	an image whose data is cut short was left out	અધૂરા ડેટાવાળી એક ઇમેજ છોડી દેવાઈ
+@msg	anchor must name a registered panel	anchor માં રજિસ્ટર કરેલી પેનલનું નામ હોવું જોઈએ
+@msg	area type in frames too short for a line of the font it shows in got taller frames ({_1}): their type wouldn't show otherwise	એરિયા ટાઇપ જે ફોન્ટમાં દેખાય છે તેની એક લાઇન માટે જેની ફ્રેમ ટૂંકી હતી તેની ફ્રેમ ઊંચી કરાઈ ({_1}): નહીંતર તેમનું ટાઇપ દેખાત નહીં
+@msg	artboardLayout.columns must be 1 or more	artboardLayout.columns 1 અથવા વધુ હોવું જોઈએ
+@msg	artboards must be a number	artboards સંખ્યા હોવી જોઈએ
+@msg	automation filesystem access is not granted: read authority is absent: {path}	ઑટોમેશનને ફાઇલસિસ્ટમની ઍક્સેસ અપાઈ નથી: વાંચવાનો અધિકાર નથી: {path}
+@msg	automation filesystem access is not granted: write authority is absent: {path}	ઑટોમેશનને ફાઇલસિસ્ટમની ઍક્સેસ અપાઈ નથી: લખવાનો અધિકાર નથી: {path}
+@msg	automation path rejected: outside the read root {root}: {path}	ઑટોમેશન પાથ નકાર્યો: રીડ રૂટ {root} ની બહાર: {path}
+@msg	automation path rejected: outside the read roots {roots}: {path}	ઑટોમેશન પાથ નકાર્યો: રીડ રૂટ્સ {roots} ની બહાર: {path}
+@msg	automation path rejected: outside the write root {root}: {path}	ઑટોમેશન પાથ નકાર્યો: રાઇટ રૂટ {root} ની બહાર: {path}
+@msg	automation path rejected: outside the write roots {roots}: {path}	ઑટોમેશન પાથ નકાર્યો: રાઇટ રૂટ્સ {roots} ની બહાર: {path}
+@msg	automation path rejected: reserved device names are not allowed: {path}	ઑટોમેશન પાથ નકાર્યો: આરક્ષિત ડિવાઇસ નામો માન્ય નથી: {path}
+@msg	axis must be "vertical", "horizontal" or an angle in degrees, not `{v}`	axis "vertical", "horizontal" અથવા ડિગ્રીમાં ખૂણો હોવું જોઈએ, `{v}` નહીં
+@msg	bad fill {v}	ખોટું ફિલ {v}
+@msg	bad shortcut	ખોટો શોર્ટકટ
+@msg	before must name a panel	before માં પેનલનું નામ હોવું જોઈએ
+@msg	below and above must name a panel floating in another group	below અને above માં બીજા ગ્રૂપમાં ફ્લોટ થતી પેનલનું નામ હોવું જોઈએ
+@msg	brushes Lantern Vector can't read yet were left out of the Brushes panel ({_1})	Lantern Vector હજુ વાંચી ન શકે તેવા બ્રશ બ્રશ પેનલમાંથી છોડી દેવાયા ({_1})
+@msg	call depth	કૉલની ઊંડાઈ
+@msg	can't parse shortcut `{c}`	શોર્ટકટ `{c}` વાંચી શકાતો નથી
+@msg	cannot distort a zero-size bounding box	શૂન્ય કદના બાઉન્ડિંગ બૉક્સને વિકૃત કરી શકાતું નથી
+@msg	check a layer to export	એક્સપોર્ટ કરવા માટે લેયર પર ટિક કરો
+@msg	choice must be "merge" or "add", not `{choice}`	choice "merge" અથવા "add" હોવું જોઈએ, `{choice}` નહીં
+@msg	choose a direction to divide in	વિભાજન કરવાની દિશા પસંદ કરો
+@msg	choose a file or folder first, or deny	પહેલાં ફાઇલ અથવા ફોલ્ડર પસંદ કરો, અથવા નકારો
+@msg	choose anchors where two sides meet at an angle: only those take a corner	જ્યાં બે બાજુઓ ખૂણે મળે છે તેવા એન્કર પસંદ કરો: ફક્ત તે જ ખૂણો લે છે
+@msg	clipping paths	ક્લિપિંગ પાથ
+@msg	colorTable.{what}: at most {MAX_TABLE} colours	colorTable.{what}: વધુમાં વધુ {MAX_TABLE} રંગો
+@msg	colors in CDR color models Lantern Vector doesn't read were opened as black	Lantern Vector ન વાંચતું હોય તેવા CDR રંગ મોડેલના રંગો કાળા તરીકે ખોલાયા
+@msg	colors in CMX color models Lantern Vector doesn't read were opened as black	Lantern Vector ન વાંચતું હોય તેવા CMX રંગ મોડેલના રંગો કાળા તરીકે ખોલાયા
+@msg	column docks a set as a dock column, with no anchor or icon	column સેટને ડૉક કૉલમ તરીકે ડૉક કરે છે, anchor અથવા icon વિના
+@msg	command `{id}` is not available right now	આદેશ `{id}` અત્યારે ઉપલબ્ધ નથી
+@msg	command {name} must be an object with an `id` and a `label`	આદેશ {name} `id` અને `label` ધરાવતો ઑબ્જેક્ટ હોવો જોઈએ
+@msg	commands[{i}]: missing `command`	commands[{i}]: `command` ખૂટે છે
+@msg	compressed (RLE) bitmaps can't be read yet	કમ્પ્રેસ કરેલા (RLE) બિટમેપ હજુ વાંચી શકાતા નથી
+@msg	damaged	નુકસાનગ્રસ્ત
+@msg	damaged parts of the drawing were left out	ડ્રૉઇંગના નુકસાનગ્રસ્ત ભાગો છોડી દેવાયા
+@msg	docking action contains an unknown panel or an excessive split path	ડૉકિંગ ક્રિયામાં અજાણી પેનલ અથવા વધુ પડતો લાંબો સ્પ્લિટ પાથ છે
+@msg	every search thread stopped on an internal error (please report this bug)	દરેક શોધ થ્રેડ આંતરિક ભૂલને કારણે અટકી ગયો (કૃપા કરીને આ બગની જાણ કરો)
+@msg	feConvolveMatrix's order	feConvolveMatrix નું order
+@msg	feMorphology's radius	feMorphology નું radius
+@msg	give `path`, an SVG file, or `svg`, SVG text	`path` (SVG ફાઇલ) અથવા `svg` (SVG ટેક્સ્ટ) આપો
+@msg	give either `start` for a new path or `id`, not both	નવા પાથ માટે `start` અથવા `id` આપો, બંને નહીં
+@msg	give one of `path`, `name` and `data`	`path`, `name` અને `data` માંથી એક આપો
+@msg	give only one of onto, below and above	onto, below અને above માંથી ફક્ત એક આપો
+@msg	give the path `id` and the width point `index`	પાથનું `id` અને પહોળાઈ બિંદુનું `index` આપો
+@msg	gradient “{name}” isn't defined in the file: a plain colour stands in for it	ગ્રેડિયન્ટ “{name}” ફાઇલમાં વ્યાખ્યાયિત નથી: તેની જગ્યાએ સાદો રંગ વપરાય છે
+@msg	graphs come in as plain art, without their data or settings	ગ્રાફ તેમના ડેટા કે સેટિંગ્સ વિના સાદા આર્ટ તરીકે આવે છે
+@msg	group must be true or false	group true અથવા false હોવું જોઈએ
+@msg	icon only docks a panel in the icon column, with no anchor	icon ફક્ત આઇકન કૉલમમાં પેનલ ડૉક કરે છે, anchor વિના
+@msg	image {_1} cannot be distorted this way: its corners would be too close together for a perspective map	ઇમેજ {_1} આ રીતે વિકૃત કરી શકાતી નથી: તેના ખૂણા પરસ્પેક્ટિવ મેપ માટે એકબીજાની ખૂબ નજીક હશે
+@msg	image {_1} cannot be distorted this way: its corners would cross the warp's horizon	ઇમેજ {_1} આ રીતે વિકૃત કરી શકાતી નથી: તેના ખૂણા વૉર્પની ક્ષિતિજ ઓળંગશે
+@msg	image {_1} cannot be distorted this way: its corners would not make a convex shape	ઇમેજ {_1} આ રીતે વિકૃત કરી શકાતી નથી: તેના ખૂણા બહિર્મુખ આકાર બનાવશે નહીં
+@msg	images past the most pixels one file may hold were left out	એક ફાઇલ રાખી શકે તે મહત્તમ પિક્સેલથી આગળની ઇમેજ છોડી દેવાઈ
+@msg	invalid assignment target	અમાન્ય અસાઇનમેન્ટ લક્ષ્ય
+@msg	invalid native panel set	અમાન્ય નેટિવ પેનલ સેટ
+@msg	invalid restored panel group	અમાન્ય પુનઃસ્થાપિત પેનલ ગ્રૂપ
+@msg	is not an image Lantern Vector reads	Lantern Vector વાંચે તેવી ઇમેજ નથી
+@msg	it decompresses to more than {_1} MB	તે ડિકમ્પ્રેસ થઈને {_1} MB કરતાં વધુ થાય છે
+@msg	it has more than one artboard	તેમાં એક કરતાં વધુ આર્ટબોર્ડ છે
+@msg	it uses `{at}`, which Lantern Vector's PostScript reader doesn't know	તે `{at}` વાપરે છે, જેને Lantern Vector નું PostScript રીડર જાણતું નથી
+@msg	it uses `{at}`, which Lantern Vector's PostScript reader doesn't know, in {procs}	તે {procs} માં `{at}` વાપરે છે, જેને Lantern Vector નું PostScript રીડર જાણતું નથી
+@msg	its Windows metafile preview was opened instead, which may simplify the art	તેના બદલે તેનું Windows મેટાફાઇલ પ્રીવ્યૂ ખોલાયું, જે આર્ટને સરળ બનાવી શકે છે
+@msg	its Zstandard compression is damaged	તેનું Zstandard કમ્પ્રેશન નુકસાનગ્રસ્ત છે
+@msg	its editing data has no layers	તેના એડિટિંગ ડેટામાં કોઈ લેયર નથી
+@msg	its editing data is damaged	તેનો એડિટિંગ ડેટા નુકસાનગ્રસ્ત છે
+@msg	its layers use {_1}, which aren't read yet	તેનાં લેયર {_1} વાપરે છે, જે હજુ વંચાતાં નથી
+@msg	its preview was placed instead, at screen resolution	તેના બદલે તેનું પ્રીવ્યૂ સ્ક્રીન રિઝોલ્યુશન પર મુકાયું
+@msg	keepColors: none of the colors the trace found matches {c}, so nothing of it is traced.	keepColors: ટ્રેસને મળેલો કોઈ રંગ {c} સાથે મેળ ખાતો નથી, તેથી તેનું કંઈ ટ્રેસ થતું નથી.
+@msg	layers in blend modes Lantern Vector doesn't have ({modes}) were merged with the layers below them	Lantern Vector પાસે ન હોય તેવા બ્લેન્ડ મોડ ({modes}) નાં લેયર તેમની નીચેનાં લેયર સાથે મર્જ કરાયાં
+@msg	linked pictures show the low-resolution preview saved in the file until their files are found: relink them in the Links panel	લિંક કરેલાં ચિત્રો તેમની ફાઇલો ન મળે ત્યાં સુધી ફાઇલમાં સાચવેલું ઓછા રિઝોલ્યુશનનું પ્રીવ્યૂ બતાવે છે: તેમને લિંક્સ પેનલમાં ફરી લિંક કરો
+@msg	linked pictures with no preview in the file show a placeholder until their files are found: relink them in the Links panel	ફાઇલમાં પ્રીવ્યૂ ન હોય તેવાં લિંક કરેલાં ચિત્રો તેમની ફાઇલો ન મળે ત્યાં સુધી પ્લેસહોલ્ડર બતાવે છે: તેમને લિંક્સ પેનલમાં ફરી લિંક કરો
+@msg	linked type areas past Lantern Vector's limits were left out	Lantern Vector ની મર્યાદાથી આગળના લિંક કરેલા ટાઇપ એરિયા છોડી દેવાયા
+@msg	manifest: {e} at line {line} column {column}	મેનિફેસ્ટ: લાઇન {line} કૉલમ {column} પર {e}
+@msg	memory budget	મેમરી બજેટ
+@msg	missing panel layout	પેનલ લેઆઉટ ખૂટે છે
+@msg	more names that aren't UTF-8 were read as {label} ({count})	UTF-8 ન હોય તેવાં વધુ નામો {label} તરીકે વંચાયાં ({count})
+@msg	more than one action is named “{_1}”	એક કરતાં વધુ ક્રિયાનું નામ “{_1}” છે
+@msg	move requires a destination panel	ખસેડવા માટે ગંતવ્ય પેનલ જોઈએ
+@msg	move requires an existing destination panel	ખસેડવા માટે અસ્તિત્વમાં હોય તેવી ગંતવ્ય પેનલ જોઈએ
+@msg	no format takes it (see document.formats)	કોઈ ફોર્મેટ તેને લેતું નથી (document.formats જુઓ)
+@msg	no gradient stop or freeform point is selected	કોઈ ગ્રેડિયન્ટ સ્ટૉપ અથવા ફ્રીફોર્મ બિંદુ પસંદ કરેલું નથી
+@msg	no preset editor	કોઈ પ્રીસેટ એડિટર નથી
+@msg	no print preset named `{name}`	`{name}` નામનું કોઈ પ્રિન્ટ પ્રીસેટ નથી
+@msg	no save format takes it (see file.formatOptions)	સાચવવાનું કોઈ ફોર્મેટ તેને લેતું નથી (file.formatOptions જુઓ)
+@msg	node {_1} is on a locked artboard	નોડ {_1} લૉક કરેલા આર્ટબોર્ડ પર છે
+@msg	not a stored central record	સંગ્રહિત કેન્દ્રીય રેકોર્ડ નથી
+@msg	not found	મળ્યું નહીં
+@msg	nothing in data set {name} was applied: no object is bound to a variable it has a value for	ડેટા સેટ {name} માંથી કંઈ લાગુ કરાયું નહીં: તેમાં જેનું મૂલ્ય છે તેવા વેરિએબલ સાથે કોઈ ઑબ્જેક્ટ બાઉન્ડ નથી
+@msg	nothing to enclose	ઘેરવા માટે કંઈ નથી
+@msg	objects inside a blend, envelope, repeat or Intertwine group can't be attached to a path	બ્લેન્ડ, એન્વેલોપ, રિપીટ અથવા ઇન્ટરટ્વાઇન ગ્રૂપની અંદરના ઑબ્જેક્ટ્સને પાથ સાથે જોડી શકાતા નથી
+@msg	objects that drew differently from the file's own page came in as its art: {_1}	ફાઇલના પોતાના પેજથી જુદા દોરાયેલા ઑબ્જેક્ટ્સ તેના આર્ટ તરીકે આવ્યા: {_1}
+@msg	objects with several fills or strokes, variable-width strokes, effects or brushes came in as their drawn look ({_1}): their appearance isn't editable yet	એકથી વધુ ફિલ અથવા સ્ટ્રોક, બદલાતી પહોળાઈના સ્ટ્રોક, ઇફેક્ટ્સ અથવા બ્રશવાળા ઑબ્જેક્ટ્સ તેમના દોરાયેલા દેખાવ તરીકે આવ્યા ({_1}): તેમનો દેખાવ હજુ સંપાદિત કરી શકાતો નથી
+@msg	only a dock group above or below others collapses, not one beside another	ફક્ત બીજાં ગ્રૂપની ઉપર કે નીચેનું ડૉક ગ્રૂપ જ સંકોચાય છે, બીજા ગ્રૂપની બાજુનું નહીં
+@msg	onto must name a floating panel	onto માં ફ્લોટિંગ પેનલનું નામ હોવું જોઈએ
+@msg	onto must name a panel floating in another group	onto માં બીજા ગ્રૂપમાં ફ્લોટ થતી પેનલનું નામ હોવું જોઈએ
+@msg	order is a whole number from 0 to {others}, not `{v}`	order 0 થી {others} સુધીની પૂર્ણ સંખ્યા છે, `{v}` નહીં
+@msg	other objects	અન્ય ઑબ્જેક્ટ્સ
+@msg	output.outputIntent: no profile is called “{name}”, and a {std} output intent embeds its profile	output.outputIntent: “{name}” નામની કોઈ પ્રોફાઇલ નથી, અને {std} આઉટપુટ ઇન્ટેન્ટ પોતાની પ્રોફાઇલ એમ્બેડ કરે છે
+@msg	output.outputIntent: no profile is called “{name}”: a {std} output intent embeds a profile, or names a registered printing condition (outputConditionId and registry)	output.outputIntent: “{name}” નામની કોઈ પ્રોફાઇલ નથી: {std} આઉટપુટ ઇન્ટેન્ટ પ્રોફાઇલ એમ્બેડ કરે છે, અથવા રજિસ્ટર્ડ પ્રિન્ટિંગ કન્ડિશનનું નામ આપે છે (outputConditionId અને registry)
+@msg	output.outputIntent: {std} files print in CMYK, and “{name}” is an RGB profile	output.outputIntent: {std} ફાઇલો CMYK માં પ્રિન્ટ થાય છે, અને “{name}” RGB પ્રોફાઇલ છે
+@msg	output.outputIntent: “{name}” is a grey profile, which can't be a {std} output intent	output.outputIntent: “{name}” ગ્રે પ્રોફાઇલ છે, જે {std} આઉટપુટ ઇન્ટેન્ટ ન હોઈ શકે
+@msg	panel group is empty	પેનલ ગ્રૂપ ખાલી છે
+@msg	panel is not in a dock group	પેનલ ડૉક ગ્રૂપમાં નથી
+@msg	panel must name a registered panel	panel માં રજિસ્ટર કરેલી પેનલનું નામ હોવું જોઈએ
+@msg	passwords can have up to {MAX_PASSWORD} bytes	પાસવર્ડ વધુમાં વધુ {MAX_PASSWORD} બાઇટના હોઈ શકે છે
+@msg	patterns nested too deeply are filled with mid-grey	ખૂબ ઊંડે નેસ્ટ કરેલી પેટર્ન મધ્યમ ગ્રે રંગથી ભરાય છે
+@msg	procedures nested too deeply	પ્રોસીજર ખૂબ ઊંડે નેસ્ટ કરેલી છે
+@msg	raster effects on object {object}: requested {requested} ppi, achieved {achieved} ppi due to the 64 million pixel cap	ઑબ્જેક્ટ {object} પર રાસ્ટર ઇફેક્ટ્સ: {requested} ppi માંગ્યા, 6.4 કરોડ પિક્સેલની મર્યાદાને કારણે {achieved} ppi મળ્યા
+@msg	run(input, params) returned no output object	run(input, params) એ કોઈ આઉટપુટ ઑબ્જેક્ટ પાછો આપ્યો નહીં
+@msg	saved panel layout is invalid; reset the workspace first	સાચવેલું પેનલ લેઆઉટ અમાન્ય છે; પહેલાં વર્કસ્પેસ રીસેટ કરો
+@msg	select the art to export first	પહેલાં એક્સપોર્ટ કરવાનું આર્ટ પસંદ કરો
+@msg	shadings of an unknown type were left out	અજાણ્યા પ્રકારનાં શેડિંગ છોડી દેવાયાં
+@msg	shadings of more than 4096 patches or triangles were left out	4096 કરતાં વધુ પૅચ અથવા ત્રિકોણવાળાં શેડિંગ છોડી દેવાયાં
+@msg	shadings whose functions are of an unknown type are filled with their middle colour	જેનાં ફંક્શન અજાણ્યા પ્રકારનાં છે તેવાં શેડિંગ તેમના વચ્ચેના રંગથી ભરાય છે
+@msg	size must be positive	કદ ધન હોવું જોઈએ
+@msg	sizeMode is "fixed" or "pressure", not `{other}`	sizeMode "fixed" અથવા "pressure" છે, `{other}` નહીં
+@msg	sizeMode is "fixed" or "pressure", not {other}	sizeMode "fixed" અથવા "pressure" છે, {other} નહીં
+@msg	sizeVariation must be 0 or more	sizeVariation 0 અથવા વધુ હોવું જોઈએ
+@msg	some text is hidden or locked, so its font wasn't replaced	કેટલુંક ટેક્સ્ટ છુપાયેલું અથવા લૉક કરેલું છે, તેથી તેનો ફોન્ટ બદલાયો નહીં
+@msg	that makes too many pieces (at most 100000): make the dashes longer	તેનાથી ઘણા બધા ટુકડા થાય છે (વધુમાં વધુ 100000): ડૅશ લાંબા કરો
+@msg	the EMF header is damaged	EMF હેડર નુકસાનગ્રસ્ત છે
+@msg	the Japanese layout rules of legacy type were left out	જૂના ટાઇપના જાપાનીઝ લેઆઉટ નિયમો છોડી દેવાયા
+@msg	the Line Breaking setting of legacy type was left out	જૂના ટાઇપની લાઇન બ્રેકિંગ સેટિંગ છોડી દેવાઈ
+@msg	the PDF is no longer loaded	PDF હવે લોડ કરેલી નથી
+@msg	the PDF part couldn't be read ({_1}): the file opened from its editing data	PDF ભાગ વાંચી શકાયો નહીં ({_1}): ફાઇલ તેના એડિટિંગ ડેટામાંથી ખૂલી
+@msg	the Save PDF dialog didn't open	PDF સાચવો ડાયલૉગ ખૂલ્યો નહીં
+@msg	the Simplify slider is not open	સરળ બનાવો સ્લાઇડર ખુલ્લું નથી
+@msg	the Smooth slider is not open	સ્મૂધ સ્લાઇડર ખુલ્લું નથી
+@msg	the WMF header is damaged	WMF હેડર નુકસાનગ્રસ્ત છે
+@msg	the action set ids are not a list	ક્રિયા સેટના ID યાદી નથી
+@msg	the art on them differs from the page's in {_1}% of it: they come from its editing data all the same	તેમના પરનું આર્ટ પેજના આર્ટથી તેના {_1}% માં જુદું છે: તેમ છતાં તે તેના એડિટિંગ ડેટામાંથી આવે છે
+@msg	the bitmaps hold more pixels than one file may	બિટમેપમાં એક ફાઇલ રાખી શકે તેના કરતાં વધુ પિક્સેલ છે
+@msg	the compressed file unpacks to more than {_1} MB	કમ્પ્રેસ કરેલી ફાઇલ ખૂલીને {_1} MB કરતાં વધુ થાય છે
+@msg	the default printer	ડિફોલ્ટ પ્રિન્ટર
+@msg	the dialog it was opened over is no longer open	તે જેની ઉપર ખોલાયો હતો તે ડાયલૉગ હવે ખુલ્લો નથી
+@msg	the drawing is no longer loaded	ડ્રૉઇંગ હવે લોડ કરેલું નથી
+@msg	the file is no longer loaded	ફાઇલ હવે લોડ કરેલી નથી
+@msg	the file was read up to an error ({why}): what follows it was left out	ફાઇલ ભૂલ ({why}) સુધી વંચાઈ: તેના પછીનું છોડી દેવાયું
+@msg	the file's layers weren't read ({_1}): it comes in as its page, in one layer	ફાઇલનાં લેયર વંચાયાં નહીં ({_1}): તે એક લેયરમાં તેના પેજ તરીકે આવે છે
+@msg	the file's layers weren't read from its editing data ({_1}): they come from its PDF part	ફાઇલનાં લેયર તેના એડિટિંગ ડેટામાંથી વંચાયાં નહીં ({_1}): તે તેના PDF ભાગમાંથી આવે છે
+@msg	the file's variable bindings weren't all read (bindings skipped: {_1}): those objects aren't bound to their variables	ફાઇલનાં બધાં વેરિએબલ બાઇન્ડિંગ વંચાયાં નહીં (છોડેલાં બાઇન્ડિંગ: {_1}): તે ઑબ્જેક્ટ્સ તેમના વેરિએબલ્સ સાથે બાઉન્ડ નથી
+@msg	the file's variable library couldn't be read: the Variables panel doesn't list it	ફાઇલની વેરિએબલ લાઇબ્રેરી વાંચી શકાઈ નહીં: વેરિએબલ્સ પેનલ તેને બતાવતી નથી
+@msg	the file's variable library was partly read (entries skipped: {_1}): the Variables panel lists the rest	ફાઇલની વેરિએબલ લાઇબ્રેરી અંશતઃ વંચાઈ (છોડેલી એન્ટ્રી: {_1}): વેરિએબલ્સ પેનલ બાકીની બતાવે છે
+@msg	the knockout of 1 layer wasn't applied	1 લેયરનું નૉકઆઉટ લાગુ કરાયું નહીં
+@msg	the knockout of {n} layers wasn't applied	{n} લેયરનું નૉકઆઉટ લાગુ કરાયું નહીં
+@msg	the layer effects of 1 layer weren't drawn	1 લેયરની લેયર ઇફેક્ટ્સ દોરાઈ નહીં
+@msg	the layer effects of {n} layers weren't drawn	{n} લેયરની લેયર ઇફેક્ટ્સ દોરાઈ નહીં
+@msg	the layers can't be read ({e}): the file opened as its merged image	લેયર વાંચી શકાતાં નથી ({e}): ફાઇલ તેની મર્જ કરેલી ઇમેજ તરીકે ખૂલી
+@msg	the layers can't be read ({e}): the file was placed as its merged image	લેયર વાંચી શકાતાં નથી ({e}): ફાઇલ તેની મર્જ કરેલી ઇમેજ તરીકે મુકાઈ
+@msg	the line is too long, or the paths it passes too many, to check	ચકાસવા માટે રેખા ખૂબ લાંબી છે, અથવા તે ઘણા બધા પાથમાંથી પસાર થાય છે
+@msg	the name `{name}` isn't UTF-8 and was read as {label}: if it looks wrong, open the file with another legacyNameEncoding	નામ `{name}` UTF-8 નથી અને {label} તરીકે વંચાયું: જો તે ખોટું લાગે, તો ફાઇલને બીજા legacyNameEncoding સાથે ખોલો
+@msg	the name `{name}` isn't UTF-8, and parts of it aren't valid {label} either: open the file with another legacyNameEncoding	નામ `{name}` UTF-8 નથી, અને તેના ભાગો માન્ય {label} પણ નથી: ફાઇલને બીજા legacyNameEncoding સાથે ખોલો
+@msg	the open and permissions passwords must differ	ખોલવાનો અને પરવાનગીઓનો પાસવર્ડ અલગ હોવા જોઈએ
+@msg	the page of artboard {n} is {size}, longer than PDF's page limit of 14,400 pt (200 in): it is written with a UserUnit of {unit}, so apps that ignore UserUnit show it that many times smaller	આર્ટબોર્ડ {n} નું પેજ {size} છે, જે PDF ની 14,400 pt (200 in) ની પેજ મર્યાદા કરતાં લાંબું છે: તે {unit} ના UserUnit સાથે લખાયું છે, તેથી UserUnit ને અવગણતી ઍપ્સ તેને તેટલા ગણું નાનું બતાવે છે
+@msg	the page of artboard {n} is {size}, longer than PDF's page limit of 14,400 pt (200 in): it is written with a UserUnit of {unit}, so apps that ignore UserUnit show it that many times smaller: turn on Write pages longer than 200 in at full size in points	આર્ટબોર્ડ {n} નું પેજ {size} છે, જે PDF ની 14,400 pt (200 in) ની પેજ મર્યાદા કરતાં લાંબું છે: તે {unit} ના UserUnit સાથે લખાયું છે, તેથી UserUnit ને અવગણતી ઍપ્સ તેને તેટલા ગણું નાનું બતાવે છે: 200 in થી લાંબા પેજ પૂરા કદમાં, પોઇન્ટ્સમાં લખો ચાલુ કરો
+@msg	the page of artboard {n} is {size}, longer than PDF's page limit of 14,400 pt (200 in): {label} pages are written without a UserUnit, in points, and apps that keep to the limit cut the page to 200 in	આર્ટબોર્ડ {n} નું પેજ {size} છે, જે PDF ની 14,400 pt (200 in) ની પેજ મર્યાદા કરતાં લાંબું છે: {label} પેજ UserUnit વિના, પોઇન્ટ્સમાં લખાય છે, અને મર્યાદા પાળતી ઍપ્સ પેજને 200 in સુધી કાપે છે
+@msg	the page of artboard {n} is {size}, too long and narrow for PDF's page sides of 3 to 14,400 units: it is written with a UserUnit of {unit}, which keeps the short side at 3 units or more, and apps that keep to the limit cut the long side to 14,400 units	આર્ટબોર્ડ {n} નું પેજ {size} છે, જે PDF ની 3 થી 14,400 એકમની પેજ બાજુઓ માટે ખૂબ લાંબું અને સાંકડું છે: તે {unit} ના UserUnit સાથે લખાયું છે, જે ટૂંકી બાજુને 3 કે વધુ એકમ રાખે છે, અને મર્યાદા પાળતી ઍપ્સ લાંબી બાજુને 14,400 એકમ સુધી કાપે છે
+@msg	the paint behind the proxy is not a gradient	પ્રોક્સી પાછળનો પેઇન્ટ ગ્રેડિયન્ટ નથી
+@msg	the panels are not shown	પેનલ બતાવેલી નથી
+@msg	the paths are too many or too tangled to find where they cross	પાથ ક્યાં એકબીજાને છેદે છે તે શોધવા માટે તે ઘણા બધા અથવા ખૂબ ગૂંચવાયેલા છે
+@msg	the rectangle or line reaches too many paths to check	લંબચોરસ અથવા રેખા ચકાસવા માટે ઘણા બધા પાથ સુધી પહોંચે છે
+@msg	the screen color sampler did not answer	સ્ક્રીન કલર સેમ્પલરે જવાબ આપ્યો નહીં
+@msg	the screen color sampler failed	સ્ક્રીન કલર સેમ્પલર નિષ્ફળ ગયું
+@msg	the script left a document that cannot be kept	સ્ક્રિપ્ટે એવો દસ્તાવેજ છોડ્યો જે રાખી શકાતો નથી
+@msg	the selection has no gradient fill	પસંદગીમાં કોઈ ગ્રેડિયન્ટ ફિલ નથી
+@msg	the selection has no gradient stroke	પસંદગીમાં કોઈ ગ્રેડિયન્ટ સ્ટ્રોક નથી
+@msg	the selection has no pattern fill	પસંદગીમાં કોઈ પેટર્ન ફિલ નથી
+@msg	the selection has no pattern stroke	પસંદગીમાં કોઈ પેટર્ન સ્ટ્રોક નથી
+@msg	the shape would have no size	આકારનું કોઈ કદ નહીં હોય
+@msg	the slices can't be read ({e}) and were left out	સ્લાઇસ વાંચી શકાતી નથી ({e}) અને છોડી દેવાઈ
+@msg	the vector masks of 1 layer weren't applied	1 લેયરનાં વેક્ટર માસ્ક લાગુ કરાયાં નહીં
+@msg	the vector masks of {n} layers weren't applied	{n} લેયરનાં વેક્ટર માસ્ક લાગુ કરાયાં નહીં
+@msg	the window's {what} ({points} points × {scale} DPI) cannot size a screenshot	વિન્ડોનું {what} ({points} પોઇન્ટ × {scale} DPI) સ્ક્રીનશૉટનું કદ નક્કી કરી શકતું નથી
+@msg	there is already a toolbar named `{to}`	`{to}` નામનો ટૂલબાર પહેલેથી છે
+@msg	this file's PostScript couldn't be read ({why}): {what}	આ ફાઇલનું PostScript વાંચી શકાયું નહીં ({why}): {what}
+@msg	this is a DWG drawing, which can't be read: save it from the CAD app as an ASCII DXF and open that	આ DWG ડ્રૉઇંગ છે, જે વાંચી શકાતું નથી: તેને CAD ઍપમાંથી ASCII DXF તરીકે સાચવો અને તે ખોલો
+@msg	this script's file access can be allowed only once	આ સ્ક્રિપ્ટની ફાઇલ ઍક્સેસને ફક્ત એક જ વાર મંજૂરી આપી શકાય છે
+@msg	too many changed shortcuts	ઘણા બધા બદલાયેલા શોર્ટકટ
+@msg	too many library panels were opened in this session	આ સત્રમાં ઘણી બધી લાઇબ્રેરી પેનલ ખોલાઈ
+@msg	tool shortcuts must be a single key (optionally with Shift)	ટૂલ શોર્ટકટ એક જ કી હોવી જોઈએ (વૈકલ્પિક રીતે Shift સાથે)
+@msg	type on a path in a thread cannot be centered on its top or bottom: {frames}	થ્રેડમાં પાથ પરનું ટાઇપ તેની ઉપર કે નીચે કેન્દ્રિત કરી શકાતું નથી: {frames}
+@msg	type on an open or compound path cannot be centered on its top or bottom: {open}	ખુલ્લા અથવા કમ્પાઉન્ડ પાથ પરનું ટાઇપ તેની ઉપર કે નીચે કેન્દ્રિત કરી શકાતું નથી: {open}
+@msg	type that changes writing direction inside a text object opens in the direction of its first character	ટેક્સ્ટ ઑબ્જેક્ટની અંદર લેખનની દિશા બદલતું ટાઇપ તેના પહેલા અક્ષરની દિશામાં ખૂલે છે
+@msg	type used as a mask in linked areas, wraparound text or a compound path doesn't clip	લિંક કરેલા એરિયા, રૅપઅરાઉન્ડ ટેક્સ્ટ અથવા કમ્પાઉન્ડ પાથમાં માસ્ક તરીકે વપરાયેલું ટાઇપ ક્લિપ કરતું નથી
+@msg	unknown Live Paint option `{key}`	અજાણ્યો લાઇવ પેઇન્ટ વિકલ્પ `{key}`
+@msg	unknown Shape Builder option `{key}`	અજાણ્યો શેપ બિલ્ડર વિકલ્પ `{key}`
+@msg	unknown artboardLayout key `{k}` (layout, columns, spacing, rightToLeft)	અજાણી artboardLayout કી `{k}` (layout, columns, spacing, rightToLeft)
+@msg	unknown key `{k}`; a font takes name and parts	અજાણી કી `{k}`; ફોન્ટ name અને parts લે છે
+@msg	unknown shape `{v}` (circle|ellipse|square|diamond|line)	અજાણ્યો આકાર `{v}` (circle|ellipse|square|diamond|line)
+@msg	unsupported native docking operation	અસમર્થિત નેટિવ ડૉકિંગ ક્રિયા
+@msg	vc.progress(done, total) takes two numbers	vc.progress(done, total) બે સંખ્યાઓ લે છે
+@msg	warped text objects that came in as drawn art, not as editable type: {_1}	સંપાદિત કરી શકાય તેવા ટાઇપ તરીકે નહીં, પણ દોરેલા આર્ટ તરીકે આવેલા વૉર્પ કરેલા ટેક્સ્ટ ઑબ્જેક્ટ્સ: {_1}
+@msg	width must be positive	પહોળાઈ ધન હોવી જોઈએ
+@msg	workspace name can't be empty	વર્કસ્પેસનું નામ ખાલી ન હોઈ શકે
+@msg	x and y must be provided together	x અને y સાથે આપવા જોઈએ
+@msg	zone must be a string	zone સ્ટ્રિંગ હોવી જોઈએ
+@msg	zone must be tab, center, left, right, top or bottom	zone tab, center, left, right, top અથવા bottom હોવું જોઈએ
+@msg	{C}: no effect at index {from}	{C}: ઇન્ડેક્સ {from} પર કોઈ ઇફેક્ટ નથી
+@msg	{_1} can't build solids from art nested more than {MAX_DEPTH} levels deep	{_1} {MAX_DEPTH} સ્તર કરતાં વધુ ઊંડે નેસ્ટ કરેલા આર્ટમાંથી સોલિડ બનાવી શકતું નથી
+@msg	{_1} can't build solids from this art: its symbol instances, blends and clipping groups hold too many objects	{_1} આ આર્ટમાંથી સોલિડ બનાવી શકતું નથી: તેના સિમ્બોલ ઇન્સ્ટન્સ, બ્લેન્ડ અને ક્લિપિંગ ગ્રૂપમાં ઘણા બધા ઑબ્જેક્ટ્સ છે
+@msg	{_1} can't limit printing to low resolution: choose PDF 1.4 or later, or allow high-resolution printing	{_1} પ્રિન્ટિંગને ઓછા રિઝોલ્યુશન સુધી મર્યાદિત કરી શકતું નથી: PDF 1.4 કે પછીનું પસંદ કરો, અથવા ઊંચા રિઝોલ્યુશનના પ્રિન્ટિંગને મંજૂરી આપો
+@msg	{_1} cannot be used on Windows	{_1} Windows પર વાપરી શકાતું નથી
+@msg	{_1} files	{_1} ફાઇલો
+@msg	{_1} files can't be password-protected: remove the passwords or choose no standard	{_1} ફાઇલો પાસવર્ડથી સુરક્ષિત કરી શકાતી નથી: પાસવર્ડ દૂર કરો અથવા કોઈ ધોરણ પસંદ ન કરો
+@msg	{_1} files can't be {_2}	{_1} ફાઇલો {_2} ન હોઈ શકે
+@msg	{_1} files can't carry editing data: turn off preserveEditing	{_1} ફાઇલો એડિટિંગ ડેટા રાખી શકતી નથી: preserveEditing બંધ કરો
+@msg	{_1} files can't have PDF layers: turn off createLayers	{_1} ફાઇલોમાં PDF લેયર ન હોઈ શકે: createLayers બંધ કરો
+@msg	{_1} is already used by {_2}	{_1} પહેલેથી {_2} દ્વારા વપરાય છે
+@msg	{_1} is reserved by the system	{_1} સિસ્ટમ દ્વારા આરક્ષિત છે
+@msg	{_1} passwords can have up to {MAX_LEGACY_PASSWORD} ASCII characters (PDF 1.7 and later take any)	{_1} પાસવર્ડ વધુમાં વધુ {MAX_LEGACY_PASSWORD} ASCII અક્ષરોના હોઈ શકે છે (PDF 1.7 અને પછીનું કોઈપણ અક્ષર લે છે)
+@msg	{_1} takes at most {MAX_MEMBERS} objects	{_1} વધુમાં વધુ {MAX_MEMBERS} ઑબ્જેક્ટ્સ લે છે
+@msg	{_1}: the clipping path is too complex to cut the art with	{_1}: આર્ટ કાપવા માટે ક્લિપિંગ પાથ ખૂબ જટિલ છે
+@msg	{_1}: they came in as the page's art	{_1}: તે પેજના આર્ટ તરીકે આવ્યા
+@msg	{bpp}-bit bitmaps can't be read	{bpp}-બિટ બિટમેપ વાંચી શકાતા નથી
+@msg	{e} (these files stay written: {paths})	{e} (આ ફાઇલો લખાયેલી રહે છે: {paths})
+@msg	{label} can't build a solid from an image: trace it first with Object › Image Trace › Make.	{label} ઇમેજમાંથી સોલિડ બનાવી શકતું નથી: પહેલાં તેને ઑબ્જેક્ટ › ઇમેજ ટ્રેસ › બનાવો વડે ટ્રેસ કરો.
+@msg	{label} can't build a solid from the instance of symbol "{symbol}": the symbol's art isn't available	{label} સિમ્બોલ "{symbol}" ના ઇન્સ્ટન્સમાંથી સોલિડ બનાવી શકતું નથી: સિમ્બોલનું આર્ટ ઉપલબ્ધ નથી
+@msg	{label} currently requires a path, compound path, type, group, blend or symbol instance. Expand other objects first.	{label} માટે હાલમાં પાથ, કમ્પાઉન્ડ પાથ, ટાઇપ, ગ્રૂપ, બ્લેન્ડ અથવા સિમ્બોલ ઇન્સ્ટન્સ જોઈએ. બીજા ઑબ્જેક્ટ્સને પહેલાં વિસ્તૃત કરો.
+@msg	{label} keeps 1 of the document's {n} artboards: the file reopens with one. Turn on Preserve Editing Capabilities to keep them all.	{label} દસ્તાવેજના {n} આર્ટબોર્ડમાંથી 1 રાખે છે: ફાઇલ એક સાથે ફરી ખૂલે છે. બધાં રાખવા માટે સંપાદન ક્ષમતાઓ જાળવો ચાલુ કરો.
+@msg	{label} must be a number above 0 and at most {max}	{label} 0 થી વધુ અને વધુમાં વધુ {max} સંખ્યા હોવી જોઈએ
+@msg	{name} must be a number	{name} સંખ્યા હોવી જોઈએ
+@msg	{name}: CRC mismatch	{name}: CRC મેળ ખાતું નથી
+@msg	{name}: line {line}, column {column} of {file}: {e} (internal)	{name}: {file} ની લાઇન {line}, કૉલમ {column}: {e} (આંતરિક)
+@msg	{name}: line {line}, column {column} of {file}: {e} (limit)	{name}: {file} ની લાઇન {line}, કૉલમ {column}: {e} (મર્યાદા)
+@msg	{name}: line {line}, column {column} of {file}: {e} (stopped)	{name}: {file} ની લાઇન {line}, કૉલમ {column}: {e} (રોકાયું)
+@msg	{name}: line {line}, column {column} of {file}: {e} (syntax)	{name}: {file} ની લાઇન {line}, કૉલમ {column}: {e} (સિન્ટેક્સ)
+@msg	{name}: line {line}, column {column} of {file}: {e} (thrown)	{name}: {file} ની લાઇન {line}, કૉલમ {column}: {e} (થ્રો કરેલું)
+@msg	{name}: line {line}, column {column}: {e} (internal)	{name}: લાઇન {line}, કૉલમ {column}: {e} (આંતરિક)
+@msg	{name}: line {line}, column {column}: {e} (limit)	{name}: લાઇન {line}, કૉલમ {column}: {e} (મર્યાદા)
+@msg	{name}: line {line}, column {column}: {e} (stopped)	{name}: લાઇન {line}, કૉલમ {column}: {e} (રોકાયું)
+@msg	{name}: line {line}, column {column}: {e} (syntax)	{name}: લાઇન {line}, કૉલમ {column}: {e} (સિન્ટેક્સ)
+@msg	{name}: line {line}, column {column}: {e} (thrown)	{name}: લાઇન {line}, કૉલમ {column}: {e} (થ્રો કરેલું)
+@msg	{name}: {e} (internal)	{name}: {e} (આંતરિક)
+@msg	{name}: {e} (limit)	{name}: {e} (મર્યાદા)
+@msg	{name}: {e} (stopped)	{name}: {e} (રોકાયું)
+@msg	{name}: {e} (syntax)	{name}: {e} (સિન્ટેક્સ)
+@msg	{name}: {e} (thrown)	{name}: {e} (થ્રો કરેલું)
+@msg	{n} adjustment layers were not applied	{n} એડજસ્ટમેન્ટ લેયર લાગુ કરાયાં નહીં
+@msg	{n} fill layers were not drawn (a gradient or pattern fill, a color that can't be read, or a shape that stores no pixels)	{n} ફિલ લેયર દોરાયાં નહીં (ગ્રેડિયન્ટ અથવા પેટર્ન ફિલ, વાંચી ન શકાય તેવો રંગ, અથવા પિક્સેલ ન સંગ્રહતો આકાર)
+@msg	{n} hidden objects	{n} છુપાયેલા ઑબ્જેક્ટ્સ
+@msg	{n} layers clipped to fill layers that weren't drawn were left out	ન દોરાયેલાં ફિલ લેયર પર ક્લિપ કરેલાં {n} લેયર છોડી દેવાયાં
+@msg	{n} layers clipped to the layer below came in unclipped: the merge needs more memory than allowed	નીચેના લેયર પર ક્લિપ કરેલાં {n} લેયર ક્લિપ વિના આવ્યાં: મર્જને મંજૂર કરતાં વધુ મેમરી જોઈએ
+@msg	{n} layers in blend modes Lantern Vector doesn't have came in as Normal: the merge needs more memory than allowed	Lantern Vector પાસે ન હોય તેવા બ્લેન્ડ મોડનાં {n} લેયર સામાન્ય તરીકે આવ્યાં: મર્જને મંજૂર કરતાં વધુ મેમરી જોઈએ
+@msg	{n} layers were left out (hidden layers and the layers clipped to them)	{n} લેયર છોડી દેવાયાં (છુપાયેલાં લેયર અને તેમના પર ક્લિપ કરેલાં લેયર)
+@msg	{n} locked objects	{n} લૉક કરેલા ઑબ્જેક્ટ્સ
+@msg	{n} slices lie outside the canvas or have no size and were left out	{n} સ્લાઇસ કેનવાસની બહાર છે અથવા તેમનું કોઈ કદ નથી, તેથી તેમને છોડી દેવાઈ
+@msg	{n} slices would lie outside the canvas and were left out	{n} સ્લાઇસ કેનવાસની બહાર પડત, તેથી તેમને છોડી દેવાઈ
+@msg	{n} type layers came in as pixels: the text isn't editable	{n} ટાઇપ લેયર પિક્સેલ તરીકે આવ્યાં: તેમનું ટેક્સ્ટ સંપાદિત કરી શકાતું નથી
+@msg	{reason} ({id}, {script} line {line}, column {column})	{reason} ({id}, {script} લાઇન {line}, કૉલમ {column})
+@msg	{reason} ({id}, {script})	{reason} ({id}, {script})
+@msg	“{_1}” asks for a heavy budget (each run up to {minutes} minutes and {times} times the usual instructions): a person has to approve it in the desktop app, or pass `allowHeavy: true` in a session started with --allow-plugin-grants	“{_1}” ભારે બજેટ માંગે છે (દરેક રન {minutes} મિનિટ સુધી અને સામાન્ય કરતાં {times} ગણી સૂચનાઓ): કોઈ વ્યક્તિએ તેને ડેસ્કટોપ ઍપમાં મંજૂર કરવું પડશે, અથવા --allow-plugin-grants સાથે શરૂ કરેલા સત્રમાં `allowHeavy: true` આપો

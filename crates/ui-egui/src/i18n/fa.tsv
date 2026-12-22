@@ -12392,3 +12392,9 @@ variable-list-two	{0}, {1}	{0}، {1}
 	Coming Soon	به‌زودی
 	Next Panel	پنل بعدی
 	Previous Panel	پنل قبلی
+@msg	Alignment must be one of the choices	تراز باید یکی از گزینه‌ها باشد
+@msg	Line Gap must be a number	فاصلهٔ خط باید عدد باشد
+@msg	`source` is the only path in series group `target`	`source` تنها مسیر گروه سری `target` است
+@msg	give `path`, an SVG file, or `svg`, SVG text	`path` (یک فایل SVG) یا `svg` (متن SVG) را بدهید
+@msg	images past the most pixels one file may hold were left out	تصویرهایی که از بیشترین تعداد پیکسل مجاز در یک فایل فراتر می‌رفتند کنار گذاشته شدند
+@msg	the bitmaps hold more pixels than one file may	بیت‌نقشه‌ها بیش از آنچه یک فایل می‌تواند نگه دارد پیکسل دارند
