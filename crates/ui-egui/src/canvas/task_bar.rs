@@ -493,6 +493,9 @@ fn shown_task_bar(app: &mut LanternVectorApp, ui: &mut Ui, space: &CanvasSpace) 
     let mut run: Option<(&'static str, serde_json::Value)> = None;
     let mut show_swatches = false;
     let mut layer = None;
+    // In a canvas too narrow for the labelled buttons the framework narrows them until their labels end in an ellipsis
+    // ("Ungr…"): the actions show their icons alone then, each named by its label as its tooltip.
+    let labelled = labels_fit(ui, &offer, space.view.rect.width());
     let shown = TaskBar::new(tl!("Contextual Task Bar"), &offer.anchor, Bind::bound(&mut local))
         .grip(TaskBarGrip::Bar)
         .member_gap(Gap::Item)
@@ -511,7 +514,7 @@ fn shown_task_bar(app: &mut LanternVectorApp, ui: &mut Ui, space: &CanvasSpace) 
                             run = Some(("tool.setOption", json!({"tool": "smooth", "values": {"fidelity": x}})));
                         }
                     }
-                } else if icon_only(cmd) {
+                } else if icon_only(cmd) || !labelled {
                     // Convert to Corner and to Smooth show their icon alone, named by their label, as production's did.
                     if IconButton::new(IconSpec::svg(IconId::new(icon))).label(*label).show(ui).clicked() {
                         run = Some((*cmd, params.clone()));
@@ -797,6 +800,28 @@ const TASK_BAR_DUPLICATE_ARTBOARDS: &str = "taskBar.duplicateArtboards";
 /// The Contextual Task Bar's Rearrange button with the Artboard tool.
 const TASK_BAR_REARRANGE_ARTBOARDS: &str = "taskBar.rearrangeArtboards";
 
+/// The width the bar's members need with their labels, in control heights `md`: each labelled button holds its label
+/// (`text` is the width of each) beside its icon and pads, every other member (`others`: the chips, Lock, the grip and the
+/// More Options button) is a control wide, and the members stand a gap apart.
+fn width_with_labels(text: &[f32], others: usize, md: f32) -> f32 {
+    let buttons: f32 = text.iter().map(|t| t + 2.0 * md).sum();
+    buttons + (others as f32 + 1.0) * 1.1 * md + (text.len() + others) as f32 * 0.25 * md
+}
+
+/// Whether the bar's labelled buttons fit `width` (the canvas view's) with their labels whole.
+fn labels_fit(ui: &Ui, offer: &Offer, width: f32) -> bool {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let md = Env::of(ui).tokens.size.control.md;
+    let text: Vec<f32> = offer
+        .actions
+        .iter()
+        .filter(|(_, _, cmd, _)| *cmd != TASK_BAR_FIDELITY && !icon_only(cmd))
+        .map(|(label, ..)| ui.painter().layout_no_wrap((*label).to_owned(), font.clone(), egui::Color32::WHITE).size().x)
+        .collect();
+    let others = offer.chips.len() + 1 + usize::from(offer.fonts) * 3 + offer.actions.iter().filter(|(_, _, cmd, _)| icon_only(cmd)).count();
+    width_with_labels(&text, others, md) <= width
+}
+
 /// Whether the task bar shows the action `cmd` as its icon alone (its label names it and is its tooltip).
 fn icon_only(cmd: &str) -> bool {
     matches!(cmd, TASK_BAR_TO_CORNER | TASK_BAR_TO_SMOOTH)
@@ -810,3 +835,20 @@ const TASK_BAR_TO_CORNER: &str = "taskBar.toCorner";
 /// anchors or a path selected whole with Direct Selection. The bar's Smooth button runs
 /// `object.path.smooth` instead.
 const TASK_BAR_TO_SMOOTH: &str = "taskBar.toSmooth";
+
+#[cfg(test)]
+mod label_tests {
+    use super::width_with_labels;
+
+    /// The labelled buttons need more room than the icons alone, and more labels need more room.
+    #[test]
+    fn labels_need_more_room_than_icons() {
+        let md = 28.0;
+        let labels = [50.0, 45.0, 60.0];
+        let with = width_with_labels(&labels, 5, md);
+        assert!(with > width_with_labels(&[], 5 + labels.len(), md), "{with}");
+        assert!(width_with_labels(&labels, 5, md) > width_with_labels(&labels[..2], 5, md));
+        // Three short labels and the rest of the bar fit a wide canvas and not a phone-sized one.
+        assert!(with < 900.0 && with > 330.0, "{with}");
+    }
+}
