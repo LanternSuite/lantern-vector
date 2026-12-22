@@ -1579,10 +1579,9 @@ fn write_plan(
     let finish_scope = asked_scope.clone();
     let location_refused = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let refused_by_work = location_refused.clone();
-    // Set when the save replaced the file at its own path, which a later file's failure leaves in place.
-    let own_replaced = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-    let replaced_by_work = own_replaced.clone();
-    let own_path = target.clone();
+    // The files the save put in place, which a later file's failure leaves there.
+    let in_place = Arc::new(Mutex::new(Vec::<String>::new()));
+    let put_by_work = in_place.clone();
     let save_write = app.services.save_write.clone().filter(|_| !is_web(app));
     let save_stream = app.services.save_stream.clone().filter(|_| job.streams() && !is_web(app));
     // A native file streams into the file as it is encoded (desktop; not to a download).
@@ -1597,8 +1596,8 @@ fn write_plan(
         let mut observed = |p: &str, r: lantern_vector_engine::Result<()>| {
             // Any of the save's files may be the one its location refuses.
             refused |= matches!(&r, Err(EngineError::ReadOnlyLocation(_)));
-            if r.is_ok() && own_path.as_deref() == Some(p) {
-                replaced_by_work.store(true, std::sync::atomic::Ordering::Relaxed);
+            if r.is_ok() {
+                put_by_work.lock().unwrap_or_else(PoisonError::into_inner).push(p.to_string());
             }
             r
         };
@@ -1637,14 +1636,20 @@ fn write_plan(
     let handing = handed.clone();
     let outcome = move |app: &mut LanternVectorApp, r: Result<Value, String>| {
         // Some of the save's files are in place, the document's own among them: that version of it is this app's, not
-        // a change on disk the next save asks about.
-        let partly = r.as_ref().err().filter(|_| own_replaced.load(std::sync::atomic::Ordering::Relaxed)).cloned();
+        // a change on disk the next save asks about, and neither does that save ask to replace the ones beside it.
+        let put = std::mem::take(&mut *in_place.lock().unwrap_or_else(PoisonError::into_inner));
+        let partly = r.as_ref().err().filter(|_| put.contains(&failed)).cloned();
         #[cfg(not(target_arch = "wasm32"))]
-        if partly.is_some()
-            && app.session.documents().iter().any(|d| d.uid == uid && d.path.as_deref() == Some(failed.as_str()))
-            && may_read(asked_scope.clone(), Path::new(&failed))
-        {
-            app.saves.known_now(uid, Path::new(&failed));
+        if partly.is_some() && app.session.documents().iter().any(|d| d.uid == uid && d.path.as_deref() == Some(failed.as_str())) {
+            if may_read(asked_scope.clone(), Path::new(&failed)) {
+                app.saves.known_now(uid, Path::new(&failed));
+            }
+            let beside = app.saves.written_beside.entry(uid).or_default();
+            for file in put.into_iter().filter(|file| *file != failed) {
+                if !beside.contains(&file) {
+                    beside.push(file);
+                }
+            }
         }
         if r.is_err()
             && location_refused.load(std::sync::atomic::Ordering::Relaxed)

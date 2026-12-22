@@ -216,6 +216,59 @@ fn a_partly_written_save_offers_save_as_and_is_not_a_change_on_disk() {
     assert!(clean, "the next save writes the document");
 }
 
+/// The files a partly written save put beside the document's own are its own too: the next save replaces them without
+/// asking, a file for an artboard added since the last whole save included.
+#[test]
+fn the_next_save_replaces_the_files_a_partly_written_save_left_beside_the_document() {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    let folder = dir("save-partly-beside");
+    let path = folder.join("boards.lvector").to_string_lossy().to_string();
+    let mut app = app();
+    app.services.exists = Some(Arc::new(|p: &str| std::path::Path::new(p).exists()));
+    app.run("file.new", json!({"width": 100, "height": 100, "artboards": 2})).unwrap();
+    rect(&mut app);
+    app.run("file.saveAs", json!({"path": path, "separateArtboards": true, "pdfCompatible": false})).unwrap();
+    assert!(io::save::wait_for_contents(&mut app).is_some(), "the saved file's baseline is recorded");
+    let before = std::fs::read_dir(&folder).unwrap().count();
+    for (x, name) in [(400, "Third"), (600, "Fourth")] {
+        app.run("artboard.new", json!({"x": x, "y": 0, "width": 40, "height": 40, "name": name})).unwrap();
+    }
+    let picker = scripted(&mut app);
+    // The save's fifth file, the last artboard's, is refused.
+    let (locked, writes) = (Arc::new(AtomicBool::new(true)), Arc::new(AtomicUsize::new(0)));
+    let (refuses, count) = (locked.clone(), writes.clone());
+    app.services.save_write = Some(Arc::new(move |p: &str, b: &[u8]| {
+        use lantern_vector_engine::EngineError;
+        if count.fetch_add(1, Ordering::Relaxed) == 4 && refuses.load(Ordering::Relaxed) {
+            return Err(EngineError::ReadOnlyLocation(format!("{p}: injected refusal")));
+        }
+        std::fs::write(p, b).map_err(|e| EngineError::Other(e.to_string()))
+    }));
+    let save = |app: &mut LanternVectorApp| {
+        rect(app);
+        let r = app.run("file.save", json!({}));
+        io::save::wait_for_checks(app);
+        crate::background::wait_all(app);
+        r
+    };
+    let first = save(&mut app);
+    let left = std::fs::read_dir(&folder).unwrap().count();
+    let panels = picker.requests().len();
+    picker.cancel();
+    poll(&mut app);
+    locked.store(false, Ordering::Relaxed);
+    let second = save(&mut app);
+    let asked = app.any_dialog_open();
+    let clean = !app.session.doc().unwrap().is_dirty();
+    let _ = std::fs::remove_dir_all(folder);
+    assert!(first.is_ok() && second.is_ok(), "{first:?}, {second:?}");
+    assert_eq!((panels, left), (1, before + 1), "Save As is offered, and the third artboard's file is new");
+    assert!(!asked, "the next save does not ask to replace the file it wrote");
+    assert!(clean, "the next save writes the document");
+}
+
 /// Press OK (or Cancel) on the dialog or question open on top.
 fn answer_top(app: &mut LanternVectorApp, ok: bool) {
     let id = open_dialogs(app).pop().map(|d| d.id).expect("a dialog is open");
