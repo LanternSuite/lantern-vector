@@ -1233,6 +1233,26 @@ fn f6_moves_the_focus_through_the_canvas_and_the_panels() {
     assert!(!panels_shown(&h.app), "after a press on the canvas Tab hides the panels as before");
 }
 
+/// A group takes the focus a frame or two after F6 asked for it. An F6 that comes before the focus of the one before it
+/// has landed goes on from where the last one stepped, not from that earlier panel: no panel shows twice in a row.
+#[test]
+fn f6_goes_on_from_the_panel_it_stepped_to_when_an_earlier_ask_lands_late() {
+    let mut h = Harness::new();
+    let panes = super::panes(&h.app);
+    assert!(panes.len() > 2, "{panes:?}");
+    let at = panes.iter().position(|p| p == CANVAS).unwrap();
+    let step = |h: &mut Harness| super::step_pane(&mut h.app, true).unwrap()["panel"].as_str().unwrap().to_owned();
+    let mut stops = Vec::new();
+    for _ in 0..3 {
+        stops.push(step(&mut h));
+    }
+    // The group the second F6 asked for takes the focus only now.
+    h.app.dock_rt.focus_now = Some(panes[(at + 1) % panes.len()].clone());
+    stops.push(step(&mut h));
+    let want: Vec<&String> = (0..4).map(|i| &panes[(at + i) % panes.len()]).collect();
+    assert_eq!(stops.iter().collect::<Vec<_>>(), want, "every F6 goes one panel on");
+}
+
 /// With the keyboard on the canvas an arrow selects the first object, Tab and Shift+Tab go to the next and the one
 /// before, and the arrows then move it. With Direct Selection Tab goes through the path's anchors, and an arrow moves the
 /// one selected.

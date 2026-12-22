@@ -783,6 +783,7 @@ pub(crate) fn run(app: &mut LanternVectorApp, ui: &mut Ui, pass: &ToolPass) -> T
         app.canvas.pressed_at = Some(ui.input(|i| i.time));
         app.canvas.by_keys = false;
         app.dock_rt.stepped = None;
+        app.dock_rt.asked.clear();
     }
     if ui.ctx().memory(|m| m.focused()).is_none_or(|id| id == pass.id) {
         app.canvas.keys_at = Some(ui.input(|i| i.time));

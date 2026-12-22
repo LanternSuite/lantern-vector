@@ -68,6 +68,10 @@ pub(crate) struct Runtime {
     /// What [`Runtime::focus_now`] held when [`step_pane`] last moved the focus: a group that takes no focus leaves it
     /// there, and it is not where the user is then.
     stepped_from: Option<Option<String>>,
+    /// The panels [`step_pane`] asked the dock to focus since the canvas was last pressed: a group takes the focus a
+    /// frame or two after the ask, so a step that comes sooner finds the focus on an earlier ask, which is no move of
+    /// the user's. `None` once the canvas was pressed.
+    pub(crate) asked: Vec<String>,
     /// The panel the user last clicked or pressed in (a tab, a panel body, a drop).
     focused: Option<String>,
     /// Where each dock column was placed last pass, named by a panel of its first group.
@@ -1515,7 +1519,11 @@ pub(crate) fn step_pane(app: &mut LanternVectorApp, forward: bool) -> Result<Val
         Some(CANVAS.to_owned())
     } else {
         // The group the focus is in, unless that is still the one the last step left (a rail takes none).
-        let held = app.dock_rt.focus_now.clone().filter(|_| app.dock_rt.stepped_from.as_ref() != Some(&app.dock_rt.focus_now));
+        let held = app
+            .dock_rt
+            .focus_now
+            .clone()
+            .filter(|focus| app.dock_rt.stepped_from.as_ref() != Some(&app.dock_rt.focus_now) && !app.dock_rt.asked.contains(focus));
         held.or(stepped)
     };
     let first = panes.iter().position(|panel| panel == CANVAS).unwrap_or(0);
@@ -1528,6 +1536,9 @@ pub(crate) fn step_pane(app: &mut LanternVectorApp, forward: bool) -> Result<Val
     let Some(panel) = panes.get(next).cloned() else { return Err("no panel shows".into()) };
     app.dock_rt.stepped = Some(panel.clone());
     app.dock_rt.stepped_from = Some(app.dock_rt.focus_now.clone());
+    if panel != CANVAS && !app.dock_rt.asked.contains(&panel) {
+        app.dock_rt.asked.push(panel.clone());
+    }
     match canvas {
         Some(id) if panel == CANVAS => {
             app.canvas.by_keys = true;
