@@ -801,11 +801,12 @@ const TASK_BAR_DUPLICATE_ARTBOARDS: &str = "taskBar.duplicateArtboards";
 const TASK_BAR_REARRANGE_ARTBOARDS: &str = "taskBar.rearrangeArtboards";
 
 /// The width the bar's members need with their labels, in control heights `md`: each labelled button holds its label
-/// (`text` is the width of each) beside its icon and pads, every other member (`others`: the chips, Lock, the grip and the
-/// More Options button) is a control wide, and the members stand a gap apart.
+/// (`text` is the width of each) beside its icon and pads, every other member (`others`: the chips and the
+/// icon buttons) is a control wide, the grip and the More Options button take one and a half, and the members stand a
+/// gap apart.
 fn width_with_labels(text: &[f32], others: usize, md: f32) -> f32 {
-    let buttons: f32 = text.iter().map(|t| t + 2.0 * md).sum();
-    buttons + (others as f32 + 1.0) * 1.1 * md + (text.len() + others) as f32 * 0.25 * md
+    let buttons: f32 = text.iter().map(|t| t + 1.5 * md).sum();
+    buttons + (others as f32 + 1.5) * md + (text.len() + others) as f32 * 0.3 * md
 }
 
 /// Whether the bar's labelled buttons fit `width` (the canvas view's) with their labels whole.
@@ -818,7 +819,7 @@ fn labels_fit(ui: &Ui, offer: &Offer, width: f32) -> bool {
         .filter(|(_, _, cmd, _)| *cmd != TASK_BAR_FIDELITY && !icon_only(cmd))
         .map(|(label, ..)| ui.painter().layout_no_wrap((*label).to_owned(), font.clone(), egui::Color32::WHITE).size().x)
         .collect();
-    let others = offer.chips.len() + 1 + usize::from(offer.fonts) * 3 + offer.actions.iter().filter(|(_, _, cmd, _)| icon_only(cmd)).count();
+    let others = offer.chips.len() + usize::from(offer.fonts) * 3 + offer.actions.iter().filter(|(_, _, cmd, _)| icon_only(cmd)).count();
     width_with_labels(&text, others, md) <= width
 }
 
