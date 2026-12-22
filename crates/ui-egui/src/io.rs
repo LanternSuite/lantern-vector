@@ -107,6 +107,24 @@ mod tests {
         assert!(open_dialogs(&app).is_empty());
     }
 
+    /// A file a reader cannot parse is reported in plain words that name its type, not in the parser's own text; the command
+    /// (and so the control protocol) keeps the parser's text.
+    #[test]
+    fn a_damaged_file_is_reported_in_plain_words() {
+        let (mut app, _) = app();
+        app.services.read = Some(Box::new(|_: &str| Ok(b"{\"format\":\"vectorcraft\",\"version\":4,\"document\":{\"artboards\":[".to_vec())));
+        assert!(open_reporting(&mut app, "/docs/cut.vectorcraft").is_err());
+        let (title, detail) = told(&mut app).expect("a dialog says so");
+        assert_eq!(title, "Can't open “cut.vectorcraft”.");
+        assert_eq!(detail, "This is not a Lantern Vector document, or the file is damaged or incomplete.");
+        assert!(!app.ui.status.contains("EOF"), "{}", app.ui.status);
+        // The PDF and SVG readers' texts the same way; any other error stays as it is.
+        let plain = |e: &str| open::plain_open_error(e);
+        assert_eq!(plain("cannot read PDF: PDF parser rejected the document: Invalid").as_deref(), Some("This PDF file is damaged, incomplete or not a PDF."));
+        assert_eq!(plain("SVG parse error: unexpected end of stream").as_deref(), Some("This SVG file is damaged, incomplete or not an SVG."));
+        assert_eq!(plain("no such file"), None);
+    }
+
     /// A file opened with a note about its page first and a note that its layers weren't read
     /// second: the status bar names the layers note, counts both, and keeps both, the layers note
     /// first, for its hover. Two notes of what was left out keep the order the import gave them,

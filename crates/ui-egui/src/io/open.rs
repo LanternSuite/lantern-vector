@@ -550,9 +550,29 @@ pub(crate) fn check_import_size(_: &str, _: bool) -> Result<(), String> {
 /// A file the user asked to open (File › Open, Open Recent, the Home screen, a drop, the Finder)
 /// couldn't be: say so in a dialog as well as the status bar, which is easily missed (#861).
 pub fn report_open_error(app: &mut LanternVectorApp, name: &str, e: &str) {
-    app.status(format!("Couldn't open {name}: {e}"));
+    // A reader's own text (a parser's "EOF while parsing a list at line 525 column 26") means nothing to the user: say what
+    // is wrong with the file in plain words. The command and the control protocol keep the reader's text.
+    let plain = plain_open_error(e);
+    app.status(format!("Couldn't open {name}: {}", plain.as_deref().unwrap_or(e)));
     let message = crate::i18n::fmt(tl!("Can't open “{name}”."), &[("name", name)]);
-    dialogs::confirm::tell(app, &message, &crate::i18n::message(crate::i18n::current(), e));
+    let detail = plain.unwrap_or_else(|| crate::i18n::message(crate::i18n::current(), e));
+    dialogs::confirm::tell(app, &message, &detail);
+}
+
+/// What is wrong with a file, in plain words that name its type, when `e` is the text a reader of a native file, a PDF or
+/// an SVG gives for one it cannot read (`format`, `pdf` and `svg` crates); `None` for any other error. The text is in the
+/// language of the interface.
+pub(crate) fn plain_open_error(e: &str) -> Option<String> {
+    let text = if e.starts_with("not a Lantern Vector file:") {
+        tl!("This is not a Lantern Vector document, or the file is damaged or incomplete.")
+    } else if e.starts_with("cannot read PDF:") {
+        tl!("This PDF file is damaged, incomplete or not a PDF.")
+    } else if e.starts_with("SVG parse error:") {
+        tl!("This SVG file is damaged, incomplete or not an SVG.")
+    } else {
+        return None;
+    };
+    Some(text.to_string())
 }
 
 /// [`open_bytes`] for a file the user asked to open, a failure reported ([`report_open_error`]),

@@ -11064,3 +11064,6 @@ file-filter	Applications	Uygulamalar
 	Background Color	Arka plan rengi
 	Default Size	Varsayılan boyut
 	Default {app} Size	Varsayılan {app} boyutu
+	This is not a Lantern Vector document, or the file is damaged or incomplete.	Bu bir Lantern Vector belgesi değil ya da dosya hasarlı veya eksik.
+	This PDF file is damaged, incomplete or not a PDF.	Bu PDF dosyası hasarlı, eksik veya PDF değil.
+	This SVG file is damaged, incomplete or not an SVG.	Bu SVG dosyası hasarlı, eksik veya SVG değil.
