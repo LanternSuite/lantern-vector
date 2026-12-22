@@ -65,6 +65,9 @@ pub(crate) struct Runtime {
     focus_now: Option<String>,
     /// Where [`step_pane`] moved the focus last: [`CANVAS`] or a panel. `None` once the canvas was pressed.
     pub(crate) stepped: Option<String>,
+    /// What [`Runtime::focus_now`] held when [`step_pane`] last moved the focus: a group that takes no focus leaves it
+    /// there, and it is not where the user is then.
+    stepped_from: Option<Option<String>>,
     /// The panel the user last clicked or pressed in (a tab, a panel body, a drop).
     focused: Option<String>,
     /// Where each dock column was placed last pass, named by a panel of its first group.
@@ -1511,7 +1514,9 @@ pub(crate) fn step_pane(app: &mut LanternVectorApp, forward: bool) -> Result<Val
     let now = if canvas.is_some_and(|id| has(&ctx, id)) && stepped.as_deref().is_none_or(|panel| panel == CANVAS) {
         Some(CANVAS.to_owned())
     } else {
-        app.dock_rt.focus_now.clone().or(stepped)
+        // The group the focus is in, unless that is still the one the last step left (a rail takes none).
+        let held = app.dock_rt.focus_now.clone().filter(|_| app.dock_rt.stepped_from.as_ref() != Some(&app.dock_rt.focus_now));
+        held.or(stepped)
     };
     let first = panes.iter().position(|panel| panel == CANVAS).unwrap_or(0);
     let n = panes.len();
@@ -1522,6 +1527,7 @@ pub(crate) fn step_pane(app: &mut LanternVectorApp, forward: bool) -> Result<Val
     };
     let Some(panel) = panes.get(next).cloned() else { return Err("no panel shows".into()) };
     app.dock_rt.stepped = Some(panel.clone());
+    app.dock_rt.stepped_from = Some(app.dock_rt.focus_now.clone());
     match canvas {
         Some(id) if panel == CANVAS => {
             app.canvas.by_keys = true;
