@@ -105,12 +105,27 @@ pub fn offer(app: &mut LanternVectorApp, name: &str, bytes: &[u8], path: Option<
 /// `file.place` with params `p` asks first (true) when they embed a PSD or PSB file (`link: false`,
 /// or the file's bytes) and give no `layers`.
 pub fn offer_place(app: &mut LanternVectorApp, p: &Value) -> bool {
-    let embedded = p.get("path").is_none() || p.get("link").and_then(Value::as_bool) == Some(false);
-    if !embedded || p.get("layers").is_some() {
+    if !may_ask(p) {
         return false;
     }
-    let Some((name, bytes, path)) = place_source(app, p, |ext| matches!(ext, "psd" | "pdd" | "psb")) else { return false };
-    offer(app, &name, &bytes, path, Some(p))
+    let Some((name, bytes, path)) = place_source(app, p, is_psd_ext) else { return false };
+    offer(app, &name, (*bytes).as_ref(), path, Some(p))
+}
+
+/// Do `file.place` params `p` embed the file and leave its layers to the dialog?
+fn may_ask(p: &Value) -> bool {
+    let embedded = p.get("path").is_none() || p.get("link").and_then(Value::as_bool) == Some(false);
+    embedded && p.get("layers").is_none()
+}
+
+/// Is `ext` the extension of a file this dialog opens?
+fn is_psd_ext(ext: &str) -> bool {
+    matches!(ext, "psd" | "pdd" | "psb")
+}
+
+/// Does [`offer_place`] with `file.place` params `p` read the file at its `path`?
+pub(crate) fn place_reads(p: &Value) -> bool {
+    may_ask(p) && p.get("path").and_then(Value::as_str).is_some_and(|path| is_psd_ext(&fileio::extension(path)))
 }
 
 /// The PSD Import Options chosen last (layers, hidden layers, slices), at first Convert Layers to

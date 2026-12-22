@@ -50,9 +50,9 @@ pub(crate) struct PlaceDialog {
     /// One file and one selected object: Replace applies.
     replace_enabled: bool,
     /// Lantern Vector documents are among the files.
-    documents: bool,
+    pub(crate) documents: bool,
     /// Other files are among them.
-    others: bool,
+    pub(crate) others: bool,
 }
 
 impl PlaceDialog {

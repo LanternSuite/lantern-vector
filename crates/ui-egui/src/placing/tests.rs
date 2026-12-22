@@ -1571,6 +1571,132 @@ fn a_file_that_cant_be_read_off_the_ui_thread_reports_as_at_once() {
     }
 }
 
+/// [`app`] on a host with a shared reader, as the desktop's: a file read on the UI thread fails the test.
+fn shared_reader_app() -> LanternVectorApp {
+    let mut app = app(true);
+    let here = std::thread::current().id();
+    app.services.read = Some(Box::new(|p: &str| -> Result<Vec<u8>, String> { panic!("{p} is read on the UI thread") }));
+    app.services.read_head = Some(Box::new(|p: &str, _: usize| -> Result<Vec<u8>, String> { panic!("{p} is read on the UI thread") }));
+    app.services.read_shared = Some(Arc::new(move |p: &str| {
+        assert_ne!(std::thread::current().id(), here, "{p} is read on the UI thread");
+        std::fs::read(p).map_err(|e| e.to_string())
+    }));
+    app
+}
+
+/// Two pages, 100 and 200 pt wide.
+fn two_pages() -> Vec<u8> {
+    use lantern_vector_testkit::pdf::{PdfPage, pdf};
+    pdf(&[PdfPage::new(100.0, 100.0, "0 g 0 0 10 10 re f"), PdfPage::new(200.0, 100.0, "1 0 0 rg 0 0 30 30 re f")], None)
+}
+
+/// The active document's top-level objects, bottom first.
+fn art(app: &LanternVectorApp) -> Vec<lantern_vector_doc::Node> {
+    let st = app.session.doc().unwrap();
+    st.doc.layers.iter().flat_map(|l| l.children().into_iter().flatten()).map(|n| (**n).clone()).collect()
+}
+
+/// Waits for the files read for Place until none is left: one that may ask for import options is read once to tell, and
+/// again to place it.
+fn all_placed(app: &mut LanternVectorApp) {
+    for _ in 0..20 {
+        if app.placing.pending.is_empty() {
+            return;
+        }
+        poll_read(app);
+    }
+    panic!("still placing: {}", app.ui.status);
+}
+
+/// A PDF with several pages is read off the UI thread before its import options open, in the document it was placed in,
+/// also when another one was made active meanwhile; their OK places it there.
+#[test]
+fn import_options_open_in_the_document_the_file_was_placed_in() {
+    let path = saved("asking", "two.pdf", &two_pages());
+    let mut app = shared_reader_app();
+    let own = app.session.doc().unwrap().uid;
+    let r = crate::place::run_for_user(&mut app, &json!({"path": path})).unwrap();
+    assert_eq!(r, json!({"background": true, "status": "Placing two.pdf…"}));
+    assert!(open_dialogs(&app).is_empty(), "nothing is asked until the file is read");
+    app.run("file.new", json!({"width": 100, "height": 100})).unwrap();
+    let other = app.session.doc().unwrap().uid;
+    poll_read(&mut app);
+    assert_eq!(top_dialog(&app).as_deref(), Some("importPdf"), "{}", app.ui.status);
+    assert_eq!(app.session.doc().unwrap().uid, own, "the options are asked in the document the file was placed in");
+    let id = open_dialogs(&app).last().map(|d| d.id).unwrap();
+    answer_dialog(&mut app, id, &[], true);
+    assert!(open_dialogs(&app).is_empty(), "OK closes the dialog");
+    all_placed(&mut app);
+    assert_eq!(app.session.doc().unwrap().uid, own);
+    assert_eq!(art(&app).len(), 1, "{}", app.ui.status);
+    let other = app.session.documents().iter().find(|d| d.uid == other).unwrap();
+    assert!(other.doc.layers.iter().all(|l| l.children().into_iter().flatten().next().is_none()), "the other document is unchanged");
+}
+
+/// A file read to ask for its import options is dropped when its document closed meanwhile: nothing is asked or placed.
+#[test]
+fn import_options_are_not_asked_for_a_document_closed_meanwhile() {
+    let path = saved("asking-closed", "two.pdf", &two_pages());
+    let mut app = shared_reader_app();
+    app.run("file.new", json!({"width": 100, "height": 100})).unwrap();
+    crate::place::run_for_user(&mut app, &json!({"path": path})).unwrap();
+    app.session.execute("file.close", &json!({})).unwrap();
+    let left = state(&app);
+    poll_read(&mut app);
+    assert!(app.placing.pending.is_empty() && open_dialogs(&app).is_empty());
+    assert_eq!(app.ui.status, "Couldn't place two.pdf: the document it was placed in was closed");
+    assert!(state(&app) == left, "the other document is unchanged");
+}
+
+/// Files dropped together are placed in the order dropped, also when the first ones are read to tell whether they ask for
+/// import options.
+#[test]
+fn a_file_with_nothing_to_ask_keeps_its_turn() {
+    let files = [("page.pdf", pdf()), ("flat.psd", psd(60, 40)), ("last.png", picture(Png, 8, 8))].map(|(name, bytes)| saved("turn", name, &bytes));
+    let mut app = shared_reader_app();
+    let doc = app.session.doc().unwrap().uid;
+    let drop = DropTarget::Place(DropAt { doc, reverts: 0, at: lantern_vector_geom::Point::new(200.0, 150.0), embed: true });
+    let files = files.map(|p| (drop, (lantern_vector_engine::cmd::fileio::file_name(&p), Some(p), vec![])));
+    crate::place::drop_files(&mut app, files.into());
+    assert_eq!(app.placing.pending.len(), 3);
+    all_placed(&mut app);
+    let names: Vec<Option<String>> = art(&app).into_iter().map(|n| n.name).collect();
+    assert_eq!(names.len(), 3, "{names:?} {}", app.ui.status);
+    assert_eq!((names[1].as_deref(), names[2].as_deref()), (Some("flat.psd"), Some("last.png")));
+}
+
+/// Replace swaps the object selected when the file was placed, whatever is selected once the file was read to tell whether
+/// it asks for import options.
+#[test]
+fn a_replace_that_may_ask_swaps_the_object_selected_when_it_was_placed() {
+    let path = saved("asking-replace", "flat.psd", &psd(60, 40));
+    let mut app = shared_reader_app();
+    app.run("shape.rectangle", json!({"x": 10, "y": 10, "width": 20, "height": 20})).unwrap();
+    crate::place::run_for_user(&mut app, &json!({"path": path, "link": false, "replace": true})).unwrap();
+    app.run("select.none", json!({})).unwrap();
+    all_placed(&mut app);
+    let art = art(&app);
+    assert_eq!(art.len(), 1, "{}", app.ui.status);
+    assert!(matches!(art[0].kind, lantern_vector_doc::NodeKind::Image(_)), "{}", app.ui.status);
+}
+
+/// The Place dialog reads what its files are with their lines, off the UI thread: until then their names tell.
+#[test]
+fn the_place_dialog_reads_what_its_files_are_off_the_ui_thread() {
+    let path = saved("kinds", "notes.eps", b"not PostScript");
+    let mut app = shared_reader_app();
+    app.run("file.place", json!({"paths": [path]})).unwrap();
+    let kinds = |app: &LanternVectorApp| {
+        let host = app.dialogs().expect("the window's dialog host");
+        host.with(|h| h.get::<crate::dialogs::place::PlaceDialog>().map(|d| (d.documents, d.others)))
+    };
+    assert_eq!(kinds(&app), Some((true, false)), "an EPS file by its name");
+    crate::place::wait_lines(&mut app);
+    let ctx = app.ui_ctx.clone().expect("a window context");
+    crate::place::pump(&mut app, &ctx);
+    assert_eq!(kinds(&app), Some((false, true)), "its contents say it is no document");
+}
+
 /// A file whose document closed before it was read is not placed, and the status bar says why.
 #[test]
 fn a_file_whose_document_closed_meanwhile_is_not_placed() {

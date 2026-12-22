@@ -7,6 +7,8 @@
 //! their thumbnails made, the same way, and so is the file each click or drag of the place cursor
 //! places. A Paste the user gives decodes another app's bitmap on the same thread, and runs once it
 //! is decoded ([`adopt_for_paste`]). Files are read and placed in the order they were started.
+//! A file that may ask for import options is read first, and asks in its document once it is
+//! ([`start_asking`]).
 //! `file.place`, `file.place.queue` and `edit.paste*` from MCP and scripts run at once, and so does
 //! every place and paste on wasm (no threads), with `LANTERN_VECTOR_SYNC_OPEN` set, and in unit tests
 //! that do not set `off_the_ui_thread` ([`available`]).
@@ -18,7 +20,7 @@ use lantern::ui::dialog::{DialogId, dialog_id};
 use serde_json::{Value, json};
 use lantern_vector_engine::cancel::{self, CancelToken};
 use lantern_vector_engine::cmd::clipboard::{Clipboard, Flavour, ImageRead};
-use lantern_vector_engine::cmd::place::{PlaceRead, QueueRead};
+use lantern_vector_engine::cmd::place::{GivenBytes, PlaceRead, QueueRead};
 use lantern_vector_engine::file_access::ScopeHandle;
 
 use crate::LanternVectorApp;
@@ -31,6 +33,8 @@ use crate::export_progress::Shown;
 enum Read {
     Place(Box<PlaceRead>, Insertion),
     Queue(QueueRead, bool),
+    /// A file that may ask for import options before it is placed ([`start_asking`]).
+    Asking(Box<Asking>),
     Paste(Box<Paste>),
 }
 
@@ -58,6 +62,20 @@ struct Paste {
     /// The internal clipboard when the paste started, which it pastes when [`Self::pasted`] is
     /// `None`.
     clipboard: Clipboard,
+}
+
+/// The bytes of a file the user places, read to tell whether it asks for import options, and what
+/// the place needs besides them.
+struct Asking {
+    /// The `file.place` params, as the user's place gave them.
+    params: Value,
+    path: String,
+    /// `None`: it couldn't be read. Placing it then says why.
+    bytes: Option<GivenBytes>,
+    /// Where new art went when it was placed.
+    insertion: Insertion,
+    /// With `replace`, the object selected to be replaced, as it was.
+    replaced: Option<(lantern_vector_doc::NodeId, lantern_vector_doc::Node)>,
 }
 
 /// Where new art goes in the active document: the current layer, the isolated group or object, and
@@ -358,6 +376,95 @@ pub fn start(app: &mut LanternVectorApp, p: &Value, dropped: bool) -> Result<Val
     spawn(app, name.clone(), name, dropped, move || job.read().map(|r| Read::Place(Box::new(r), insertion)).map_err(|e| e.to_string()))
 }
 
+/// [`start`] for the file at `path`, which may ask for import options first: `read` reads it off the
+/// UI thread, and `file.place` with `p` goes on with its bytes ([`crate::place::run_read_ahead`]) in
+/// the document active now, which becomes the active one again → `{background: true, status}`.
+pub(crate) fn start_asking(
+    app: &mut LanternVectorApp,
+    p: &Value,
+    path: &str,
+    read: crate::services::SharedReadFn,
+    dropped: bool,
+) -> Result<Value, String> {
+    let r = app.session.finish_tool_edit();
+    crate::canvas::apply_requests(app, r);
+    app.session.prepare_place(p).map_err(|e| e.to_string())?;
+    let insertion = Insertion::of(app).ok_or("no document")?;
+    let replaced = match app.session.doc() {
+        Ok(st) if p.get("replace").and_then(Value::as_bool) == Some(true) => match &st.selection.objects[..] {
+            [id] => st.doc.node(*id).map(|n| (*id, n.clone())),
+            _ => None,
+        },
+        _ => None,
+    };
+    let name = lantern_vector_engine::cmd::fileio::file_name(path);
+    let (params, path) = (p.clone(), path.to_string());
+    spawn(app, name.clone(), name, dropped, move || {
+        let bytes = lantern_vector_engine::file_access::check_read(&path).and_then(|()| read(&path)).ok();
+        let bytes = bytes.map(|bytes| -> GivenBytes { std::sync::Arc::new(bytes) });
+        Ok(Read::Asking(Box::new(Asking { params, path, bytes, insertion, replaced })))
+    })
+}
+
+/// Goes on with a place whose file was read by [`start_asking`], in its document, which is the
+/// active one: its import options open, or its art is read ([`start`]) before the files started
+/// after it, and goes where new art went when it was placed.
+fn finish_asking(app: &mut LanternVectorApp, asking: Asking, name: &str, dropped: bool) {
+    let Asking { params, path, bytes, insertion, replaced } = asking;
+    app.sync_views();
+    // Where new art goes now is taken before Replace selects the object it swaps again.
+    let current = Insertion::of(app);
+    let selected = replaced.map_or(Ok(None), |(old, node)| select_replaced(app, old, &node));
+    let r = selected.and_then(|user_selection| {
+        let insertion = insertion.or_now(current.as_ref(), app, false);
+        insertion.clone().set(app);
+        app.place.read_ahead = Some((path, bytes));
+        app.placing.select_on_failure = user_selection.clone();
+        let waiting = app.placing.pending.len();
+        let r = crate::place::run_read_ahead(app, &params, dropped);
+        app.place.read_ahead = None;
+        app.placing.select_on_failure = None;
+        let started = app.placing.pending.len().saturating_sub(waiting);
+        app.placing.pending.rotate_right(started);
+        if let Some(current) = current {
+            current.restore_changed(&insertion, app);
+        }
+        if r.is_err()
+            && let Some(back) = &user_selection
+        {
+            reselect(app, back);
+        }
+        r
+    });
+    if let Err(e) = r {
+        app.status(if dropped { format!("Couldn't place {name}: {e}") } else { e });
+    }
+}
+
+/// Selects `old`, the object a Replace swaps, again when the selection changed while its file was
+/// read → the user's selection, which comes back when the file is not placed. An error when the
+/// object is no longer as it was (`node`).
+fn select_replaced(app: &mut LanternVectorApp, old: lantern_vector_doc::NodeId, node: &lantern_vector_doc::Node) -> Result<Option<Reselect>, String> {
+    let st = app.session.doc().map_err(|e| e.to_string())?;
+    if st.doc.node(old) != Some(node) {
+        return Err("replace: the object to replace was changed or deleted".into());
+    }
+    if st.selection.objects == [old] && st.selection.symbol_part.is_none() {
+        return Ok(None);
+    }
+    let user = st.selection.clone();
+    app.session.execute("select.set", &json!({ "ids": [old.0] })).map_err(|e| e.to_string())?;
+    let st = app.session.doc().map_err(|e| e.to_string())?;
+    Ok(Some(Reselect {
+        doc: st.uid,
+        swapped: st.selection.clone(),
+        selections: st.selections,
+        art: st.doc.clone(),
+        isolation: st.isolation,
+        user,
+    }))
+}
+
 /// The bytes [`Placing::bytes_next`] holds for the file `p`'s `path` names, taken; `None` (and the
 /// bytes dropped) for any other place.
 pub(crate) fn given_bytes(app: &mut LanternVectorApp, p: &Value) -> Option<lantern_vector_engine::cmd::place::GivenBytes> {
@@ -618,6 +725,7 @@ fn finish(app: &mut LanternVectorApp, p: &Pending, r: Result<Read, String>) {
             })
             .map_err(|e| e.to_string()),
         Ok(Read::Paste(paste)) => return finish_paste(app, *paste),
+        Ok(Read::Asking(asking)) => return finish_asking(app, *asking, &p.name, p.dropped),
         Err(e) => Err(e),
     };
     if r.is_err()

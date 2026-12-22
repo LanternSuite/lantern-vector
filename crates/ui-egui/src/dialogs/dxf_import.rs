@@ -659,7 +659,8 @@ pub fn convert_place_in_background(app: &mut LanternVectorApp, p: &Value) -> boo
         return false;
     }
     let Some((name, bytes, path)) = place_source(app, p, is_dwg_ext) else { return false };
-    if !lantern_vector_cad::is_dwg(&bytes) {
+    let bytes: &[u8] = (*bytes).as_ref();
+    if !lantern_vector_cad::is_dwg(bytes) {
         return false;
     }
     if p.get("replace").and_then(Value::as_bool) == Some(true) {
@@ -672,7 +673,7 @@ pub fn convert_place_in_background(app: &mut LanternVectorApp, p: &Value) -> boo
         app.status(e.to_string());
         return true;
     }
-    convert_in_background(app, &name, &bytes, path, Some(p))
+    convert_in_background(app, &name, bytes, path, Some(p))
 }
 
 /// A DWG drawing converted off the UI thread ([`convert_in_background`]): its dialog opens, to
@@ -744,7 +745,12 @@ pub fn offer_place(app: &mut LanternVectorApp, p: &Value) -> bool {
         return false;
     }
     let Some((name, bytes, path)) = place_source(app, p, is_drawing_ext) else { return false };
-    offer(app, &name, &bytes, path, Some(p))
+    offer(app, &name, (*bytes).as_ref(), path, Some(p))
+}
+
+/// Does [`offer_place`] with `file.place` params `p` read the file at its `path`?
+pub(crate) fn place_reads(p: &Value) -> bool {
+    p.get("dxf").is_none() && p.get("path").and_then(Value::as_str).is_some_and(|path| is_drawing_ext(&fileio::extension(path)))
 }
 
 /// The `dxf` options a drawing `file.place` params `p` name is placed with when Show Import Options

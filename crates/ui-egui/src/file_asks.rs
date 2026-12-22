@@ -214,7 +214,7 @@ fn read_first(app: &mut LanternVectorApp, w: Waiting, picked: Picked) -> Option<
 }
 
 /// The file at `path`, cut at `limit` bytes: one within the limit through the host's reader, a longer one only its start.
-fn read_at_most(path: &str, limit: usize, read: &crate::services::SharedReadFn) -> Result<Vec<u8>, String> {
+pub(crate) fn read_at_most(path: &str, limit: usize, read: &crate::services::SharedReadFn) -> Result<Vec<u8>, String> {
     use std::io::Read as _;
     lantern_vector_engine::file_access::check_read(path)?;
     if std::fs::metadata(path).is_ok_and(|m| m.len() > limit as u64) {

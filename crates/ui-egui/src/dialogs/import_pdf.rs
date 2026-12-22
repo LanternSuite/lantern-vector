@@ -45,6 +45,7 @@ use lantern::ui::runtime::env::Label;
 use lantern::ui::text::NumberField;
 use serde_json::{Value, json};
 use lantern_vector_engine::cmd::fileio;
+use lantern_vector_engine::cmd::place::GivenBytes;
 use lantern_vector_pdf::{Choice, CropTo, PdfError, TextAs};
 
 use crate::LanternVectorApp;
@@ -84,16 +85,23 @@ impl PartialEq for DialogFile {
     }
 }
 
-/// The file `file.place` params `p` name when it is one `wanted` takes by its extension (a path,
-/// read through the app's services) or given as `dataBase64` → (name, bytes, path).
-pub(super) fn place_source(app: &LanternVectorApp, p: &Value, wanted: impl Fn(&str) -> bool) -> Option<(String, Vec<u8>, Option<String>)> {
+/// The file `file.place` params `p` name when it is one `wanted` takes by its extension (a path, its
+/// bytes read ahead ([`crate::place::PlaceState::read_ahead`]), else through the app's services) or
+/// given as `dataBase64` → (name, bytes, path).
+pub(super) fn place_source(app: &LanternVectorApp, p: &Value, wanted: impl Fn(&str) -> bool) -> Option<(String, GivenBytes, Option<String>)> {
     let s = |k: &str| p.get(k).and_then(Value::as_str);
     match (s("path"), s("dataBase64")) {
         (Some(path), _) if wanted(&fileio::extension(path)) => {
-            let bytes = app.services.read.as_ref().and_then(|r| r(path).ok())?;
+            let bytes: GivenBytes = match &app.place.read_ahead {
+                Some((read, bytes)) if read.as_str() == path => bytes.clone()?,
+                _ => Arc::new(app.services.read.as_ref().and_then(|r| r(path).ok())?),
+            };
             Some((path.to_string(), bytes, Some(path.to_string())))
         }
-        (None, Some(b64)) => Some((s("name").unwrap_or("Untitled").to_string(), lantern_vector_format::base64_decode(b64)?, None)),
+        (None, Some(b64)) => {
+            let bytes: GivenBytes = Arc::new(lantern_vector_format::base64_decode(b64)?);
+            Some((s("name").unwrap_or("Untitled").to_string(), bytes, None))
+        }
         _ => None,
     }
 }
@@ -648,8 +656,20 @@ pub fn offer_place(app: &mut LanternVectorApp, p: &Value) -> bool {
     if p.get("page").is_some() {
         return false;
     }
-    let Some((name, bytes, path)) = place_source(app, p, |ext| matches!(ext, "pdf" | "ai" | "ait")) else { return false };
-    offer(app, &name, &bytes, path, Some(p))
+    let Some((name, bytes, path)) = place_source(app, p, is_pdf_ext) else { return false };
+    offer(app, &name, (*bytes).as_ref(), path, Some(p))
+}
+
+/// Is `ext` the extension of a file this dialog opens?
+fn is_pdf_ext(ext: &str) -> bool {
+    matches!(ext, "pdf" | "ai" | "ait")
+}
+
+/// Does `file.place` with params `p` read the file at its `path` to tell whether it asks first
+/// ([`offer_place`] with Show Import Options on, `ask`, and [`offer_place_password`])?
+pub(crate) fn place_reads(p: &Value, ask: bool) -> bool {
+    p.get("path").and_then(Value::as_str).is_some_and(|path| is_pdf_ext(&fileio::extension(path)))
+        && ((ask && p.get("page").is_none()) || may_want_password(p))
 }
 
 /// Whether the `file.place` params `p` give a password. `file.place` reads an empty or null
@@ -658,20 +678,26 @@ fn gives_password(p: &Value) -> bool {
     p.get("password").is_some_and(|v| !v.is_null() && v.as_str() != Some(""))
 }
 
+/// Whether [`offer_place_password`] asks for the password when the file `p` names is encrypted. A
+/// `page` that isn't a page number is left for `file.place` to refuse.
+fn may_want_password(p: &Value) -> bool {
+    !(gives_password(p) || p.get("page").is_some_and(|v| v.as_u64().is_none_or(|n| n == 0)))
+}
+
 /// [`offer_place`] when Show Import Options is off: asks (true) only for the password of an
 /// encrypted PDF given no password (see [`gives_password`]), which nothing else opens, and places
 /// its first page (or `page`) and crop box once it is unlocked; any other PDF is placed that way
 /// without asking.
 pub fn offer_place_password(app: &mut LanternVectorApp, p: &Value) -> bool {
-    // A `page` that isn't a page number is left for `file.place` to refuse.
-    if gives_password(p) || p.get("page").is_some_and(|v| v.as_u64().is_none_or(|n| n == 0)) {
+    if !may_want_password(p) {
         return false;
     }
-    let Some((name, bytes, path)) = place_source(app, p, |ext| matches!(ext, "pdf" | "ai" | "ait")) else { return false };
-    if !matches!(lantern_vector_pdf::open_pdf(&bytes, None).map(|_| ()), Err(PdfError::NeedsPassword)) {
+    let Some((name, bytes, path)) = place_source(app, p, is_pdf_ext) else { return false };
+    let bytes: &[u8] = (*bytes).as_ref();
+    if !matches!(lantern_vector_pdf::open_pdf(bytes, None).map(|_| ()), Err(PdfError::NeedsPassword)) {
         return false;
     }
-    offer_with(app, &name, &bytes, path, Some(p), true)
+    offer_with(app, &name, bytes, path, Some(p), true)
 }
 
 /// The `textAs` choice `id` (any case); anything else is editable text.
@@ -765,7 +791,14 @@ fn confirm(app: &mut LanternVectorApp, s: &State) -> Result<(), String> {
         if !s.places_linked() && p.get("textAs").is_none_or(Value::is_null) {
             p["textAs"] = json!(s.text_as.id());
         }
-        crate::place::run_for_user(app, &p).map(|_| ())
+        // Whether it still wants a password is told from the bytes the dialog showed.
+        app.place.read_ahead = s.path.clone().map(|path| {
+            let bytes: GivenBytes = s.file.clone();
+            (path, Some(bytes))
+        });
+        let r = crate::place::run_for_user(app, &p).map(|_| ());
+        app.place.read_ahead = None;
+        r
     } else {
         let mut p = json!({"password": s.password(), "textAs": s.text_as.id()});
         // A box left as it starts ([`opening_crop`]) is not named: a file with editing data then

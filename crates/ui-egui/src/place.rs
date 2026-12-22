@@ -24,6 +24,7 @@ use egui::{Response, Vec2};
 use serde_json::{Value, json};
 use lantern_vector_doc::NodeKind;
 use lantern_vector_engine::cmd::fileio;
+use lantern_vector_engine::cmd::place::GivenBytes;
 use lantern_vector_geom::Point;
 
 use crate::file_asks::Owner;
@@ -96,7 +97,14 @@ pub struct PlaceState {
     info: Option<((u64, u64, u64), Value)>,
     /// The Place dialog's lines about its files while they are read off the UI thread: the
     /// dialog's files, and the lines once they are read.
-    reading_lines: Option<(Value, std::sync::mpsc::Receiver<Vec<String>>)>,
+    reading_lines: Option<(Value, std::sync::mpsc::Receiver<Lines>)>,
+    /// Which of the files whose lines [`fill_lines`] just took are Lantern Vector documents, when
+    /// that was read with the lines.
+    kinds: Option<Vec<bool>>,
+    /// While [`place_file_in`] runs for a file read off the UI thread ([`crate::placing::start_asking`]),
+    /// or for an import dialog's OK: the file's path and its bytes (`None`: it couldn't be read), which
+    /// tell whether it asks for import options without reading it here.
+    pub(crate) read_ahead: Option<(String, Option<GivenBytes>)>,
     /// The files of the loaded place cursor ask for their import options when clicked or dragged
     /// (the Place dialog loaded it with Show Import Options on).
     queue_asks: bool,
@@ -116,6 +124,10 @@ pub struct PlaceState {
     /// pointer where they fit ([`cursor_overlay`]).
     cursor_size: Vec2,
 }
+
+/// The Place dialog's lines about its files, and which of the files are Lantern Vector documents
+/// ([`is_lantern_vector_file`]) when that was read with them.
+type Lines = (Vec<String>, Option<Vec<bool>>);
 
 /// The `file.place` param that ties an import options dialog's OK to the click of the place cursor
 /// that opened it ([`PlaceState::asked`]); hidden from the dialog's fields and removed before the
@@ -260,7 +272,22 @@ fn place_file(app: &mut LanternVectorApp, p: &Value, mut read: Read) -> Result<V
     lantern_vector_engine::file_access::confine(Some(&roots), || place_file_in(app, p, read))
 }
 
-fn place_file_in(app: &mut LanternVectorApp, p: &Value, read: Read) -> Result<Value, String> {
+/// `file.place` with `p` for a file the user placed (`dropped` on the canvas, or not) whose bytes
+/// were read off the UI thread ([`PlaceState::read_ahead`]): it asks for its import options, or is
+/// placed.
+pub(crate) fn run_read_ahead(app: &mut LanternVectorApp, p: &Value, dropped: bool) -> Result<Value, String> {
+    place_file_in(app, p, Read::ForUser { dropped })
+}
+
+/// Does telling whether `file.place` with `p` asks for import options first read the file at its
+/// `path`? `ask`: Show Import Options is on.
+fn reads_to_ask(p: &Value, ask: bool) -> bool {
+    use crate::dialogs::{dxf_import, import_pdf, psd_import};
+    import_pdf::place_reads(p, ask) || (ask && (dxf_import::place_reads(p) || psd_import::place_reads(p)))
+}
+
+fn place_file_in(app: &mut LanternVectorApp, given: &Value, read: Read) -> Result<Value, String> {
+    let p = given;
     let show = match p.get("showImportOptions") {
         None | Some(Value::Null) => None,
         Some(Value::Bool(b)) => Some(*b),
@@ -299,6 +326,22 @@ fn place_file_in(app: &mut LanternVectorApp, p: &Value, read: Read) -> Result<Va
         }
         open_dialog(app, files, show);
         return Ok(Value::Null);
+    }
+    // A file the user places that may ask for import options is read off the UI thread first, where
+    // files are; it comes back here with its bytes.
+    if builtin
+        && let Read::ForUser { dropped } = read
+        && let Some(path) = p.get("path").and_then(Value::as_str)
+        && app.place.read_ahead.as_ref().is_none_or(|(read, _)| read.as_str() != path)
+        && crate::placing::available(app)
+        && reads_to_ask(&p, ask)
+        && let Some(reader) = app.services.read_shared.clone()
+    {
+        let r = crate::placing::start_asking(app, given, path, reader, dropped);
+        if let Err(e) = &r {
+            app.status(e.clone());
+        }
+        return r;
     }
     // A PDF with several pages or a password asks for the page, box and password first; with
     // Show Import Options off, or with a `page` given, only an encrypted one asks, for its password.
@@ -439,9 +482,14 @@ fn with_importer(mut file: Value, p: &Value) -> Value {
 fn open_dialog(app: &mut LanternVectorApp, files: Vec<Value>, show: Option<bool>) {
     let Some(dialogs) = app.dialogs() else { return };
     let units = app.session.active().map(|d| d.doc.units).unwrap_or_default();
+    app.place.kinds = None;
     let info = lines(app, &files, units);
     let one_object = app.session.active().is_some_and(|d| d.selection.objects.len() == 1);
-    let linked: Vec<bool> = files.iter().map(|f| is_lantern_vector_file(app, f)).collect();
+    // Where the lines are read off the UI thread with the host's shared reader, so is what the files
+    // are; until then their names tell.
+    let by_name = app.place.reading_lines.is_some() && app.services.read_shared.is_some();
+    let linked: Vec<bool> =
+        files.iter().map(|f| if by_name { is_lantern_vector_name(f) } else { is_lantern_vector_file(f, |path| file_start(app, path)) }).collect();
     let options =
         PlaceOptions { link: app.ui.place_link, template: false, replace: false, show_import_options: show.unwrap_or(app.ui.place_import_options) };
     let replace_enabled = files.len() == 1 && one_object;
@@ -457,7 +505,13 @@ pub(crate) fn pump(app: &mut LanternVectorApp, ctx: &egui::Context) {
     use lantern::ui::dialog::DialogResult;
     let Some(dialogs) = app.dialogs() else { return };
     let (reading, answer, current_open) = dialogs.with(|host| {
-        let reading = host.get_mut::<PlaceDialog>().is_some_and(|d| fill_lines(app, &d.files, &mut d.info));
+        let reading = host.get_mut::<PlaceDialog>().is_some_and(|d| {
+            let reading = fill_lines(app, &d.files, &mut d.info);
+            if let Some(linked) = app.place.kinds.take() {
+                (d.documents, d.others) = (linked.contains(&true), linked.contains(&false));
+            }
+            reading
+        });
         let answer = host.take::<PlaceDialog>();
         (reading, answer, host.is_open::<PlaceDialog>())
     });
@@ -485,39 +539,62 @@ pub(crate) fn pump(app: &mut LanternVectorApp, ctx: &egui::Context) {
 
 /// Is dialog file entry `file` a Lantern Vector document on disk (what Link places as one locked
 /// object), or a PDF, `.ai`, EPS or PostScript file on disk? A DCS file (an EPS file naming its
-/// plates) is placed as a linked image instead. Where the platform reads part of a file, only the
-/// file's start is read; a file longer than that is taken to be at least as long as its binary EPS
+/// plates) is placed as a linked image instead. `start` reads the start of the file at a path
+/// ([`file_start`]); a file longer than that is taken to be at least as long as its binary EPS
 /// header says, and one whose header can't be told from it counts as a document. A file that names
 /// an importer plug-in is none of these, and none of it is read here.
-fn is_lantern_vector_file(app: &LanternVectorApp, file: &Value) -> bool {
+fn is_lantern_vector_file(file: &Value, start: impl Fn(&str) -> Option<(Vec<u8>, u64)>) -> bool {
     use lantern_vector_engine::cmd::place::{DCS_HEAD_BYTES, head_is_dcs};
     if file.get("importer").is_some() {
         return false;
     }
     let Some(path) = file.get("path").and_then(Value::as_str) else { return false };
-    // The file's start, and the file's length when that is all of it.
-    let bytes = || match (&app.services.read_head, &app.services.read) {
-        (Some(read_head), _) => read_head(path, DCS_HEAD_BYTES + 1).ok().map(|mut b| {
-            let whole = b.len() <= DCS_HEAD_BYTES;
-            b.truncate(DCS_HEAD_BYTES);
-            let size = if whole { b.len() as u64 } else { u64::MAX };
-            (b, size)
-        }),
-        (None, Some(read)) => read(path).ok().map(|b| {
-            let size = b.len() as u64;
-            (b, size)
-        }),
-        (None, None) => None,
-    };
     let dcs = |(b, size): &(Vec<u8>, u64)| {
         let head = b.get(..DCS_HEAD_BYTES).unwrap_or(b);
         lantern_vector_pdf::is_postscript(head) && head_is_dcs(head, *size).unwrap_or(false)
     };
     match fileio::extension(path).as_str() {
-        e if lantern_vector_format::is_native_ext(e) || lantern_vector_format::TEMPLATE_EXTENSIONS.contains(&e) => true,
-        "pdf" | "ai" | "ait" => bytes().is_none_or(|b| !dcs(&b)),
-        "eps" | "epsf" | "ps" => bytes().is_some_and(|b| lantern_vector_pdf::is_postscript(&b.0) && !dcs(&b)),
+        e if is_native_name(e) => true,
+        "pdf" | "ai" | "ait" => start(path).is_none_or(|b| !dcs(&b)),
+        "eps" | "epsf" | "ps" => start(path).is_some_and(|b| lantern_vector_pdf::is_postscript(&b.0) && !dcs(&b)),
         _ => false,
+    }
+}
+
+/// Is `ext` the extension of a native document or template?
+fn is_native_name(ext: &str) -> bool {
+    lantern_vector_format::is_native_ext(ext) || lantern_vector_format::TEMPLATE_EXTENSIONS.contains(&ext)
+}
+
+/// What [`is_lantern_vector_file`] says of `file` when it is what its name says.
+fn is_lantern_vector_name(file: &Value) -> bool {
+    file.get("importer").is_none()
+        && file.get("path").and_then(Value::as_str).map(fileio::extension).is_some_and(|ext| {
+            is_native_name(&ext) || matches!(ext.as_str(), "pdf" | "ai" | "ait" | "eps" | "epsf" | "ps")
+        })
+}
+
+/// The start `b` of a file, read one byte past what a DCS header takes, and the file's length when
+/// that is all of it.
+fn head_and_size(mut b: Vec<u8>) -> (Vec<u8>, u64) {
+    use lantern_vector_engine::cmd::place::DCS_HEAD_BYTES;
+    let whole = b.len() <= DCS_HEAD_BYTES;
+    b.truncate(DCS_HEAD_BYTES);
+    let size = if whole { b.len() as u64 } else { u64::MAX };
+    (b, size)
+}
+
+/// The start of the file at `path` with the file's length, read on the UI thread: only its start
+/// where the platform reads part of a file.
+fn file_start(app: &LanternVectorApp, path: &str) -> Option<(Vec<u8>, u64)> {
+    use lantern_vector_engine::cmd::place::DCS_HEAD_BYTES;
+    match (&app.services.read_head, &app.services.read) {
+        (Some(read_head), _) => read_head(path, DCS_HEAD_BYTES + 1).ok().map(head_and_size),
+        (None, Some(read)) => read(path).ok().map(|b| {
+            let size = b.len() as u64;
+            (b, size)
+        }),
+        (None, None) => None,
     }
 }
 
@@ -540,11 +617,12 @@ fn source(app: &LanternVectorApp, file: &Value) -> Option<Value> {
 fn lines(app: &mut LanternVectorApp, files: &[Value], units: lantern_vector_doc::Unit) -> Vec<String> {
     if crate::placing::available(app) {
         let sources: Vec<Option<Value>> = files.iter().map(|f| source(app, f)).collect();
+        let (named, reader) = (files.to_vec(), app.services.read_shared.clone());
         let (tx, read) = std::sync::mpsc::channel();
         // The automation roots in force here are in force there.
         let scope = lantern_vector_engine::file_access::ScopeHandle::capture();
         let spawned = std::thread::Builder::new().name("lantern-vector-place-info".into()).spawn(move || {
-            let lines: Vec<String> = scope.run(|| {
+            let lines: Vec<String> = scope.clone().run(|| {
                 sources
                     .iter()
                     .map(|p| match p {
@@ -557,8 +635,13 @@ fn lines(app: &mut LanternVectorApp, files: &[Value], units: lantern_vector_doc:
                     })
                     .collect()
             });
+            let kinds: Option<Vec<bool>> = reader.map(|read| {
+                use lantern_vector_engine::cmd::place::DCS_HEAD_BYTES;
+                let start = |path: &str| crate::file_asks::read_at_most(path, DCS_HEAD_BYTES + 1, &read).ok().map(head_and_size);
+                scope.run(|| named.iter().map(|f| is_lantern_vector_file(f, start)).collect())
+            });
             // The app may have quit meanwhile: nothing to hand them to.
-            let _ = tx.send(lines);
+            let _ = tx.send((lines, kinds));
         });
         if spawned.is_ok() {
             app.place.reading_lines = Some((json!(files), read));
@@ -576,8 +659,9 @@ pub(crate) fn fill_lines(app: &mut LanternVectorApp, files: &[Value], info: &mut
         return false;
     }
     match read.try_recv() {
-        Ok(lines) => {
+        Ok((lines, kinds)) => {
             *info = lines;
+            app.place.kinds = kinds;
             app.place.reading_lines = None;
             false
         }
