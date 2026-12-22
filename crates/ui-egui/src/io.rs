@@ -119,7 +119,7 @@ mod tests {
         assert_eq!(detail, "This is not a Lantern Vector document, or the file is damaged or incomplete.");
         assert!(!app.ui.status.contains("EOF"), "{}", app.ui.status);
         // The PDF and SVG readers' texts the same way; any other error stays as it is.
-        let plain = |e: &str| open::plain_open_error(e);
+        let plain = |e: &str| super::open::plain_open_error(e);
         assert_eq!(plain("cannot read PDF: PDF parser rejected the document: Invalid").as_deref(), Some("This PDF file is damaged, incomplete or not a PDF."));
         assert_eq!(plain("SVG parse error: unexpected end of stream").as_deref(), Some("This SVG file is damaged, incomplete or not an SVG."));
         assert_eq!(plain("no such file"), None);
