@@ -77,6 +77,7 @@ pub mod plugin_runs;
 pub mod prefs_dialog;
 pub mod print;
 pub mod recovery;
+mod release_first;
 pub mod render_worker;
 pub mod retype_runs;
 pub mod screen_color;

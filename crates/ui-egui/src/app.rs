@@ -176,6 +176,9 @@ impl LanternVectorApp {
                 pressed_at: None,
                 keys_at: None,
                 by_keys: false,
+                held_input: Vec::new(),
+                held_frames: 0,
+                press_on_canvas: false,
                 host_caps_lock: None,
                 committed_preview: false,
                 panes: Default::default(),
@@ -497,6 +500,7 @@ impl LanternVectorApp {
         if let Some(menu) = self.services.native_menu.as_mut() {
             menu.poll(ctx);
         }
+        crate::release_first::cut_after_release(self, ctx, raw);
         crate::type_editing::keep_layout_text(self, ctx, raw);
     }
 
@@ -592,6 +596,10 @@ impl LanternVectorApp {
             self.settle_start();
         }
         self.ticked_pass = Some(ctx.cumulative_pass_nr());
+        // Events cut after a release wait for the next frame, which comes though nothing else asks for it.
+        if !self.canvas.held_input.is_empty() {
+            ctx.request_repaint();
+        }
         if ctx.current_pass_index() == 0 {
             self.perf.early_events_ms = 0.0;
             self.session.begin_plugin_event_frame();

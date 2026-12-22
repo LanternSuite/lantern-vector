@@ -139,6 +139,13 @@ pub struct CanvasCache {
     /// The input time of the last pass in which the canvas or nothing had the focus, so that the canvas or the app's
     /// shortcuts took its keys: the menus' state key leaves those keys out (`menus::model::last_press`).
     pub keys_at: Option<f64>,
+    /// The events a frame's input cut after the release of a press on the canvas, for the frames after it
+    /// ([`crate::release_first`]); the tool takes the release before they come.
+    pub(crate) held_input: Vec<egui::Event>,
+    /// How many more input frames the events in `held_input` wait.
+    pub(crate) held_frames: u8,
+    /// A primary press landed on the canvas and its release has not come.
+    pub(crate) press_on_canvas: bool,
     /// The keyboard moved the focus onto the canvas ([`crate::panel_docking::step_pane`]) and nothing pressed it since:
     /// Tab then goes on through the art instead of hiding the panels.
     pub by_keys: bool,
