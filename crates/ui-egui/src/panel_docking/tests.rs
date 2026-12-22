@@ -1210,6 +1210,8 @@ fn f6_moves_the_focus_through_the_canvas_and_the_panels() {
     let mut focused = 0;
     for step in 1..panes.len() {
         h.press(Key::F6, Modifiers::NONE);
+        // The group takes the focus the frame after the one that asked for it.
+        h.frames(2);
         let want = &panes[(at + step) % panes.len()];
         assert_eq!(h.app.dock_rt.stepped.as_ref(), Some(want), "step {step} of {panes:?}");
         focused += usize::from(h.app.dock_rt.focus_now.as_ref() == Some(want));
@@ -1291,7 +1293,7 @@ fn the_art_on_the_canvas_is_described_to_screen_readers() {
     h.app.run("select.set", json!({"ids": [ids[1].0]})).unwrap();
     h.frames(2);
     let doc = &h.app.session.active().unwrap().doc;
-    let objects: Vec<_> = h.nodes.iter().map(|(_, n)| n).filter(|n| n.role() == Role::GraphicsObject).collect();
+    let objects: Vec<_> = h.nodes.iter().map(|(_, n)| n).filter(|n| n.role() == Role::GraphicsObject && n.label() != Some("Shape widgets")).collect();
     for (id, selected) in ids.into_iter().zip([false, true]) {
         let name = doc.node(id).unwrap().display_name();
         let name = name.trim_start_matches('<').trim_end_matches('>');

@@ -260,9 +260,10 @@ fn readonly_background_completion_resumes_the_original_uid_without_repeating_sav
         poll(&mut app);
         background::wait_all(&mut app);
         let chosen = format!("/elsewhere/Poster.{}", if streamed { "lvector" } else { format });
-        assert_eq!(app.session.doc().unwrap().uid, uid);
-        assert_eq!(app.session.doc().unwrap().path.as_deref(), Some(chosen.as_str()));
-        assert!(!app.session.doc().unwrap().is_dirty());
+        // A save that writes in the background leaves the tab shown alone (B2-VECTOR-07).
+        assert_eq!(app.session.doc().unwrap().uid, other);
+        assert_eq!(app.session.document_mut(uid).unwrap().path.as_deref(), Some(chosen.as_str()));
+        assert!(!app.session.document_mut(uid).unwrap().is_dirty());
         assert!(app.session.document_mut(other).unwrap().path.is_none());
         assert_eq!(files.lock().unwrap().attempts, [original, chosen]);
         assert_eq!(picker.requests().len(), 1);

@@ -7753,6 +7753,8 @@ fn a_stopped_render_worker_is_started_again_by_the_next_job() {
     let (worker, jobs, _completed) = crate::render_worker::Worker::test_channel_respawning(ctx.clone());
     let (mut app, ctx) = app_with_controlled_worker(worker);
     let job = queued_job(&mut app, &ctx, &jobs, vec2(500.0, 300.0));
+    // A later frame of another size is the job the worker has pending now.
+    let _later = queued_job(&mut app, &ctx, &jobs, vec2(520.0, 300.0));
     let mut worker = app.canvas.worker.take().unwrap();
     // The thread is gone: nothing takes the jobs.
     drop(jobs);
