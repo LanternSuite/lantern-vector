@@ -302,7 +302,7 @@ impl StackDialog for DxfImportDialog {
         let (xrefs, can_pick, mut locate) = (&self.xrefs, self.can_pick && !locating && !waiting, None);
         let title = if self.placing { tl!("Place DXF") } else { tl!("DXF Import Options") };
         let layouts: Vec<Entry<String>> = self.layouts.iter().map(|l| Entry::new(l.clone(), l.clone())).collect();
-        let units: Vec<Entry<Unit>> = Unit::ALL.iter().filter(|u| **u != Unit::FeetInches).map(|u| Entry::new(*u, u.label())).collect();
+        let units: Vec<Entry<Unit>> = Unit::ALL.iter().filter(|u| **u != Unit::FeetInches).map(|u| Entry::new(*u, tl!(u.label()))).collect();
         let (revision, image) = match &self.preview {
             Some((revision, image)) => (*revision, Some(image.clone())),
             None => (Revision::default(), None),

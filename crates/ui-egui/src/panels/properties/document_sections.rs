@@ -143,7 +143,7 @@ fn document_body(p: &mut DocumentProps<'_>, ui: &mut Ui) {
     #[cfg(test)]
     tests::count_run();
     Field::new(tl!("Units")).show(ui, |ui, _| {
-        let entries: Vec<Entry<Unit>> = Unit::ALL.iter().map(|u| Entry::new(*u, u.label())).collect();
+        let entries: Vec<Entry<Unit>> = Unit::ALL.iter().map(|u| Entry::new(*u, tl!(u.label()))).collect();
         let out = Select::new(tl!("Units"), Bind::given(p.units), &entries).show(ui);
         if let Some(u) = out.events.committed() {
             p.picked.send(*u);

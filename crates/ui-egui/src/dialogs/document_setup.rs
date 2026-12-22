@@ -300,7 +300,7 @@ fn unit_kind(unit: Unit) -> UnitKind {
 
 /// The General tab (units, bleed, artboard editing, options).
 fn general() -> Vec<PropertyRow> {
-    let units = Unit::ALL.iter().map(|u| (u.label().to_string(), u.label().to_string()));
+    let units = Unit::ALL.iter().map(|u| (u.label().to_string(), tl!(u.label()).to_string()));
     vec![
         choice("units", tl!("Units:"), units),
         PropertyRow::field(Param::custom("bleed", tl!("Bleed:"), bleed_row).companions(["bleedLinked"])),

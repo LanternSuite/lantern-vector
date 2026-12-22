@@ -309,7 +309,7 @@ impl DocumentSettings for VcNewDocument {
         let (mut turned, mut picked, mut action) = (false, None, None);
 
         let s = &mut values.settings;
-        let units: Vec<Entry<Unit>> = UNITS.iter().map(|u| Entry::new(*u, Label::from(u.label()))).collect();
+        let units: Vec<Entry<Unit>> = UNITS.iter().map(|u| Entry::new(*u, text(tl!(u.label())))).collect();
         // Each label stands above its field, and the fields fill the column, as Name above them does.
         Field::new(width.clone()).layout(FieldLayout::Above).id_salt("width").show(ui, |ui, _| {
             Row::new().show(ui, |ui, _| {
@@ -321,7 +321,8 @@ impl DocumentSettings for VcNewDocument {
                 }
             });
         });
-        let compact = compact_details(ui);
+        // The wide row gives Artboards a share of the column: a language whose word for it is longer shows it cut off.
+        let compact = compact_details(ui) || !fits_artboards(ui, &artboards);
         let mut orientation_field = |ui: &mut egui::Ui| {
             Field::new(orientation.clone()).layout(FieldLayout::Above).id_salt("orientation").show(ui, |ui, _| {
                 let entries = [
@@ -649,6 +650,15 @@ const WIDE_DETAILS: f32 = 11.0;
 /// Whether the details column is narrower than [`WIDE_DETAILS`] control heights.
 fn compact_details(ui: &egui::Ui) -> bool {
     ui.available_width() < WIDE_DETAILS * Env::of(ui).tokens.size.control.md
+}
+
+/// Whether `label` fits above the Artboards field of the wide Height, Orientation and Artboards row ([`THIRDS`]) in a
+/// column as wide as the details are now.
+fn fits_artboards(ui: &egui::Ui, label: &Label) -> bool {
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let width = ui.painter().layout_no_wrap(label.as_str().to_owned(), font, egui::Color32::WHITE).size().x;
+    let weights: f32 = 1.0 + 1.4 + 1.0;
+    width * 1.15 <= ui.available_width() / weights - ui.spacing().item_spacing.x
 }
 
 /// A side of the page in points, shown in the chosen units.

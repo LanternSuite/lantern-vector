@@ -73,7 +73,7 @@ fn details(p: &GridDefinition) -> Vec<(&'static str, String)> {
                 .unwrap_or_default()
                 .to_string(),
         ),
-        (tl!("Units:"), u.label().to_string()),
+        (tl!("Units:"), tl!(u.label()).to_string()),
         (tl!("Scale:"), format!("{}:{}", Unit::Points.number(p.scale[0]), Unit::Points.number(p.scale[1]))),
         (tl!("Gridline every:"), len(p.gridline)),
     ];
